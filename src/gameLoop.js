@@ -1,0 +1,495 @@
+import { STATIONS, STATION_IDS, PLAYER_COLORS, CARD_DEFS, getShortestDistances } from './config.js';
+import { game, calcPlayerAssets } from './state.js';
+import { stationLabels, rebuildPropertyBuildings, panCameraToStation } from './scene3d.js';
+import { startDiceShuffle } from './dice3d.js';
+import {
+  setStatus, updateHUD, notifyMoneyChange, showAutoBanner, showCutin, playDestinationRoulette
+} from './ui.js';
+import { netManager } from './network.js';
+
+const DEVIL_EVENTS = [
+  { text: '駅ナカ高級スイーツを爆買いした！', min: 800, max: 1400 },
+  { text: '終電を逃してタクシーで長距離移動した！', min: 1000, max: 1600 },
+  { text: 'ICカードのオートチャージを上限まで使い切った！', min: 800, max: 1200 },
+  { text: '満員電車の遅延で特急券を買い直した！', min: 900, max: 1500 }
+];
+
+const PLUS_STATION_EVENTS = [
+  { title: '商店街の福引きで大当たり！', amount: 1500 },
+  { title: '駅前観光キャンペーンの臨時収入！', amount: 2500 },
+  { title: '落とし物を届けてお礼をもらった！', amount: 1000 },
+  { title: 'ご当地グルメ取材の謝礼を受け取った！', amount: 2000 }
+];
+
+const MINUS_STATION_EVENTS = [
+  { title: '人混みでスリに遭ってしまった…', amount: 1200 },
+  { title: '急な通り雨で高級傘と着替えを買った…', amount: 800 },
+  { title: '駅前の高級居酒屋でついつい豪遊した…', amount: 1800 },
+  { title: '乗り過ごしで逆方向の特急に乗ってしまった…', amount: 1000 }
+];
+
+function syncBanner(theme, title, desc, durationMs = 2500, deltaMap = null) {
+  if (deltaMap) {
+    Object.entries(deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
+  }
+  netManager.broadcastGameState();
+  netManager.broadcastEvent({ kind: 'BANNER', theme, title, desc, durationMs, deltaMap });
+  return showAutoBanner(theme, title, desc, durationMs);
+}
+
+function syncCutin(sub, main, desc, timeoutSec = 8, deltaMap = null) {
+  if (deltaMap) {
+    Object.entries(deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
+  }
+  netManager.broadcastGameState();
+  netManager.broadcastEvent({ kind: 'CUTIN', sub, main, desc, timeoutSec, deltaMap });
+  return showCutin(sub, main, desc, timeoutSec);
+}
+
+export function startTurn() {
+  const p = game.players[game.currentPlayerIdx];
+  game.phase = 'IDLE';
+  game.prevStationId = null;
+  game.candidateStations = [];
+  panCameraToStation(p.stationId, true);
+  updateHUD();
+
+  const distToDest = getShortestDistances(p.stationId)[game.destId];
+  const devilNote = game.devilOwnerIdx === p.idx ? ' ※😈憑依中！' : '';
+  const statusText = `${p.name}の番（現在:${STATIONS[p.stationId].name} ／ 目的地 ${STATIONS[game.destId].name} まであと${distToDest}マス${devilNote}）`;
+  setStatus(statusText);
+
+  netManager.broadcastGameState();
+  netManager.broadcastEvent({ kind: 'STATUS', text: statusText, focusStation: p.stationId });
+
+  if (p.type !== 'HUMAN') {
+    setTimeout(() => runCpuTurn(p), 850);
+  }
+}
+
+export function rollDice(count) {
+  if (netManager.isGuest()) {
+    netManager.sendPlayerAction({ type: 'ROLL_DICE', count });
+    return;
+  }
+
+  updateHUD();
+  startDiceShuffle(count, (total) => {
+    const p = game.players[game.currentPlayerIdx];
+    const msg = `🎲 ${p.name} は「${total}」を出した！移動開始！`;
+    setStatus(msg);
+    netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+    game.remainingSteps = total;
+    game.phase = 'MOVING';
+    netManager.broadcastGameState();
+    stepMove();
+  });
+}
+
+function stepMove() {
+  const p = game.players[game.currentPlayerIdx];
+  if (game.remainingSteps <= 0) {
+    onArriveStation();
+    return;
+  }
+
+  const currSt = STATIONS[p.stationId];
+  let nextCandidates = currSt.neighbors.filter(id => id !== game.prevStationId);
+  if (nextCandidates.length === 0) nextCandidates = currSt.neighbors;
+
+  if (nextCandidates.length === 1) {
+    advanceOneStep(nextCandidates[0]);
+  } else {
+    if (p.type === 'HUMAN') {
+      game.phase = 'SELECT_BRANCH';
+      game.candidateStations = nextCandidates;
+      const dists = getShortestDistances(game.destId);
+      const msg = `分岐点（${currSt.name}）！${p.name} が進む駅を選択中...（残り ${game.remainingSteps} マス）`;
+      setStatus(msg);
+      updateHUD();
+      nextCandidates.forEach(cid => {
+        stationLabels[cid].textContent = `${STATIONS[cid].name} (残${dists[cid]})`;
+      });
+      netManager.broadcastGameState();
+      netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+    } else {
+      const chosen = chooseCpuBranch(p, nextCandidates, game.remainingSteps);
+      advanceOneStep(chosen);
+    }
+  }
+}
+
+export function chooseBranch(stationId) {
+  if (netManager.isGuest()) {
+    netManager.sendPlayerAction({ type: 'CHOOSE_BRANCH', stationId });
+    return;
+  }
+  game.candidateStations.forEach(cid => {
+    stationLabels[cid].textContent = STATIONS[cid].name;
+  });
+  game.candidateStations = [];
+  game.phase = 'MOVING';
+  advanceOneStep(stationId);
+}
+
+async function advanceOneStep(nextId) {
+  const p = game.players[game.currentPlayerIdx];
+  game.prevStationId = p.stationId;
+  p.stationId = nextId;
+  game.remainingSteps--;
+  panCameraToStation(nextId, false);
+  setStatus(`🚃 ${p.name} 移動中…（${STATIONS[nextId].name} ／ 残り ${game.remainingSteps} マス）`, false);
+  netManager.broadcastGameState();
+
+  if (game.devilOwnerIdx === p.idx) {
+    const victim = game.players.find(other => other.idx !== p.idx && other.stationId === nextId);
+    if (victim) {
+      game.devilOwnerIdx = victim.idx;
+      updateHUD();
+      const msg = `😈 ${p.name} が ${STATIONS[nextId].name}駅で ${victim.name} にデビルをなすりつけた！`;
+      setStatus(msg);
+      await syncBanner('devil', '😈 デビルなすりつけ！', msg, 2400);
+    }
+  } else if (game.devilOwnerIdx >= 0) {
+    const devilHolder = game.players[game.devilOwnerIdx];
+    if (devilHolder && devilHolder.stationId === nextId) {
+      game.devilOwnerIdx = p.idx;
+      updateHUD();
+      const msg = `😈 ${STATIONS[nextId].name}駅で ${devilHolder.name} とすれ違い、${p.name} にデビルが移った！`;
+      setStatus(msg);
+      await syncBanner('devil', '😈 満員電車デビル憑依！', msg, 2400);
+    }
+  }
+
+  updateHUD();
+  setTimeout(stepMove, 260);
+}
+
+async function onArriveStation() {
+  const p = game.players[game.currentPlayerIdx];
+  const st = STATIONS[p.stationId];
+  panCameraToStation(p.stationId, true);
+  setStatus(`🚉 ${p.name} が ${st.name}駅 に到着しました！`);
+
+  // 1. ピタッとゴール判定＆次の目的地抽選
+  if (p.stationId === game.destId) {
+    const bonus = 8000;
+    p.money += bonus;
+
+    const dists = getShortestDistances(game.destId);
+    let maxDist = -1, farthesIdx = 0;
+    game.players.forEach(pl => {
+      const d = dists[pl.stationId] ?? 0;
+      if (d >= maxDist) { maxDist = d; farthesIdx = pl.idx; }
+    });
+    game.devilOwnerIdx = farthesIdx;
+    updateHUD();
+
+    setStatus(`🎉 ${p.name} が目的地 ${st.name} に一番乗り！（＋8,000万円）😈は ${game.players[farthesIdx].name} へ！`);
+    await syncCutin(
+      'GOAL BONUS!!',
+      `🎉 ${p.name} が目的地 ${st.name} に一番乗り！`,
+      `到着ボーナス ＋${bonus.toLocaleString()}万円！\n一番遠い ${game.players[farthesIdx].name} に😈が憑依！`,
+      8,
+      { [p.idx]: bonus }
+    );
+
+    await playDestinationRoulette(false);
+    netManager.broadcastGameState();
+    netManager.broadcastEvent({
+      kind: 'CUTIN',
+      sub: 'NEXT DESTINATION',
+      main: `🎯 ${STATIONS[game.destId].name}駅 に決定！`,
+      desc: '出目ピッタリで到着するとボーナス 8,000万円！',
+      timeoutSec: 8,
+      focusStation: game.destId
+    });
+    panCameraToStation(p.stationId, true);
+  }
+
+  game.phase = 'STATION_ACTION';
+  netManager.broadcastGameState();
+
+  // 2. 現在の駅の操作（物件購入 or 駅イベント）
+  if (p.type === 'HUMAN') {
+    if (netManager.isMyControllableTurn()) {
+      openStationModal(p, st);
+    } else {
+      const waitMsg = `🏢 ${p.name} が ${st.name}駅 で行動を選択中...`;
+      setStatus(waitMsg);
+      netManager.broadcastEvent({ kind: 'STATUS', text: waitMsg });
+    }
+  } else {
+    runCpuStationAction(p, st);
+  }
+}
+
+export async function triggerStationEvent(player) {
+  const r = Math.random();
+  if (r < 0.40) {
+    const ev = PLUS_STATION_EVENTS[Math.floor(Math.random() * PLUS_STATION_EVENTS.length)];
+    player.money += ev.amount;
+    const msg = `✨ ${player.name}：${ev.title}（＋${ev.amount.toLocaleString()}万円）`;
+    setStatus(msg);
+    await syncBanner('plus', `✨ 臨時収入 ＋${ev.amount.toLocaleString()}万円！`, `${player.name}：${ev.title}`, 2500, { [player.idx]: ev.amount });
+  } else if (r < 0.70) {
+    const ev = MINUS_STATION_EVENTS[Math.floor(Math.random() * MINUS_STATION_EVENTS.length)];
+    player.money -= ev.amount;
+    const msg = `💀 ${player.name}：${ev.title}（−${ev.amount.toLocaleString()}万円）`;
+    setStatus(msg);
+    await syncBanner('minus', `💀 ハプニング −${ev.amount.toLocaleString()}万円…`, `${player.name}：${ev.title}`, 2500, { [player.idx]: -ev.amount });
+  } else {
+    const cardKeys = Object.keys(CARD_DEFS);
+    const cardKey = cardKeys[Math.floor(Math.random() * cardKeys.length)];
+    const cardDef = CARD_DEFS[cardKey];
+    player.cards.push(cardKey);
+    updateHUD();
+    const msg = `🃏 ${player.name}：「${cardDef.name}」を手に入れた！`;
+    setStatus(msg);
+    await syncBanner('plus', `🃏 「${cardDef.name}」獲得！`, `${player.name}：${cardDef.desc}`, 2400);
+  }
+}
+
+async function checkStationMonopoly(st, ownerIdx) {
+  const isMono = st.properties.every(pr => pr.owner === ownerIdx);
+  if (isMono) {
+    document.getElementById('station-modal').classList.add('hidden');
+    const msg = `🎊 ${game.players[ownerIdx].name} が ${st.name}駅 を独占！（決算収益2倍）`;
+    setStatus(msg);
+    await syncBanner('gold', `🎊 ${st.name}駅 独占達成！`, `${game.players[ownerIdx].name} が全物件を制覇！決算収益が2倍になります！`, 2600);
+  }
+  return isMono;
+}
+
+export async function executeBuyProperty(playerIdx, propIdx) {
+  const p = game.players[playerIdx];
+  const st = STATIONS[p.stationId];
+  const prop = st.properties[propIdx];
+  if (!prop || prop.owner !== null || p.money < prop.price) return;
+
+  p.money -= prop.price;
+  prop.owner = p.idx;
+  notifyMoneyChange(p.idx, -prop.price);
+  const msg = `🏢 ${p.name} が ${st.name}の「${prop.name}」を購入！（−${prop.price.toLocaleString()}万円）`;
+  setStatus(msg);
+  rebuildPropertyBuildings();
+  updateHUD();
+  netManager.broadcastGameState();
+  netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+  await checkStationMonopoly(st, p.idx);
+}
+
+export function openStationModal(p, st) {
+  game.phase = 'STATION_ACTION';
+  game.isStationEventLocked = false;
+  const gachaBtn = document.getElementById('btn-station-gacha');
+  gachaBtn.disabled = false;
+  gachaBtn.style.opacity = '1';
+
+  setStatus(`🏢 ${st.name}駅：物件を購入するか、駅イベントを引いてください`, false);
+  document.getElementById('st-modal-title').textContent = `${st.name}駅 に到着！`;
+  document.getElementById('st-modal-sub').textContent = `所持金: ${p.money.toLocaleString()}万円（駅独占で決算収益2倍！）`;
+
+  const list = document.getElementById('st-prop-list');
+  list.innerHTML = '';
+  st.properties.forEach((prop, propIdx) => {
+    const item = document.createElement('div');
+    item.className = 'prop-item';
+    const ownerText = prop.owner === null ? '未所有' : `${game.players[prop.owner].name} 所有`;
+    const canBuy = prop.owner === null && p.money >= prop.price;
+    item.innerHTML = `
+      <div>
+        <div style="font-weight:bold; font-size:13px;">${prop.name}</div>
+        <div style="font-size:11px; color:#64748b;">価格:${prop.price}万 / 収益率:${Math.round(prop.rate * 100)}% (${ownerText})</div>
+      </div>
+      <button class="prop-buy-btn" ${canBuy ? '' : 'disabled'}>${prop.owner === null ? '購入' : '買収済'}</button>
+    `;
+    item.querySelector('button').addEventListener('click', async () => {
+      if (game.isStationEventLocked) return;
+      if (netManager.isGuest()) {
+        p.money -= prop.price;
+        prop.owner = p.idx;
+        netManager.sendPlayerAction({ type: 'BUY_PROP', propIdx });
+        openStationModal(p, st);
+        return;
+      }
+      await executeBuyProperty(p.idx, propIdx);
+      openStationModal(p, st);
+    });
+    list.appendChild(item);
+  });
+
+  document.getElementById('station-modal').classList.remove('hidden');
+}
+
+export async function useCard(p, def, cardIdx = -1) {
+  if (netManager.isGuest()) {
+    netManager.sendPlayerAction({ type: 'USE_CARD', cardIdx });
+    return;
+  }
+
+  if (def.type === 'DICE_2') {
+    rollDice(2);
+  } else if (def.type === 'DICE_3') {
+    rollDice(3);
+  } else if (def.type === 'UTURN') {
+    game.prevStationId = null;
+    const msg = `🔄 ${p.name} はUターンカードを使用！直前の駅へ逆戻りできます`;
+    setStatus(msg);
+    updateHUD();
+    netManager.broadcastGameState();
+    netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+  } else if (def.type === 'LINE_WARP') {
+    const targets = STATION_IDS.filter(id =>
+      id !== p.stationId && STATIONS[id].lines.some(l => l.startsWith(def.linePrefix))
+    );
+    const dest = targets[Math.floor(Math.random() * targets.length)] || 'shinjuku';
+    p.stationId = dest;
+    game.prevStationId = null;
+    panCameraToStation(dest, true);
+    const msg = `🚀 ${p.name} は「${def.name}」で ${STATIONS[dest].name}駅 へワープした！`;
+    setStatus(msg);
+    updateHUD();
+    await syncBanner('plus', `🚀 ${def.name}発動！`, `${p.name} が ${STATIONS[dest].name}駅 へ移動しました！`, 2200);
+  }
+}
+
+async function runCpuTurn(cpu) {
+  const dist = getShortestDistances(cpu.stationId)[game.destId];
+  if (cpu.type !== 'CPU_1' && dist >= 8) {
+    const destLines = STATIONS[game.destId]?.lines || [];
+    const warpIdx = cpu.cards.findIndex(c => {
+      const def = CARD_DEFS[c];
+      return def?.type === 'LINE_WARP' && destLines.some(l => l.startsWith(def.linePrefix));
+    });
+    if (warpIdx !== -1) {
+      const cKey = cpu.cards.splice(warpIdx, 1)[0];
+      await useCard(cpu, CARD_DEFS[cKey]);
+      rollDice(1);
+      return;
+    }
+
+    const expIdx = cpu.cards.findIndex(c => c === 'express' || c === 'limited');
+    if (expIdx !== -1) {
+      const cKey = cpu.cards.splice(expIdx, 1)[0];
+      setStatus(`🃏 ${cpu.name} が「${CARD_DEFS[cKey].name}」を使用！`);
+      useCard(cpu, CARD_DEFS[cKey]);
+      return;
+    }
+  }
+  rollDice(1);
+}
+
+function chooseCpuBranch(cpu, candidates, stepsLeft) {
+  const dists = getShortestDistances(game.destId);
+  if (cpu.type === 'CPU_1' && Math.random() < 0.5) {
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+  const exact = candidates.find(cid => dists[cid] === stepsLeft - 1);
+  if (exact) return exact;
+  candidates.sort((a, b) => (dists[a] ?? 99) - (dists[b] ?? 99));
+  return candidates[0];
+}
+
+async function runCpuStationAction(cpu, st) {
+  const buyableIdx = st.properties.findIndex(pr => pr.owner === null && cpu.money >= pr.price);
+  if (buyableIdx !== -1 && (cpu.type !== 'CPU_1' || Math.random() < 0.7)) {
+    await executeBuyProperty(cpu.idx, buyableIdx);
+    setTimeout(endTurn, 900);
+  } else {
+    await triggerStationEvent(cpu);
+    endTurn();
+  }
+}
+
+export async function endTurn() {
+  if (netManager.isGuest()) {
+    netManager.sendPlayerAction({ type: 'END_TURN' });
+    return;
+  }
+
+  const p = game.players[game.currentPlayerIdx];
+  if (game.devilOwnerIdx === p.idx) {
+    panCameraToStation(p.stationId, true);
+    if (p.money <= 0) {
+      const msg = `😈 満員電車デビルが空振り！（${p.name} は所持金0円）`;
+      setStatus(msg);
+      await syncBanner('devil', '😈 デビル空振り！', `${p.name} はお金を持っていなかったため被害なし！`, 2400);
+    } else {
+      const ev = DEVIL_EVENTS[Math.floor(Math.random() * DEVIL_EVENTS.length)];
+      const rawPenalty = Math.round((ev.min + Math.random() * (ev.max - ev.min)) / 100) * 100;
+      const penalty = Math.min(p.money, rawPenalty);
+      p.money -= penalty;
+      const msg = `😈 デビル悪行（${p.name}）：${ev.text}（−${penalty.toLocaleString()}万円）`;
+      setStatus(msg);
+      await syncBanner('devil', `😈 デビル悪行 −${penalty.toLocaleString()}万円！`, `${p.name}：${ev.text}`, 2600, { [p.idx]: -penalty });
+    }
+  }
+
+  game.currentPlayerIdx++;
+  if (game.currentPlayerIdx >= game.players.length) {
+    game.currentPlayerIdx = 0;
+    if (game.turn % 3 === 0) {
+      const gains = applyDividend();
+      const deltaMap = {};
+      gains.forEach((g, idx) => { deltaMap[idx] = g; });
+      updateHUD();
+      const summary = game.players.map((pl, idx) => `${pl.name}:＋${gains[idx].toLocaleString()}万`).join(' ／ ');
+      setStatus(`💰 ${game.turn}ターン目 中間決算！（${summary}）`);
+      await syncCutin(
+        'SETTLEMENT BONUS!!',
+        `💰 ${game.turn}ターン目 中間決算！`,
+        `物件収益が振り込まれました！（独占駅は2倍）\n${summary}`,
+        8,
+        deltaMap
+      );
+    }
+    game.turn++;
+    if (game.turn > game.maxTurns) {
+      finishGame();
+      return;
+    }
+  }
+  setTimeout(startTurn, 450);
+}
+
+function applyDividend() {
+  const gains = game.players.map(() => 0);
+  STATION_IDS.forEach(id => {
+    const st = STATIONS[id];
+    const owners = st.properties.map(pr => pr.owner);
+    const isMonopoly = owners[0] !== null && owners.every(o => o === owners[0]);
+    st.properties.forEach(pr => {
+      if (pr.owner !== null) {
+        const mult = isMonopoly ? 2 : 1;
+        const income = Math.round(pr.price * pr.rate * mult);
+        game.players[pr.owner].money += income;
+        gains[pr.owner] += income;
+      }
+    });
+  });
+  return gains;
+}
+
+function finishGame() {
+  applyDividend();
+  game.phase = 'GAME_OVER';
+  netManager.broadcastGameState();
+
+  const ranking = game.players.map((p, idx) => ({
+    name: p.name, color: PLAYER_COLORS[idx].hex, total: calcPlayerAssets(idx)
+  })).sort((a, b) => b.total - a.total);
+
+  const list = document.getElementById('result-list');
+  list.innerHTML = '';
+  ranking.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'prop-item';
+    row.innerHTML = `
+      <span style="font-weight:900; color:${r.color};">${i + 1}位：${r.name}</span>
+      <span style="font-weight:900; font-size:16px;">${r.total.toLocaleString()}万円</span>
+    `;
+    list.appendChild(row);
+  });
+  document.getElementById('result-modal').classList.remove('hidden');
+}
