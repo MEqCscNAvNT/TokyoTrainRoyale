@@ -1,9 +1,9 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>トーキョー・トレイン・ロワイヤル (v4.0 P2P Online)</title>
+  <title>トーキョー・トレイン・ロワイヤル (v4.1 P2P Online & Sound)</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     input { user-select: text; -webkit-user-select: text; }
@@ -225,11 +225,14 @@
   <div id="hud" class="hidden">
     <div class="hud-top-wrapper">
       <div class="top-status-bar">
-        <div>
+        <div style="display:flex; align-items:center; gap:6px;">
           <span id="turn-display" style="font-weight:900; font-size:15px;">1 / 10 ターン</span>
-          <span id="room-badge" class="hidden" style="margin-left:6px; background:#2563eb; color:#fff; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold;">ROOM: ----</span>
+          <span id="room-badge" class="hidden" style="background:#2563eb; color:#fff; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold;">ROOM: ----</span>
         </div>
-        <button class="dest-pill" id="dest-display" title="タップで目的地へカメラ移動">🎯 目的地: ---</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button class="dest-pill" id="dest-display" title="タップで目的地へカメラ移動">🎯 目的地: ---</button>
+          <button id="btn-sound" title="効果音 ON / OFF" style="pointer-events:auto; cursor:pointer; background:#f1f5f9; border:1.5px solid #94a3b8; color:#0f172a; padding:4px 9px; border-radius:999px; font-size:12px; font-weight:900;">🔊</button>
+        </div>
       </div>
       <div class="players-grid" id="players-grid"></div>
     </div>
