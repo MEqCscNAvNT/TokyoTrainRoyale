@@ -16,6 +16,7 @@ import {
   triggerStationEvent, executeBuyProperty, openStationModal
 } from './gameLoop.js';
 import { netManager } from './network.js';
+import { sfx } from './sound.js';
 
 // モード切替タブ（オフライン / オンライン）
 const tabOffline = document.getElementById('tab-offline');
@@ -37,11 +38,17 @@ const switchModeTab = (mode) => {
   }
 };
 tabOffline.addEventListener('click', () => {
+  sfx.init();
+  sfx.click();
   netManager.cleanup();
   resetOnlineEntryUI();
   switchModeTab('OFFLINE');
 });
-tabOnline.addEventListener('click', () => switchModeTab('ONLINE'));
+tabOnline.addEventListener('click', () => {
+  sfx.init();
+  sfx.click();
+  switchModeTab('ONLINE');
+});
 
 // 4桁ルーム番号生成＆招待URL (?room=1234) 自動検出
 const inputRoomCode = document.getElementById('input-room-code');
@@ -63,6 +70,8 @@ inputRoomCode.addEventListener('input', () => {
   inputRoomCode.value = inputRoomCode.value.replace(/\D/g, '').slice(0, 4);
 });
 document.getElementById('btn-random-room').addEventListener('click', () => {
+  sfx.init();
+  sfx.click();
   inputRoomCode.value = generateRandomRoomCode();
 });
 
@@ -102,6 +111,8 @@ for (let i = 0; i < 4; i++) {
 
 // オフラインゲーム開始
 document.getElementById('btn-start-game').addEventListener('click', async () => {
+  sfx.init();
+  sfx.click();
   game.maxTurns = parseInt(document.getElementById('opt-turns').value, 10);
   game.players = [];
   const initialWarps = ['warp_yamanote', 'warp_keio', 'warp_odakyu', 'warp_keikyu', 'warp_chuo'];
@@ -172,7 +183,6 @@ function renderOnlineLobbyMembers() {
         </span>
       `;
     } else if (netManager.isHost()) {
-      // ホストは空き枠を「なし / CPU Lv.1〜3」に切り替え可能
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="slot-dot" style="background:${PLAYER_COLORS[idx].hex}; opacity:0.5;"></span>
@@ -203,7 +213,6 @@ function renderOnlineLobbyMembers() {
     listEl.appendChild(row);
   });
 
-  // 参加総数（2体以上でホストは開始可能）
   const activeCount = netManager.lobbySlots.filter(s => s.type !== 'off').length;
   const startBtn = document.getElementById('btn-start-online');
   if (netManager.isHost()) {
@@ -212,7 +221,6 @@ function renderOnlineLobbyMembers() {
   }
 }
 
-// 自分の名前変更をオンラインロビーに即反映
 document.getElementById('online-my-name').addEventListener('input', (e) => {
   const name = e.target.value.trim() || `プレイヤー${netManager.localSlot + 1}`;
   if (netManager.isHost()) {
@@ -224,7 +232,6 @@ document.getElementById('online-my-name').addEventListener('input', (e) => {
   }
 });
 
-// ターン数変更（ホストのみ）
 document.getElementById('online-turns').addEventListener('change', (e) => {
   if (netManager.isHost()) {
     netManager.maxTurns = parseInt(e.target.value, 10);
@@ -232,8 +239,9 @@ document.getElementById('online-turns').addEventListener('change', (e) => {
   }
 });
 
-// ルームエントリーボタン（ホスト自動判定 or ゲスト接続）
 btnOnlineEntry.addEventListener('click', () => {
+  sfx.init();
+  sfx.click();
   const code = inputRoomCode.value.replace(/\D/g, '');
   if (code.length !== 4) {
     entryStatusBox.classList.remove('hidden');
@@ -251,6 +259,7 @@ btnOnlineEntry.addEventListener('click', () => {
     myName,
     (statusMsg) => { entryStatusText.textContent = statusMsg; },
     (role, slotIdx, roomCode) => {
+      sfx.coin();
       entryStatusBox.classList.add('hidden');
       btnOnlineCancel.classList.add('hidden');
       document.getElementById('online-entry-box').classList.add('hidden');
@@ -278,16 +287,22 @@ btnOnlineEntry.addEventListener('click', () => {
 });
 
 btnOnlineCancel.addEventListener('click', () => {
+  sfx.init();
+  sfx.click();
   netManager.cleanup();
   resetOnlineEntryUI();
 });
 
 document.getElementById('btn-leave-room').addEventListener('click', () => {
+  sfx.init();
+  sfx.click();
   netManager.cleanup();
   resetOnlineEntryUI();
 });
 
 document.getElementById('btn-copy-invite').addEventListener('click', (e) => {
+  sfx.init();
+  sfx.click();
   const url = `${location.origin}${location.pathname}?room=${netManager.roomCode}`;
   navigator.clipboard?.writeText(url);
   const orig = e.currentTarget.textContent;
@@ -301,7 +316,6 @@ netManager.onLobbyUpdated = () => {
 };
 
 netManager.onStartMatch = () => {
-  // ゲスト側：ホストの開始通知を受けてバトル画面へ移行
   document.getElementById('lobby-modal').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
 };
@@ -318,10 +332,8 @@ netManager.onRemoteState = (st) => {
   game.candidateStations = st.candidateStations || [];
   game.players = st.players || [];
 
-  // 順番決めルーレット後のプレイヤー配列から自分の新インデックスを同期
   const myNewIdx = game.players.findIndex(p => p.slotIndex === netManager.localSlot);
   if (myNewIdx !== -1 && netManager.isGuest()) {
-    // localSlot は元のスロット番号のまま保持し、判定用インデックスも同期
     netManager.isMyControllableTurn = () => {
       const currP = game.players[game.currentPlayerIdx];
       return currP && currP.type === 'HUMAN' && currP.slotIndex === netManager.localSlot;
@@ -367,6 +379,10 @@ netManager.onRemoteState = (st) => {
 };
 
 netManager.onRemoteEvent = async (ev) => {
+  if (ev.kind === 'SFX') {
+    sfx.playByName(ev.name);
+    return;
+  }
   if (ev.deltaMap) {
     Object.entries(ev.deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
   }
@@ -384,7 +400,6 @@ netManager.onRemoteEvent = async (ev) => {
 };
 
 netManager.onGuestAction = async (act) => {
-  // ホストがゲストの操作コマンドを受信して代理実行
   const currP = game.players[game.currentPlayerIdx];
   if (!currP || currP.slotIndex !== act.senderSlot) return;
 
@@ -414,6 +429,8 @@ netManager.onDisconnectNotice = (msg) => {
 // ホスト：オンライン対戦開始ボタン
 document.getElementById('btn-start-online').addEventListener('click', async () => {
   if (!netManager.isHost()) return;
+  sfx.init();
+  sfx.click();
   game.maxTurns = netManager.maxTurns;
   game.players = [];
   const initialWarps = ['warp_yamanote', 'warp_keio', 'warp_odakyu', 'warp_keikyu', 'warp_chuo'];
@@ -438,7 +455,6 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
   netManager.broadcastStartMatch();
   netManager.broadcastGameState();
 
-  // 1. 順番決めルーレット
   await playTurnOrderRoulette();
   game.players.forEach((_, idx) => {
     playerMeshes.push(createTrainMesh(PLAYER_COLORS[idx].num));
@@ -452,7 +468,6 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
     timeoutSec: 7
   });
 
-  // 2. 最初の目的地抽選
   await playDestinationRoulette(true);
   netManager.broadcastGameState();
   netManager.broadcastEvent({
@@ -470,30 +485,50 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
 // ================= 共通UI操作イベント =================
 document.getElementById('btn-roll').addEventListener('click', (e) => {
   e.stopPropagation();
+  sfx.init();
+  sfx.click();
   if (game.phase === 'IDLE' && netManager.isMyControllableTurn()) {
     rollDice(1);
   }
 });
 
 window.addEventListener('pointerdown', () => {
+  sfx.init();
   if (netManager.isMyControllableTurn() && game.phase === 'DICE_SHUFFLE' && diceAnim.state === 'SHUFFLING') {
     stopAndRollDice(updateHUD);
   }
 });
 
+// 効果音ミュート切替ボタン
+const btnSound = document.getElementById('btn-sound');
+btnSound.addEventListener('click', (e) => {
+  e.stopPropagation();
+  sfx.init();
+  const muted = sfx.toggleMute();
+  btnSound.textContent = muted ? '🔇' : '🔊';
+  if (!muted) sfx.click();
+});
+
 document.getElementById('announcer-bar').addEventListener('click', (e) => {
   e.stopPropagation();
+  sfx.init();
+  sfx.click();
   openLogModal();
 });
 document.getElementById('btn-log-close').addEventListener('click', () => {
+  sfx.click();
   document.getElementById('log-modal').classList.add('hidden');
 });
 
 document.getElementById('btn-focus').addEventListener('click', () => {
+  sfx.init();
+  sfx.click();
   const p = game.players[game.currentPlayerIdx];
   if (p) { setCamZoom(1.0); panCameraToStation(p.stationId, true); }
 });
 const focusDestFn = () => {
+  sfx.init();
+  sfx.click();
   if (game.destId) { setCamZoom(1.05); panCameraToStation(game.destId, true); }
 };
 document.getElementById('btn-focus-dest').addEventListener('click', focusDestFn);
@@ -503,6 +538,8 @@ document.getElementById('dest-compass').addEventListener('click', focusDestFn);
 // 駅イベント
 document.getElementById('btn-station-gacha').addEventListener('click', async () => {
   if (game.isStationEventLocked || game.phase !== 'STATION_ACTION') return;
+  sfx.init();
+  sfx.click();
   game.isStationEventLocked = true;
   game.phase = 'EVENT_RESOLVING';
 
@@ -524,6 +561,8 @@ document.getElementById('btn-station-gacha').addEventListener('click', async () 
 
 document.getElementById('btn-station-done').addEventListener('click', () => {
   if (game.isStationEventLocked) return;
+  sfx.init();
+  sfx.click();
   game.isStationEventLocked = true;
   document.getElementById('station-modal').classList.add('hidden');
   endTurn();
@@ -532,6 +571,8 @@ document.getElementById('btn-station-done').addEventListener('click', () => {
 // カードモーダル
 document.getElementById('btn-cards').addEventListener('click', () => {
   if (game.phase !== 'IDLE' || !netManager.isMyControllableTurn()) return;
+  sfx.init();
+  sfx.click();
   const p = game.players[game.currentPlayerIdx];
   const list = document.getElementById('card-list');
   list.innerHTML = '';
@@ -550,6 +591,7 @@ document.getElementById('btn-cards').addEventListener('click', () => {
         <button class="prop-buy-btn">使用</button>
       `;
       row.querySelector('button').addEventListener('click', async () => {
+        sfx.click();
         p.cards.splice(idx, 1);
         document.getElementById('card-modal').classList.add('hidden');
         await useCard(p, def, idx);
@@ -560,6 +602,7 @@ document.getElementById('btn-cards').addEventListener('click', () => {
   document.getElementById('card-modal').classList.remove('hidden');
 });
 document.getElementById('btn-card-close').addEventListener('click', () => {
+  sfx.click();
   document.getElementById('card-modal').classList.add('hidden');
 });
 
