@@ -76,23 +76,28 @@ export function startTurn() {
 }
 
 export function rollDice(count) {
-  if (netManager.isGuest()) {
-    netManager.sendPlayerAction({ type: 'ROLL_DICE', count });
-    return;
-  }
-
   updateHUD();
   startDiceShuffle(count, (total) => {
     emitSound('diceRoll');
-    const p = game.players[game.currentPlayerIdx];
-    const msg = `🎲 ${p.name} は「${total}」を出した！移動開始！`;
-    setStatus(msg);
-    netManager.broadcastEvent({ kind: 'STATUS', text: msg });
-    game.remainingSteps = total;
-    game.phase = 'MOVING';
-    netManager.broadcastGameState();
-    stepMove();
+    if (netManager.isGuest()) {
+      // ゲストは自分の画面でタップ確定した出目だけをホストへ送信
+      netManager.sendPlayerAction({ type: 'DICE_RESULT', total });
+      return;
+    }
+    applyConfirmedDiceTotal(total);
   });
+}
+
+export function applyConfirmedDiceTotal(total) {
+  if (netManager.isGuest()) return;
+  const p = game.players[game.currentPlayerIdx];
+  const msg = `🎲 ${p.name} は「${total}」を出した！移動開始！`;
+  setStatus(msg);
+  netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+  game.remainingSteps = total;
+  game.phase = 'MOVING';
+  netManager.broadcastGameState();
+  stepMove();
 }
 
 function stepMove() {
@@ -344,16 +349,27 @@ export function openStationModal(p, st) {
 }
 
 export async function useCard(p, def, cardIdx = -1) {
+  if (def.type === 'DICE_2') {
+    if (netManager.isGuest() && cardIdx >= 0) {
+      netManager.sendPlayerAction({ type: 'CONSUME_CARD', cardIdx });
+    }
+    rollDice(2);
+    return;
+  }
+  if (def.type === 'DICE_3') {
+    if (netManager.isGuest() && cardIdx >= 0) {
+      netManager.sendPlayerAction({ type: 'CONSUME_CARD', cardIdx });
+    }
+    rollDice(3);
+    return;
+  }
+
   if (netManager.isGuest()) {
     netManager.sendPlayerAction({ type: 'USE_CARD', cardIdx });
     return;
   }
 
-  if (def.type === 'DICE_2') {
-    rollDice(2);
-  } else if (def.type === 'DICE_3') {
-    rollDice(3);
-  } else if (def.type === 'UTURN') {
+  if (def.type === 'UTURN') {
     game.prevStationId = null;
     emitSound('warp');
     const msg = `🔄 ${p.name} はUターンカードを使用！直前の駅へ逆戻りできます`;

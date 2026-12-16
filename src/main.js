@@ -12,7 +12,7 @@ import {
   playTurnOrderRoulette, playDestinationRoulette, updateLabelsAndCompass
 } from './ui.js';
 import {
-  startTurn, rollDice, chooseBranch, useCard, endTurn,
+  startTurn, rollDice, applyConfirmedDiceTotal, chooseBranch, useCard, endTurn,
   triggerStationEvent, executeBuyProperty, openStationModal
 } from './gameLoop.js';
 import { netManager } from './network.js';
@@ -403,7 +403,16 @@ netManager.onGuestAction = async (act) => {
   const currP = game.players[game.currentPlayerIdx];
   if (!currP || currP.slotIndex !== act.senderSlot) return;
 
-  if (act.type === 'ROLL_DICE' && game.phase === 'IDLE') {
+  if (act.type === 'CONSUME_CARD') {
+    if (typeof act.cardIdx === 'number' && act.cardIdx >= 0) {
+      currP.cards.splice(act.cardIdx, 1);
+      netManager.broadcastGameState();
+    }
+  } else if (act.type === 'DICE_RESULT') {
+    if (typeof act.total === 'number') {
+      applyConfirmedDiceTotal(act.total);
+    }
+  } else if (act.type === 'ROLL_DICE' && game.phase === 'IDLE') {
     rollDice(act.count || 1);
   } else if (act.type === 'CHOOSE_BRANCH' && game.phase === 'SELECT_BRANCH') {
     chooseBranch(act.stationId);
@@ -592,7 +601,10 @@ document.getElementById('btn-cards').addEventListener('click', () => {
       `;
       row.querySelector('button').addEventListener('click', async () => {
         sfx.click();
-        p.cards.splice(idx, 1);
+        const isDiceCard = def.type === 'DICE_2' || def.type === 'DICE_3';
+        if (!netManager.isGuest() || isDiceCard) {
+          p.cards.splice(idx, 1);
+        }
         document.getElementById('card-modal').classList.add('hidden');
         await useCard(p, def, idx);
       });
