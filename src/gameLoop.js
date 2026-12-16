@@ -6,6 +6,7 @@ import {
   setStatus, updateHUD, notifyMoneyChange, showAutoBanner, showCutin, playDestinationRoulette
 } from './ui.js';
 import { netManager } from './network.js';
+import { sfx } from './sound.js';
 
 const DEVIL_EVENTS = [
   { text: '駅ナカ高級スイーツを爆買いした！', min: 800, max: 1400 },
@@ -27,6 +28,13 @@ const MINUS_STATION_EVENTS = [
   { title: '駅前の高級居酒屋でついつい豪遊した…', amount: 1800 },
   { title: '乗り過ごしで逆方向の特急に乗ってしまった…', amount: 1000 }
 ];
+
+function emitSound(name) {
+  sfx.playByName(name);
+  if (netManager.isHost()) {
+    netManager.broadcastEvent({ kind: 'SFX', name });
+  }
+}
 
 function syncBanner(theme, title, desc, durationMs = 2500, deltaMap = null) {
   if (deltaMap) {
@@ -75,6 +83,7 @@ export function rollDice(count) {
 
   updateHUD();
   startDiceShuffle(count, (total) => {
+    emitSound('diceRoll');
     const p = game.players[game.currentPlayerIdx];
     const msg = `🎲 ${p.name} は「${total}」を出した！移動開始！`;
     setStatus(msg);
@@ -124,6 +133,7 @@ export function chooseBranch(stationId) {
     netManager.sendPlayerAction({ type: 'CHOOSE_BRANCH', stationId });
     return;
   }
+  emitSound('click');
   game.candidateStations.forEach(cid => {
     stationLabels[cid].textContent = STATIONS[cid].name;
   });
@@ -137,6 +147,7 @@ async function advanceOneStep(nextId) {
   game.prevStationId = p.stationId;
   p.stationId = nextId;
   game.remainingSteps--;
+  emitSound('trainStep');
   panCameraToStation(nextId, false);
   setStatus(`🚃 ${p.name} 移動中…（${STATIONS[nextId].name} ／ 残り ${game.remainingSteps} マス）`, false);
   netManager.broadcastGameState();
@@ -146,6 +157,7 @@ async function advanceOneStep(nextId) {
     if (victim) {
       game.devilOwnerIdx = victim.idx;
       updateHUD();
+      emitSound('devil');
       const msg = `😈 ${p.name} が ${STATIONS[nextId].name}駅で ${victim.name} にデビルをなすりつけた！`;
       setStatus(msg);
       await syncBanner('devil', '😈 デビルなすりつけ！', msg, 2400);
@@ -155,6 +167,7 @@ async function advanceOneStep(nextId) {
     if (devilHolder && devilHolder.stationId === nextId) {
       game.devilOwnerIdx = p.idx;
       updateHUD();
+      emitSound('devil');
       const msg = `😈 ${STATIONS[nextId].name}駅で ${devilHolder.name} とすれ違い、${p.name} にデビルが移った！`;
       setStatus(msg);
       await syncBanner('devil', '😈 満員電車デビル憑依！', msg, 2400);
@@ -169,6 +182,7 @@ async function onArriveStation() {
   const p = game.players[game.currentPlayerIdx];
   const st = STATIONS[p.stationId];
   panCameraToStation(p.stationId, true);
+  emitSound('arriveStation');
   setStatus(`🚉 ${p.name} が ${st.name}駅 に到着しました！`);
 
   // 1. ピタッとゴール判定＆次の目的地抽選
@@ -184,6 +198,7 @@ async function onArriveStation() {
     });
     game.devilOwnerIdx = farthesIdx;
     updateHUD();
+    emitSound('fanfare');
 
     setStatus(`🎉 ${p.name} が目的地 ${st.name} に一番乗り！（＋8,000万円）😈は ${game.players[farthesIdx].name} へ！`);
     await syncCutin(
@@ -229,12 +244,14 @@ export async function triggerStationEvent(player) {
   if (r < 0.40) {
     const ev = PLUS_STATION_EVENTS[Math.floor(Math.random() * PLUS_STATION_EVENTS.length)];
     player.money += ev.amount;
+    emitSound('plusEvent');
     const msg = `✨ ${player.name}：${ev.title}（＋${ev.amount.toLocaleString()}万円）`;
     setStatus(msg);
     await syncBanner('plus', `✨ 臨時収入 ＋${ev.amount.toLocaleString()}万円！`, `${player.name}：${ev.title}`, 2500, { [player.idx]: ev.amount });
   } else if (r < 0.70) {
     const ev = MINUS_STATION_EVENTS[Math.floor(Math.random() * MINUS_STATION_EVENTS.length)];
     player.money -= ev.amount;
+    emitSound('minusEvent');
     const msg = `💀 ${player.name}：${ev.title}（−${ev.amount.toLocaleString()}万円）`;
     setStatus(msg);
     await syncBanner('minus', `💀 ハプニング −${ev.amount.toLocaleString()}万円…`, `${player.name}：${ev.title}`, 2500, { [player.idx]: -ev.amount });
@@ -244,6 +261,7 @@ export async function triggerStationEvent(player) {
     const cardDef = CARD_DEFS[cardKey];
     player.cards.push(cardKey);
     updateHUD();
+    emitSound('plusEvent');
     const msg = `🃏 ${player.name}：「${cardDef.name}」を手に入れた！`;
     setStatus(msg);
     await syncBanner('plus', `🃏 「${cardDef.name}」獲得！`, `${player.name}：${cardDef.desc}`, 2400);
@@ -254,6 +272,7 @@ async function checkStationMonopoly(st, ownerIdx) {
   const isMono = st.properties.every(pr => pr.owner === ownerIdx);
   if (isMono) {
     document.getElementById('station-modal').classList.add('hidden');
+    emitSound('fanfare');
     const msg = `🎊 ${game.players[ownerIdx].name} が ${st.name}駅 を独占！（決算収益2倍）`;
     setStatus(msg);
     await syncBanner('gold', `🎊 ${st.name}駅 独占達成！`, `${game.players[ownerIdx].name} が全物件を制覇！決算収益が2倍になります！`, 2600);
@@ -269,6 +288,7 @@ export async function executeBuyProperty(playerIdx, propIdx) {
 
   p.money -= prop.price;
   prop.owner = p.idx;
+  emitSound('coin');
   notifyMoneyChange(p.idx, -prop.price);
   const msg = `🏢 ${p.name} が ${st.name}の「${prop.name}」を購入！（−${prop.price.toLocaleString()}万円）`;
   setStatus(msg);
@@ -307,6 +327,7 @@ export function openStationModal(p, st) {
     item.querySelector('button').addEventListener('click', async () => {
       if (game.isStationEventLocked) return;
       if (netManager.isGuest()) {
+        sfx.coin();
         p.money -= prop.price;
         prop.owner = p.idx;
         netManager.sendPlayerAction({ type: 'BUY_PROP', propIdx });
@@ -334,6 +355,7 @@ export async function useCard(p, def, cardIdx = -1) {
     rollDice(3);
   } else if (def.type === 'UTURN') {
     game.prevStationId = null;
+    emitSound('warp');
     const msg = `🔄 ${p.name} はUターンカードを使用！直前の駅へ逆戻りできます`;
     setStatus(msg);
     updateHUD();
@@ -346,6 +368,7 @@ export async function useCard(p, def, cardIdx = -1) {
     const dest = targets[Math.floor(Math.random() * targets.length)] || 'shinjuku';
     p.stationId = dest;
     game.prevStationId = null;
+    emitSound('warp');
     panCameraToStation(dest, true);
     const msg = `🚀 ${p.name} は「${def.name}」で ${STATIONS[dest].name}駅 へワープした！`;
     setStatus(msg);
@@ -411,6 +434,7 @@ export async function endTurn() {
   const p = game.players[game.currentPlayerIdx];
   if (game.devilOwnerIdx === p.idx) {
     panCameraToStation(p.stationId, true);
+    emitSound('devil');
     if (p.money <= 0) {
       const msg = `😈 満員電車デビルが空振り！（${p.name} は所持金0円）`;
       setStatus(msg);
@@ -434,6 +458,7 @@ export async function endTurn() {
       const deltaMap = {};
       gains.forEach((g, idx) => { deltaMap[idx] = g; });
       updateHUD();
+      emitSound('fanfare');
       const summary = game.players.map((pl, idx) => `${pl.name}:＋${gains[idx].toLocaleString()}万`).join(' ／ ');
       setStatus(`💰 ${game.turn}ターン目 中間決算！（${summary}）`);
       await syncCutin(
@@ -474,6 +499,7 @@ function applyDividend() {
 function finishGame() {
   applyDividend();
   game.phase = 'GAME_OVER';
+  emitSound('fanfare');
   netManager.broadcastGameState();
 
   const ranking = game.players.map((p, idx) => ({
