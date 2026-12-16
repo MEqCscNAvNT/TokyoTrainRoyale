@@ -1,9 +1,10 @@
 import { STATIONS, STATION_IDS, PLAYER_COLORS, CARD_DEFS, getShortestDistances } from './config.js';
 import { game, calcPlayerAssets } from './state.js';
-import { stationLabels, rebuildPropertyBuildings, panCameraToStation } from './scene3d.js';
+import { rebuildPropertyBuildings, panCameraToStation } from './scene3d.js';
 import { startDiceShuffle } from './dice3d.js';
 import {
-  setStatus, updateHUD, notifyMoneyChange, showAutoBanner, showCutin, playDestinationRoulette
+  setStatus, updateHUD, notifyMoneyChange, showAutoBanner, showCutin,
+  closeCutinBySyncId, pickNextDestinationId, animateTurnOrderRoulette, animateDestinationRoulette
 } from './ui.js';
 import { netManager } from './network.js';
 import { sfx } from './sound.js';
@@ -29,6 +30,11 @@ const MINUS_STATION_EVENTS = [
   { title: '乗り過ごしで逆方向の特急に乗ってしまった…', amount: 1000 }
 ];
 
+let syncSeq = 0;
+function nextSyncId(prefix) {
+  return `${prefix}_${Date.now()}_${++syncSeq}`;
+}
+
 function emitSound(name) {
   sfx.playByName(name);
   if (netManager.isHost()) {
@@ -36,7 +42,7 @@ function emitSound(name) {
   }
 }
 
-function syncBanner(theme, title, desc, durationMs = 2500, deltaMap = null) {
+function syncBanner(theme, title, desc, durationMs = 2400, deltaMap = null) {
   if (deltaMap) {
     Object.entries(deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
   }
@@ -45,13 +51,95 @@ function syncBanner(theme, title, desc, durationMs = 2500, deltaMap = null) {
   return showAutoBanner(theme, title, desc, durationMs);
 }
 
-function syncCutin(sub, main, desc, timeoutSec = 8, deltaMap = null) {
+// 全体カットイン：全員がタップするかタイムアウトするまでホストが待ってから次へ進む
+export async function syncCutinWaitAll(sub, main, desc, timeoutSec = 8, deltaMap = null, focusStation = null) {
   if (deltaMap) {
     Object.entries(deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
   }
+  if (focusStation) panCameraToStation(focusStation, true);
+
+  const isMulti = netManager.isHost() && netManager.getConnectedHumanSlots().length > 1;
+  const syncId = nextSyncId('cutin');
+
   netManager.broadcastGameState();
-  netManager.broadcastEvent({ kind: 'CUTIN', sub, main, desc, timeoutSec, deltaMap });
-  return showCutin(sub, main, desc, timeoutSec);
+  if (netManager.isHost()) {
+    netManager.broadcastEvent({
+      kind: 'CUTIN_SYNC', syncId, sub, main, desc, timeoutSec, deltaMap, focusStation, waitForAll: isMulti
+    });
+  }
+
+  if (!isMulti) {
+    await showCutin(sub, main, desc, timeoutSec, null, false);
+    return;
+  }
+
+  const barrier = netManager.beginCutinAckBarrier(syncId, timeoutSec);
+  const localShow = showCutin(sub, main, desc, timeoutSec, syncId, true);
+  await barrier;
+  closeCutinBySyncId(syncId);
+  await localShow;
+}
+
+// 順番決めルーレット（ホストが抽選 → 全員同時にルーレット再生＆全員確認待ち）
+export async function runSyncedTurnOrderRoulette() {
+  const shuffled = [...game.players];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  shuffled.forEach((p, idx) => { p.idx = idx; });
+  game.players = shuffled;
+  game.currentPlayerIdx = 0;
+
+  const orderedNames = game.players.map(p => p.name);
+  const isMulti = netManager.isHost() && netManager.getConnectedHumanSlots().length > 1;
+  const syncId = nextSyncId('order');
+
+  netManager.broadcastGameState();
+  if (netManager.isHost()) {
+    netManager.broadcastEvent({
+      kind: 'ROULETTE_ORDER', syncId, orderedNames, waitForAll: isMulti
+    });
+  }
+
+  if (!isMulti) {
+    await animateTurnOrderRoulette(orderedNames, null, false);
+    return;
+  }
+
+  // ルーレット演出(約1.2秒) + 確認待ち(8秒) の合計でタイムアウトを設定
+  const barrier = netManager.beginCutinAckBarrier(syncId, 10);
+  const localAnim = animateTurnOrderRoulette(orderedNames, syncId, true);
+  await barrier;
+  closeCutinBySyncId(syncId);
+  await localAnim;
+}
+
+// 目的地ルーレット（ホストが抽選 → 全員同時にルーレット再生＆全員確認待ち）
+export async function runSyncedDestinationRoulette(isFirst = false) {
+  const chosenId = pickNextDestinationId();
+  const isMulti = netManager.isHost() && netManager.getConnectedHumanSlots().length > 1;
+  const syncId = nextSyncId('dest');
+
+  if (netManager.isHost()) {
+    netManager.broadcastEvent({
+      kind: 'ROULETTE_DEST', syncId, chosenId, isFirst, waitForAll: isMulti
+    });
+  }
+
+  if (!isMulti) {
+    await animateDestinationRoulette(chosenId, isFirst, null, false);
+    netManager.broadcastGameState();
+    return;
+  }
+
+  const barrier = netManager.beginCutinAckBarrier(syncId, 10);
+  const localAnim = animateDestinationRoulette(chosenId, isFirst, syncId, true);
+  await barrier;
+  closeCutinBySyncId(syncId);
+  await localAnim;
+  game.destId = chosenId;
+  netManager.broadcastGameState();
 }
 
 export function startTurn() {
@@ -75,12 +163,34 @@ export function startTurn() {
   }
 }
 
-export function rollDice(count) {
+// 現在の手番プレイヤーが途中切断した際、CPU代打で安全に再開する
+export function resumeTurnAsCpu(cpu) {
+  if (netManager.isGuest()) return;
+  if (game.phase === 'IDLE' || game.phase === 'DICE_SHUFFLE') {
+    setTimeout(() => runCpuTurn(cpu), 600);
+  } else if (game.phase === 'SELECT_BRANCH') {
+    const chosen = chooseCpuBranch(cpu, game.candidateStations, game.remainingSteps);
+    chooseBranch(chosen);
+  } else if (game.phase === 'STATION_ACTION') {
+    runCpuStationAction(cpu, STATIONS[cpu.stationId]);
+  }
+}
+
+// サイコロ開始（cardIdx >= 0 の場合はカード消費もホスト側へ同時通知）
+export function rollDice(count, cardIdx = -1) {
+  game.phase = 'DICE_SHUFFLE';
+
+  if (netManager.isGuest()) {
+    // ホスト側も DICE_SHUFFLE に遷移させることで、古い IDLE 状態による上書きを防止
+    netManager.sendPlayerAction({ type: 'BEGIN_DICE', count, cardIdx });
+  } else if (netManager.isHost()) {
+    netManager.broadcastGameState();
+  }
+
   updateHUD();
   startDiceShuffle(count, (total) => {
     emitSound('diceRoll');
     if (netManager.isGuest()) {
-      // ゲストは自分の画面でタップ確定した出目だけをホストへ送信
       netManager.sendPlayerAction({ type: 'DICE_RESULT', total });
       return;
     }
@@ -93,7 +203,7 @@ export function applyConfirmedDiceTotal(total) {
   const p = game.players[game.currentPlayerIdx];
   const msg = `🎲 ${p.name} は「${total}」を出した！移動開始！`;
   setStatus(msg);
-  netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+  netManager.broadcastEvent({ kind: 'STATUS', text: msg, focusStation: p.stationId });
   game.remainingSteps = total;
   game.phase = 'MOVING';
   netManager.broadcastGameState();
@@ -117,15 +227,11 @@ function stepMove() {
     if (p.type === 'HUMAN') {
       game.phase = 'SELECT_BRANCH';
       game.candidateStations = nextCandidates;
-      const dists = getShortestDistances(game.destId);
       const msg = `分岐点（${currSt.name}）！${p.name} が進む駅を選択中...（残り ${game.remainingSteps} マス）`;
       setStatus(msg);
       updateHUD();
-      nextCandidates.forEach(cid => {
-        stationLabels[cid].textContent = `${STATIONS[cid].name} (残${dists[cid]})`;
-      });
       netManager.broadcastGameState();
-      netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+      netManager.broadcastEvent({ kind: 'STATUS', text: msg, focusStation: p.stationId });
     } else {
       const chosen = chooseCpuBranch(p, nextCandidates, game.remainingSteps);
       advanceOneStep(chosen);
@@ -139,9 +245,6 @@ export function chooseBranch(stationId) {
     return;
   }
   emitSound('click');
-  game.candidateStations.forEach(cid => {
-    stationLabels[cid].textContent = STATIONS[cid].name;
-  });
   game.candidateStations = [];
   game.phase = 'MOVING';
   advanceOneStep(stationId);
@@ -156,6 +259,7 @@ async function advanceOneStep(nextId) {
   panCameraToStation(nextId, false);
   setStatus(`🚃 ${p.name} 移動中…（${STATIONS[nextId].name} ／ 残り ${game.remainingSteps} マス）`, false);
   netManager.broadcastGameState();
+  netManager.broadcastEvent({ kind: 'PAN', stationId: nextId, force: false });
 
   if (game.devilOwnerIdx === p.idx) {
     const victim = game.players.find(other => other.idx !== p.idx && other.stationId === nextId);
@@ -189,8 +293,9 @@ async function onArriveStation() {
   panCameraToStation(p.stationId, true);
   emitSound('arriveStation');
   setStatus(`🚉 ${p.name} が ${st.name}駅 に到着しました！`);
+  netManager.broadcastEvent({ kind: 'PAN', stationId: p.stationId, force: true });
 
-  // 1. ピタッとゴール判定＆次の目的地抽選
+  // 1. ピタッとゴール判定＆次の目的地抽選（全員確認待ち）
   if (p.stationId === game.destId) {
     const bonus = 8000;
     p.money += bonus;
@@ -206,25 +311,18 @@ async function onArriveStation() {
     emitSound('fanfare');
 
     setStatus(`🎉 ${p.name} が目的地 ${st.name} に一番乗り！（＋8,000万円）😈は ${game.players[farthesIdx].name} へ！`);
-    await syncCutin(
+    await syncCutinWaitAll(
       'GOAL BONUS!!',
       `🎉 ${p.name} が目的地 ${st.name} に一番乗り！`,
       `到着ボーナス ＋${bonus.toLocaleString()}万円！\n一番遠い ${game.players[farthesIdx].name} に😈が憑依！`,
       8,
-      { [p.idx]: bonus }
+      { [p.idx]: bonus },
+      p.stationId
     );
 
-    await playDestinationRoulette(false);
-    netManager.broadcastGameState();
-    netManager.broadcastEvent({
-      kind: 'CUTIN',
-      sub: 'NEXT DESTINATION',
-      main: `🎯 ${STATIONS[game.destId].name}駅 に決定！`,
-      desc: '出目ピッタリで到着するとボーナス 8,000万円！',
-      timeoutSec: 8,
-      focusStation: game.destId
-    });
+    await runSyncedDestinationRoulette(false);
     panCameraToStation(p.stationId, true);
+    netManager.broadcastEvent({ kind: 'PAN', stationId: p.stationId, force: true });
   }
 
   game.phase = 'STATION_ACTION';
@@ -289,7 +387,7 @@ export async function executeBuyProperty(playerIdx, propIdx) {
   const p = game.players[playerIdx];
   const st = STATIONS[p.stationId];
   const prop = st.properties[propIdx];
-  if (!prop || prop.owner !== null || p.money < prop.price) return;
+  if (!prop || prop.owner !== null || p.money < prop.price) return false;
 
   p.money -= prop.price;
   prop.owner = p.idx;
@@ -301,7 +399,7 @@ export async function executeBuyProperty(playerIdx, propIdx) {
   updateHUD();
   netManager.broadcastGameState();
   netManager.broadcastEvent({ kind: 'STATUS', text: msg });
-  await checkStationMonopoly(st, p.idx);
+  return await checkStationMonopoly(st, p.idx);
 }
 
 export function openStationModal(p, st) {
@@ -329,18 +427,33 @@ export function openStationModal(p, st) {
       </div>
       <button class="prop-buy-btn" ${canBuy ? '' : 'disabled'}>${prop.owner === null ? '購入' : '買収済'}</button>
     `;
-    item.querySelector('button').addEventListener('click', async () => {
+    item.querySelector('button').addEventListener('click', async (e) => {
+      e.stopPropagation();
       if (game.isStationEventLocked) return;
       if (netManager.isGuest()) {
         sfx.coin();
         p.money -= prop.price;
         prop.owner = p.idx;
         netManager.sendPlayerAction({ type: 'BUY_PROP', propIdx });
-        openStationModal(p, st);
+        const becameMono = st.properties.every(pr => pr.owner === p.idx);
+        if (becameMono) {
+          document.getElementById('station-modal').classList.add('hidden');
+          // 独占後はそのままイベントを引くかターン終了できるよう再表示は少し遅らせるかモーダル更新
+          setTimeout(() => {
+            if (game.phase === 'STATION_ACTION' && netManager.isMyControllableTurn()) {
+              openStationModal(p, st);
+            }
+          }, 2650);
+        } else {
+          openStationModal(p, st);
+        }
         return;
       }
-      await executeBuyProperty(p.idx, propIdx);
-      openStationModal(p, st);
+      const becameMono = await executeBuyProperty(p.idx, propIdx);
+      if (game.phase === 'STATION_ACTION') {
+        openStationModal(p, st);
+      }
+      void becameMono;
     });
     list.appendChild(item);
   });
@@ -350,17 +463,11 @@ export function openStationModal(p, st) {
 
 export async function useCard(p, def, cardIdx = -1) {
   if (def.type === 'DICE_2') {
-    if (netManager.isGuest() && cardIdx >= 0) {
-      netManager.sendPlayerAction({ type: 'CONSUME_CARD', cardIdx });
-    }
-    rollDice(2);
+    rollDice(2, cardIdx);
     return;
   }
   if (def.type === 'DICE_3') {
-    if (netManager.isGuest() && cardIdx >= 0) {
-      netManager.sendPlayerAction({ type: 'CONSUME_CARD', cardIdx });
-    }
-    rollDice(3);
+    rollDice(3, cardIdx);
     return;
   }
 
@@ -389,6 +496,7 @@ export async function useCard(p, def, cardIdx = -1) {
     const msg = `🚀 ${p.name} は「${def.name}」で ${STATIONS[dest].name}駅 へワープした！`;
     setStatus(msg);
     updateHUD();
+    netManager.broadcastEvent({ kind: 'PAN', stationId: dest, force: true });
     await syncBanner('plus', `🚀 ${def.name}発動！`, `${p.name} が ${STATIONS[dest].name}駅 へ移動しました！`, 2200);
   }
 }
@@ -450,6 +558,7 @@ export async function endTurn() {
   const p = game.players[game.currentPlayerIdx];
   if (game.devilOwnerIdx === p.idx) {
     panCameraToStation(p.stationId, true);
+    netManager.broadcastEvent({ kind: 'PAN', stationId: p.stationId, force: true });
     emitSound('devil');
     if (p.money <= 0) {
       const msg = `😈 満員電車デビルが空振り！（${p.name} は所持金0円）`;
@@ -477,7 +586,7 @@ export async function endTurn() {
       emitSound('fanfare');
       const summary = game.players.map((pl, idx) => `${pl.name}:＋${gains[idx].toLocaleString()}万`).join(' ／ ');
       setStatus(`💰 ${game.turn}ターン目 中間決算！（${summary}）`);
-      await syncCutin(
+      await syncCutinWaitAll(
         'SETTLEMENT BONUS!!',
         `💰 ${game.turn}ターン目 中間決算！`,
         `物件収益が振り込まれました！（独占駅は2倍）\n${summary}`,

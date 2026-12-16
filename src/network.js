@@ -5,7 +5,7 @@ class TrainStarWebRTCManager {
   constructor() {
     this.peer = null;
     this.role = null;       // 'host' | 'guest' | null
-    this.localSlot = 0;     // 0 for host, 1..3 for guest
+    this.localSlot = 0;     // 不変のスロット番号 (ホストは常に0、ゲストは1..3)
     this.roomCode = '';
     this.active = false;
     this.isMatchLocked = false;
@@ -14,7 +14,10 @@ class TrainStarWebRTCManager {
     this.guestConn = null;
     this.lobbyHeartbeatTimer = null;
 
-    // 4スロットのロビー状態（ホストが管理し、ゲストへブロードキャスト）
+    // 全体カットインの「全員タップ待ち」管理（ホストのみ使用）
+    this.pendingAck = null; // { syncId, ackedSlots: Set, resolve, timer }
+
+    // 4スロットのロビー状態
     this.lobbySlots = [
       { slot: 0, type: 'human', name: 'プレイヤー1', connected: true },
       { slot: 1, type: 'off',   name: 'CPU(Lv.1)',   connected: false },
@@ -30,6 +33,7 @@ class TrainStarWebRTCManager {
     this.onRemoteEvent = null;
     this.onGuestAction = null;
     this.onDisconnectNotice = null;
+    this.onActivePlayerDisconnected = null;
   }
 
   isOnline() {
@@ -44,13 +48,24 @@ class TrainStarWebRTCManager {
     return this.active && this.role === 'guest';
   }
 
+  // 現在の手番が自分の操作対象か（順番シャッフル後も slotIndex で一貫判定）
   isMyControllableTurn() {
     const currP = game.players[game.currentPlayerIdx];
     if (!currP) return false;
     if (!this.isOnline()) {
       return currP.type === 'HUMAN';
     }
-    return currP.type === 'HUMAN' && currP.idx === this.localSlot;
+    return currP.type === 'HUMAN' && currP.slotIndex === this.localSlot;
+  }
+
+  // 現在オンライン接続中の人間スロット一覧（ホスト自身含む）
+  getConnectedHumanSlots() {
+    if (!this.isOnline()) return [0];
+    const slots = [0];
+    for (const [slotIdx, conn] of this.hostConns.entries()) {
+      if (conn && conn.open) slots.push(slotIdx);
+    }
+    return slots;
   }
 
   enterRoom(roomCode, myName, onStatus, onJoinedLobby, onError) {
@@ -131,7 +146,6 @@ class TrainStarWebRTCManager {
         return;
       }
 
-      // 空き枠（'off' 優先、なければ 'cpu_' 枠）に割り当て
       let openSlot = this.lobbySlots.findIndex((s, idx) => idx > 0 && s.type === 'off');
       if (openSlot === -1) {
         openSlot = this.lobbySlots.findIndex((s, idx) => idx > 0 && s.type.startsWith('cpu'));
@@ -186,6 +200,8 @@ class TrainStarWebRTCManager {
         this.lobbySlots[assignedSlot].name = msg.name || `プレイヤー${assignedSlot + 1}`;
         this.broadcastLobbyState();
         if (this.onLobbyUpdated) this.onLobbyUpdated();
+      } else if (msg.t === 'ack' && assignedSlot !== -1) {
+        this.receiveCutinAck(msg.syncId, assignedSlot);
       } else if (msg.t === 'act' && assignedSlot !== -1) {
         if (this.onGuestAction) {
           this.onGuestAction({ ...msg.payload, senderSlot: assignedSlot });
@@ -203,14 +219,17 @@ class TrainStarWebRTCManager {
         this.lobbySlots[assignedSlot] = {
           slot: assignedSlot,
           type: 'off',
-          name: `CPU(Lv.1)`,
+          name: 'CPU(Lv.1)',
           connected: false
         };
         this.broadcastLobbyState();
         if (this.onLobbyUpdated) this.onLobbyUpdated();
       } else {
-        // 対戦中に切断した場合はCPU Lv.2に自動引き継ぎしてゲーム続行
-        const p = game.players[assignedSlot];
+        // カットイン確認待ち中なら、切断者を除外して完了チェック
+        this._checkPendingAckComplete();
+
+        // 対戦中に切断した場合は slotIndex で検索し CPU Lv.2 へ自動引き継ぎ
+        const p = game.players.find(pl => pl.slotIndex === assignedSlot);
         if (p && p.type === 'HUMAN') {
           p.type = 'CPU_2';
           p.name = `${p.name}(CPU代打)`;
@@ -218,6 +237,11 @@ class TrainStarWebRTCManager {
             this.onDisconnectNotice(`${p.name} が切断したためCPUが引き継ぎます`);
           }
           this.broadcastGameState();
+
+          const currP = game.players[game.currentPlayerIdx];
+          if (currP && currP.slotIndex === assignedSlot && this.onActivePlayerDisconnected) {
+            this.onActivePlayerDisconnected(currP);
+          }
         }
       }
     };
@@ -333,6 +357,64 @@ class TrainStarWebRTCManager {
     }
   }
 
+  // カットインの確認タップ通知（ホストは自身を記録、ゲストはホストへ送信）
+  sendCutinAck(syncId) {
+    if (!syncId) return;
+    if (this.isGuest() && this.guestConn && this.guestConn.open) {
+      this.guestConn.send({ t: 'ack', syncId });
+    } else if (this.isHost() || !this.isOnline()) {
+      this.receiveCutinAck(syncId, 0);
+    }
+  }
+
+  // ホスト側：全員のタップ完了またはタイムアウトまで待機するバリアPromiseを作成
+  beginCutinAckBarrier(syncId, timeoutSec = 8) {
+    if (this.pendingAck) {
+      clearTimeout(this.pendingAck.timer);
+      this.pendingAck.resolve();
+      this.pendingAck = null;
+    }
+
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this._finishPendingAck();
+      }, (timeoutSec + 0.5) * 1000);
+
+      this.pendingAck = {
+        syncId,
+        ackedSlots: new Set(),
+        resolve,
+        timer
+      };
+    });
+  }
+
+  receiveCutinAck(syncId, slotIdx) {
+    if (!this.pendingAck || this.pendingAck.syncId !== syncId) return;
+    this.pendingAck.ackedSlots.add(slotIdx);
+    this._checkPendingAckComplete();
+  }
+
+  _checkPendingAckComplete() {
+    if (!this.pendingAck) return;
+    const requiredSlots = this.getConnectedHumanSlots();
+    const allAcked = requiredSlots.every(s => this.pendingAck.ackedSlots.has(s));
+    if (allAcked) {
+      this._finishPendingAck();
+    }
+  }
+
+  _finishPendingAck() {
+    if (!this.pendingAck) return;
+    const { syncId, resolve, timer } = this.pendingAck;
+    clearTimeout(timer);
+    this.pendingAck = null;
+    if (this.isHost()) {
+      this.broadcastEvent({ kind: 'CUTIN_DONE', syncId });
+    }
+    resolve();
+  }
+
   broadcastGameState() {
     if (!this.isHost()) return;
     const propOwners = {};
@@ -371,6 +453,11 @@ class TrainStarWebRTCManager {
   cleanup() {
     clearInterval(this.lobbyHeartbeatTimer);
     this.lobbyHeartbeatTimer = null;
+    if (this.pendingAck) {
+      clearTimeout(this.pendingAck.timer);
+      this.pendingAck.resolve();
+      this.pendingAck = null;
+    }
     this.active = false;
     this.role = null;
     this.localSlot = 0;

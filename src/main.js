@@ -9,11 +9,12 @@ import {
 import { diceAnim, stopAndRollDice, updateDiceAnimation } from './dice3d.js';
 import {
   setStatus, updateHUD, openLogModal, notifyMoneyChange, showAutoBanner, showCutin,
-  playTurnOrderRoulette, playDestinationRoulette, updateLabelsAndCompass
+  closeCutinBySyncId, animateTurnOrderRoulette, animateDestinationRoulette, updateLabelsAndCompass
 } from './ui.js';
 import {
   startTurn, rollDice, applyConfirmedDiceTotal, chooseBranch, useCard, endTurn,
-  triggerStationEvent, executeBuyProperty, openStationModal
+  triggerStationEvent, executeBuyProperty, openStationModal,
+  runSyncedTurnOrderRoulette, runSyncedDestinationRoulette, resumeTurnAsCpu
 } from './gameLoop.js';
 import { netManager } from './network.js';
 import { sfx } from './sound.js';
@@ -115,6 +116,8 @@ document.getElementById('btn-start-game').addEventListener('click', async () => 
   sfx.click();
   game.maxTurns = parseInt(document.getElementById('opt-turns').value, 10);
   game.players = [];
+  game.destId = null;
+  game.phase = 'INTRO';
   const initialWarps = ['warp_yamanote', 'warp_keio', 'warp_odakyu', 'warp_keikyu', 'warp_chuo'];
 
   for (let i = 0; i < 4; i++) {
@@ -139,12 +142,12 @@ document.getElementById('btn-start-game').addEventListener('click', async () => 
   document.getElementById('hud').classList.remove('hidden');
   updateHUD();
 
-  await playTurnOrderRoulette();
-  game.players.forEach((_, idx) => {
-    playerMeshes.push(createTrainMesh(PLAYER_COLORS[idx].num));
-  });
+  await runSyncedTurnOrderRoulette();
+  while (playerMeshes.length < game.players.length) {
+    playerMeshes.push(createTrainMesh(PLAYER_COLORS[playerMeshes.length].num));
+  }
 
-  await playDestinationRoulette(true);
+  await runSyncedDestinationRoulette(true);
   startTurn();
 });
 
@@ -310,19 +313,29 @@ document.getElementById('btn-copy-invite').addEventListener('click', (e) => {
   setTimeout(() => { e.currentTarget.textContent = orig; }, 1600);
 });
 
-// ネットワークコールバック結線
+// ================= ネットワークコールバック結線 =================
 netManager.onLobbyUpdated = () => {
   renderOnlineLobbyMembers();
 };
 
 netManager.onStartMatch = () => {
+  game.phase = 'INTRO';
+  game.destId = null;
   document.getElementById('lobby-modal').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
 };
 
 netManager.onRemoteState = (st) => {
   const prevPhase = game.phase;
-  game.phase = st.phase;
+  const isLocalDiceActive = diceAnim.state === 'SHUFFLING' || diceAnim.state === 'ROLLING';
+
+  // ゲスト自身がサイコロをシャッフル／回転中の間は、古い IDLE 状態で phase を巻き戻さない
+  if (isLocalDiceActive && st.phase === 'IDLE') {
+    game.phase = 'DICE_SHUFFLE';
+  } else {
+    game.phase = st.phase;
+  }
+
   game.turn = st.turn;
   game.maxTurns = st.maxTurns;
   game.currentPlayerIdx = st.currentPlayerIdx;
@@ -331,14 +344,6 @@ netManager.onRemoteState = (st) => {
   game.remainingSteps = st.remainingSteps;
   game.candidateStations = st.candidateStations || [];
   game.players = st.players || [];
-
-  const myNewIdx = game.players.findIndex(p => p.slotIndex === netManager.localSlot);
-  if (myNewIdx !== -1 && netManager.isGuest()) {
-    netManager.isMyControllableTurn = () => {
-      const currP = game.players[game.currentPlayerIdx];
-      return currP && currP.type === 'HUMAN' && currP.slotIndex === netManager.localSlot;
-    };
-  }
 
   while (playerMeshes.length < game.players.length) {
     playerMeshes.push(createTrainMesh(PLAYER_COLORS[playerMeshes.length].num));
@@ -353,6 +358,14 @@ netManager.onRemoteState = (st) => {
       }
     });
     rebuildPropertyBuildings();
+  }
+
+  // フェーズが変わったら不要なモーダルを安全に閉じる
+  if (game.phase !== 'STATION_ACTION') {
+    document.getElementById('station-modal').classList.add('hidden');
+  }
+  if (game.phase !== 'IDLE') {
+    document.getElementById('card-modal').classList.add('hidden');
   }
 
   updateHUD();
@@ -383,6 +396,14 @@ netManager.onRemoteEvent = async (ev) => {
     sfx.playByName(ev.name);
     return;
   }
+  if (ev.kind === 'PAN') {
+    panCameraToStation(ev.stationId, !!ev.force);
+    return;
+  }
+  if (ev.kind === 'CUTIN_DONE') {
+    closeCutinBySyncId(ev.syncId);
+    return;
+  }
   if (ev.deltaMap) {
     Object.entries(ev.deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
   }
@@ -393,9 +414,13 @@ netManager.onRemoteEvent = async (ev) => {
     setStatus(ev.text);
   } else if (ev.kind === 'BANNER') {
     setStatus(ev.desc);
-    await showAutoBanner(ev.theme, ev.title, ev.desc, ev.durationMs || 2500);
-  } else if (ev.kind === 'CUTIN') {
-    await showCutin(ev.sub, ev.main, ev.desc, ev.timeoutSec || 8);
+    await showAutoBanner(ev.theme, ev.title, ev.desc, ev.durationMs || 2400);
+  } else if (ev.kind === 'CUTIN_SYNC') {
+    await showCutin(ev.sub, ev.main, ev.desc, ev.timeoutSec || 8, ev.syncId, !!ev.waitForAll);
+  } else if (ev.kind === 'ROULETTE_ORDER') {
+    await animateTurnOrderRoulette(ev.orderedNames || [], ev.syncId, !!ev.waitForAll);
+  } else if (ev.kind === 'ROULETTE_DEST') {
+    await animateDestinationRoulette(ev.chosenId, !!ev.isFirst, ev.syncId, !!ev.waitForAll);
   }
 };
 
@@ -403,17 +428,20 @@ netManager.onGuestAction = async (act) => {
   const currP = game.players[game.currentPlayerIdx];
   if (!currP || currP.slotIndex !== act.senderSlot) return;
 
-  if (act.type === 'CONSUME_CARD') {
-    if (typeof act.cardIdx === 'number' && act.cardIdx >= 0) {
+  if (act.type === 'BEGIN_DICE' && (game.phase === 'IDLE' || game.phase === 'DICE_SHUFFLE')) {
+    if (typeof act.cardIdx === 'number' && act.cardIdx >= 0 && act.cardIdx < currP.cards.length) {
       currP.cards.splice(act.cardIdx, 1);
-      netManager.broadcastGameState();
     }
-  } else if (act.type === 'DICE_RESULT') {
+    game.phase = 'DICE_SHUFFLE';
+    const msg = `🎲 ${currP.name} がサイコロ（×${act.count || 1}）を振っています...`;
+    setStatus(msg);
+    updateHUD();
+    netManager.broadcastGameState();
+    netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+  } else if (act.type === 'DICE_RESULT' && (game.phase === 'DICE_SHUFFLE' || game.phase === 'IDLE')) {
     if (typeof act.total === 'number') {
       applyConfirmedDiceTotal(act.total);
     }
-  } else if (act.type === 'ROLL_DICE' && game.phase === 'IDLE') {
-    rollDice(act.count || 1);
   } else if (act.type === 'CHOOSE_BRANCH' && game.phase === 'SELECT_BRANCH') {
     chooseBranch(act.stationId);
   } else if (act.type === 'USE_CARD' && game.phase === 'IDLE') {
@@ -435,6 +463,10 @@ netManager.onDisconnectNotice = (msg) => {
   showAutoBanner('devil', '⚠️ 通信通知', msg, 3200);
 };
 
+netManager.onActivePlayerDisconnected = (cpuPlayer) => {
+  resumeTurnAsCpu(cpuPlayer);
+};
+
 // ホスト：オンライン対戦開始ボタン
 document.getElementById('btn-start-online').addEventListener('click', async () => {
   if (!netManager.isHost()) return;
@@ -442,6 +474,8 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
   sfx.click();
   game.maxTurns = netManager.maxTurns;
   game.players = [];
+  game.destId = null;
+  game.phase = 'INTRO';
   const initialWarps = ['warp_yamanote', 'warp_keio', 'warp_odakyu', 'warp_keikyu', 'warp_chuo'];
 
   netManager.lobbySlots.forEach((slotObj) => {
@@ -464,35 +498,23 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
   netManager.broadcastStartMatch();
   netManager.broadcastGameState();
 
-  await playTurnOrderRoulette();
-  game.players.forEach((_, idx) => {
-    playerMeshes.push(createTrainMesh(PLAYER_COLORS[idx].num));
-  });
-  netManager.broadcastGameState();
-  netManager.broadcastEvent({
-    kind: 'CUTIN',
-    sub: 'TURN ORDER DECIDED!!',
-    main: '🎲 プレイ順が決定しました！',
-    desc: game.players.map((p, i) => `${i + 1}番手：${p.name}`).join('\n'),
-    timeoutSec: 7
-  });
+  // 1. 順番決めルーレット（全クライアント同時再生＆全員確認待ち）
+  await runSyncedTurnOrderRoulette();
+  while (playerMeshes.length < game.players.length) {
+    playerMeshes.push(createTrainMesh(PLAYER_COLORS[playerMeshes.length].num));
+  }
 
-  await playDestinationRoulette(true);
-  netManager.broadcastGameState();
-  netManager.broadcastEvent({
-    kind: 'CUTIN',
-    sub: 'FIRST DESTINATION',
-    main: `🎯 ${STATIONS[game.destId].name}駅 に決定！`,
-    desc: '出目ピッタリで到着するとボーナス 8,000万円！',
-    timeoutSec: 7,
-    focusStation: game.destId
-  });
+  // 2. 最初の目的地ルーレット（全クライアント同時再生＆全員確認待ち）
+  await runSyncedDestinationRoulette(true);
 
+  // 3. 全員の確認が終わってから1番手のターン開始
   startTurn();
 });
 
 // ================= 共通UI操作イベント =================
-document.getElementById('btn-roll').addEventListener('click', (e) => {
+const btnRoll = document.getElementById('btn-roll');
+btnRoll.addEventListener('pointerdown', (e) => e.stopPropagation());
+btnRoll.addEventListener('click', (e) => {
   e.stopPropagation();
   sfx.init();
   sfx.click();
@@ -501,15 +523,18 @@ document.getElementById('btn-roll').addEventListener('click', (e) => {
   }
 });
 
-window.addEventListener('pointerdown', () => {
+// サイコロシャッフル中の画面タップ（ボタン以外のどこをタップしても転がる）
+window.addEventListener('pointerdown', (e) => {
   sfx.init();
-  if (netManager.isMyControllableTurn() && game.phase === 'DICE_SHUFFLE' && diceAnim.state === 'SHUFFLING') {
+  if (e.target && e.target.closest && e.target.closest('button')) return;
+  if (netManager.isMyControllableTurn() && diceAnim.state === 'SHUFFLING') {
     stopAndRollDice(updateHUD);
   }
 });
 
 // 効果音ミュート切替ボタン
 const btnSound = document.getElementById('btn-sound');
+btnSound.addEventListener('pointerdown', (e) => e.stopPropagation());
 btnSound.addEventListener('click', (e) => {
   e.stopPropagation();
   sfx.init();
@@ -545,7 +570,8 @@ document.getElementById('dest-display').addEventListener('click', focusDestFn);
 document.getElementById('dest-compass').addEventListener('click', focusDestFn);
 
 // 駅イベント
-document.getElementById('btn-station-gacha').addEventListener('click', async () => {
+document.getElementById('btn-station-gacha').addEventListener('click', async (e) => {
+  e.stopPropagation();
   if (game.isStationEventLocked || game.phase !== 'STATION_ACTION') return;
   sfx.init();
   sfx.click();
@@ -568,7 +594,8 @@ document.getElementById('btn-station-gacha').addEventListener('click', async () 
   endTurn();
 });
 
-document.getElementById('btn-station-done').addEventListener('click', () => {
+document.getElementById('btn-station-done').addEventListener('click', (e) => {
+  e.stopPropagation();
   if (game.isStationEventLocked) return;
   sfx.init();
   sfx.click();
@@ -578,7 +605,10 @@ document.getElementById('btn-station-done').addEventListener('click', () => {
 });
 
 // カードモーダル
-document.getElementById('btn-cards').addEventListener('click', () => {
+const btnCards = document.getElementById('btn-cards');
+btnCards.addEventListener('pointerdown', (e) => e.stopPropagation());
+btnCards.addEventListener('click', (e) => {
+  e.stopPropagation();
   if (game.phase !== 'IDLE' || !netManager.isMyControllableTurn()) return;
   sfx.init();
   sfx.click();
@@ -599,7 +629,10 @@ document.getElementById('btn-cards').addEventListener('click', () => {
         </div>
         <button class="prop-buy-btn">使用</button>
       `;
-      row.querySelector('button').addEventListener('click', async () => {
+      const useBtn = row.querySelector('button');
+      useBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      useBtn.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
         sfx.click();
         const isDiceCard = def.type === 'DICE_2' || def.type === 'DICE_3';
         if (!netManager.isGuest() || isDiceCard) {
@@ -613,7 +646,8 @@ document.getElementById('btn-cards').addEventListener('click', () => {
   }
   document.getElementById('card-modal').classList.remove('hidden');
 });
-document.getElementById('btn-card-close').addEventListener('click', () => {
+document.getElementById('btn-card-close').addEventListener('click', (e) => {
+  e.stopPropagation();
   sfx.click();
   document.getElementById('card-modal').classList.add('hidden');
 });
@@ -631,9 +665,12 @@ function animate(time) {
 
   const destSt = STATIONS[game.destId];
   if (destSt) {
+    destGroup.visible = true;
     destGroup.position.set(destSt.x, 0, destSt.z);
     destMarker.position.y = 1.4 + Math.sin(t * 4) * 0.25;
     destMarker.rotation.y = t * 2;
+  } else {
+    destGroup.visible = false;
   }
 
   game.players.forEach((p, idx) => {

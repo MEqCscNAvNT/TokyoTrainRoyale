@@ -6,6 +6,8 @@ import { netManager } from './network.js';
 
 const actionLogs = [];
 const moneyDeltas = {};
+let activeBannerCloser = null;
+let activeCutinCtrl = null; // { syncId, forceClose }
 
 export function setStatus(text, recordLog = true) {
   document.getElementById('status-msg').textContent = text;
@@ -47,7 +49,7 @@ export function notifyMoneyChange(playerIdx, delta) {
 export function updateActionGuide() {
   const guideEl = document.getElementById('action-guide');
   const currP = game.players[game.currentPlayerIdx];
-  if (!currP) {
+  if (!currP || game.phase === 'LOBBY' || game.phase === 'INTRO') {
     guideEl.classList.add('hidden');
     return;
   }
@@ -75,13 +77,16 @@ export function updateActionGuide() {
 export function updateHUD() {
   document.getElementById('turn-display').textContent = `${game.turn} / ${game.maxTurns} ターン`;
   const currP = game.players[game.currentPlayerIdx];
-  const distToDest = currP ? (getShortestDistances(currP.stationId)[game.destId] ?? '?') : '?';
-  document.getElementById('dest-display').textContent = `🎯 目的地: ${STATIONS[game.destId]?.name || '---'} (残${distToDest}マス)`;
+  const distToDest = (currP && game.destId && STATIONS[game.destId])
+    ? (getShortestDistances(currP.stationId)[game.destId] ?? '?')
+    : '?';
+  const destName = STATIONS[game.destId]?.name || '抽選中...';
+  document.getElementById('dest-display').textContent = `🎯 目的地: ${destName}${STATIONS[game.destId] ? ` (残${distToDest}マス)` : ''}`;
 
   const grid = document.getElementById('players-grid');
   grid.innerHTML = '';
   game.players.forEach((p, idx) => {
-    const isActive = idx === game.currentPlayerIdx;
+    const isActive = idx === game.currentPlayerIdx && game.phase !== 'INTRO' && game.phase !== 'LOBBY';
     const hasDevil = idx === game.devilOwnerIdx;
     const deltaObj = moneyDeltas[idx];
     const deltaHtml = deltaObj
@@ -118,7 +123,8 @@ export function updateHUD() {
   updateActionGuide();
 }
 
-export function showAutoBanner(theme, title, desc, durationMs = 2600) {
+export function showAutoBanner(theme, title, desc, durationMs = 2500) {
+  if (activeBannerCloser) activeBannerCloser();
   return new Promise(resolve => {
     const banner = document.getElementById('event-banner');
     document.getElementById('eb-title').textContent = title;
@@ -129,11 +135,13 @@ export function showAutoBanner(theme, title, desc, durationMs = 2600) {
     const done = () => {
       if (finished) return;
       finished = true;
+      if (activeBannerCloser === done) activeBannerCloser = null;
       clearTimeout(timer);
       banner.removeEventListener('pointerdown', onTap);
       banner.classList.add('hidden');
       resolve();
     };
+    activeBannerCloser = done;
 
     const onTap = (e) => {
       e.stopPropagation();
@@ -145,7 +153,18 @@ export function showAutoBanner(theme, title, desc, durationMs = 2600) {
   });
 }
 
-export function showCutin(sub, main, desc, timeoutSec = 8) {
+// 外部（ホストからの CUTIN_DONE 通知）でカットインを強制クローズする
+export function closeCutinBySyncId(syncId) {
+  if (activeCutinCtrl && (!syncId || activeCutinCtrl.syncId === syncId)) {
+    activeCutinCtrl.forceClose();
+  }
+}
+
+// 全体イベント用カットイン
+// waitForAll=true（オンライン時）の場合は、自分がタップしてもホストから全員完了通知が来るか時間切れまで待機表示
+export function showCutin(sub, main, desc, timeoutSec = 8, syncId = null, waitForAll = false) {
+  if (activeCutinCtrl) activeCutinCtrl.forceClose();
+
   return new Promise(resolve => {
     const overlay = document.getElementById('cutin-overlay');
     const hintEl = document.getElementById('cutin-tap-hint');
@@ -154,38 +173,62 @@ export function showCutin(sub, main, desc, timeoutSec = 8) {
     document.getElementById('cutin-desc').textContent = desc;
 
     let remain = timeoutSec;
+    let tapped = false;
+    let finished = false;
+
+    const updateHint = () => {
+      if (tapped && waitForAll) {
+        hintEl.textContent = `✅ 確認済み！他のプレイヤーを待っています…（あと ${remain} 秒）`;
+      } else {
+        hintEl.textContent = `▼ タップして次へ（あと ${remain} 秒）`;
+      }
+    };
+
     hintEl.style.display = 'block';
-    hintEl.textContent = `▼ タップして次へ（あと ${remain} 秒）`;
+    updateHint();
     overlay.classList.remove('hidden');
 
-    let finished = false;
-    const done = () => {
+    const closeNow = () => {
       if (finished) return;
       finished = true;
+      if (activeCutinCtrl && activeCutinCtrl.syncId === syncId) activeCutinCtrl = null;
       clearInterval(secTimer);
-      overlay.removeEventListener('pointerdown', done);
+      overlay.removeEventListener('pointerdown', onTap);
       overlay.classList.add('hidden');
       resolve();
     };
 
+    const onTap = (e) => {
+      e.stopPropagation();
+      if (tapped) return;
+      tapped = true;
+      if (syncId) netManager.sendCutinAck(syncId);
+      if (waitForAll) {
+        updateHint();
+      } else {
+        closeNow();
+      }
+    };
+
+    activeCutinCtrl = { syncId, forceClose: closeNow };
+
     const secTimer = setInterval(() => {
       remain--;
-      if (remain <= 0) done();
-      else hintEl.textContent = `▼ タップして次へ（あと ${remain} 秒）`;
+      if (remain <= 0) {
+        if (syncId && !tapped) netManager.sendCutinAck(syncId);
+        closeNow();
+      } else {
+        updateHint();
+      }
     }, 1000);
 
-    overlay.addEventListener('pointerdown', done);
+    overlay.addEventListener('pointerdown', onTap);
   });
 }
 
-export function playTurnOrderRoulette() {
+// 順番決めルーレット演出（全員同時再生用：結果配列 orderedNames を受け取って再生）
+export function animateTurnOrderRoulette(orderedNames, syncId = null, waitForAll = false) {
   return new Promise(resolve => {
-    const shuffled = [...game.players];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-
     const overlay = document.getElementById('cutin-overlay');
     const subEl = document.getElementById('cutin-sub');
     const mainEl = document.getElementById('cutin-main');
@@ -199,55 +242,51 @@ export function playTurnOrderRoulette() {
 
     let ticks = 0;
     const timer = setInterval(async () => {
-      const tempOrder = [...game.players].sort(() => Math.random() - 0.5);
-      mainEl.textContent = `1番手：${tempOrder[0].name}`;
-      descEl.textContent = tempOrder.map((p, i) => `${i + 1}番：${p.name}`).join(' → ');
+      const tempOrder = [...orderedNames].sort(() => Math.random() - 0.5);
+      mainEl.textContent = `1番手：${tempOrder[0]}`;
+      descEl.textContent = tempOrder.map((n, i) => `${i + 1}番：${n}`).join(' → ');
       ticks++;
 
       if (ticks >= 14) {
         clearInterval(timer);
-        shuffled.forEach((p, idx) => { p.idx = idx; });
-        game.players = shuffled;
-        game.currentPlayerIdx = 0;
-
-        // オンライン時、順番入れ替え後の自分の新インデックスへ localSlot を更新
-        if (netManager.isHost()) {
-          const hostNewIdx = game.players.findIndex(p => p.slotIndex === 0);
-          if (hostNewIdx !== -1) netManager.localSlot = hostNewIdx;
-        }
         updateHUD();
-
-        const orderSummary = game.players.map((p, i) => `${i + 1}番手：${p.name}`).join('\n');
-        setStatus(`🎲 プレイ順決定：${game.players.map((p, i) => `${i + 1}.${p.name}`).join(' / ')}`);
+        const orderSummary = orderedNames.map((n, i) => `${i + 1}番手：${n}`).join('\n');
+        setStatus(`🎲 プレイ順決定：${orderedNames.map((n, i) => `${i + 1}.${n}`).join(' / ')}`);
         await showCutin(
           'TURN ORDER DECIDED!!',
-          `🎲 プレイ順が決定しました！`,
+          '🎲 プレイ順が決定しました！',
           orderSummary,
-          8
+          8,
+          syncId,
+          waitForAll
         );
         resolve();
       }
-    }, 85);
+    }, 80);
   });
 }
 
-export function playDestinationRoulette(isFirst = false) {
+// 目的地抽選ロジック（ホスト・オフライン専用）
+export function pickNextDestinationId() {
+  const refPlayer = game.players[Math.floor(Math.random() * game.players.length)];
+  const dists = getShortestDistances(refPlayer ? refPlayer.stationId : 'shinjuku');
+  const occupiedIds = new Set(game.players.map(pl => pl.stationId));
+
+  let candidates = STATION_IDS.filter(id =>
+    id !== game.destId &&
+    !occupiedIds.has(id) &&
+    dists[id] >= 8 &&
+    dists[id] <= 18
+  );
+  if (candidates.length === 0) {
+    candidates = STATION_IDS.filter(id => id !== game.destId && !occupiedIds.has(id));
+  }
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+// 目的地ルーレット演出（全員同時再生用：確定済みの chosenId を受け取って再生）
+export function animateDestinationRoulette(chosenId, isFirst = false, syncId = null, waitForAll = false) {
   return new Promise(resolve => {
-    const refPlayer = game.players[Math.floor(Math.random() * game.players.length)];
-    const dists = getShortestDistances(refPlayer.stationId);
-    const occupiedIds = new Set(game.players.map(pl => pl.stationId));
-
-    let candidates = STATION_IDS.filter(id =>
-      id !== game.destId &&
-      !occupiedIds.has(id) &&
-      dists[id] >= 8 &&
-      dists[id] <= 18
-    );
-    if (candidates.length === 0) {
-      candidates = STATION_IDS.filter(id => id !== game.destId && !occupiedIds.has(id));
-    }
-    const chosenId = candidates[Math.floor(Math.random() * candidates.length)];
-
     const overlay = document.getElementById('cutin-overlay');
     const subEl = document.getElementById('cutin-sub');
     const mainEl = document.getElementById('cutin-main');
@@ -274,11 +313,13 @@ export function playDestinationRoulette(isFirst = false) {
           isFirst ? 'FIRST DESTINATION' : 'NEXT DESTINATION',
           `🎯 ${STATIONS[chosenId].name}駅 に決定！`,
           '出目ピッタリで到着するとボーナス 8,000万円！',
-          8
+          8,
+          syncId,
+          waitForAll
         );
         resolve();
       }
-    }, 85);
+    }, 80);
   });
 }
 
@@ -288,6 +329,10 @@ const compassEl = document.getElementById('dest-compass');
 export function updateLabelsAndCompass() {
   const w = window.innerWidth, h = window.innerHeight;
   const occupiedStations = new Set(game.players.map(p => p.stationId));
+  const myTurn = netManager.isMyControllableTurn();
+  const destDists = (game.candidateStations.length > 0 && game.destId && STATIONS[game.destId])
+    ? getShortestDistances(game.destId)
+    : null;
 
   const items = STATION_IDS.map(id => {
     const s = STATIONS[id];
@@ -315,8 +360,13 @@ export function updateLabelsAndCompass() {
     if (!label) continue;
 
     label.classList.toggle('dest', isDest);
-    label.classList.toggle('candidate', isCand && netManager.isMyControllableTurn());
-    if (!isCand) label.textContent = isDest ? `🎯${s.name}` : s.name;
+    label.classList.toggle('candidate', isCand && myTurn);
+    if (isCand && myTurn) {
+      const d = destDists ? (destDists[id] ?? '?') : '?';
+      label.textContent = `${s.name} (残${d})`;
+    } else {
+      label.textContent = isDest ? `🎯${s.name}` : s.name;
+    }
 
     if (camZoom > 2.0 && s.rank !== 'S' && !isDest && !isCand && !isOccupied) {
       label.style.opacity = '0';
@@ -369,7 +419,7 @@ export function updateLabelsAndCompass() {
       if (chosenPos) placedRects.push(chosenPos.rect);
 
       label.style.opacity = '1';
-      label.style.pointerEvents = (isCand && netManager.isMyControllableTurn()) ? 'auto' : 'none';
+      label.style.pointerEvents = (isCand && myTurn) ? 'auto' : 'none';
       label.style.left = `${finalX}px`;
       label.style.top = `${finalY}px`;
     } else {
@@ -405,5 +455,7 @@ export function updateLabelsAndCompass() {
     } else {
       compassEl.classList.add('hidden');
     }
+  } else {
+    compassEl.classList.add('hidden');
   }
 }
