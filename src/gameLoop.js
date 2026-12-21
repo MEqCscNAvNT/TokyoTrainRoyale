@@ -719,7 +719,7 @@ async function onArriveStation() {
     if (netManager.isMyControllableTurn()) {
       openStationModal(p, st);
     } else {
-      const waitMsg = `🏢 ${p.name} が ${st.name}駅 で行動を選択中...`;
+      const waitMsg = `🏢 ${p.name} が ${st.name}駅 で物件購入・駅イベントを選択中...`;
       setStatus(waitMsg);
       netManager.broadcastEvent({ kind: 'STATUS', text: waitMsg });
     }

@@ -126,7 +126,7 @@ export function updateWorldStatusBar() {
 
 export function updateHUD() {
   const cal = formatCalendar(game.turn, game.maxTurns);
-  document.getElementById('turn-display').textContent = `${cal.shortText} / 全${cal.durationLabel} (${game.turn}/${game.maxTurns})`;
+  document.getElementById('turn-display').textContent = `${cal.year}年${cal.month}月 ${cal.season.label} (${game.turn}/${game.maxTurns})`;
   const currP = game.players[game.currentPlayerIdx];
   const destDists = getCachedDestDists(game.destId);
   const distToDest = (currP && destDists) ? (destDists[currP.stationId] ?? '?') : '?';
@@ -516,17 +516,19 @@ export function updateLabelsAndCompass(force = false) {
       const finalY = chosenPos ? chosenPos.cy : baseY - (isDesktop ? 10 : 8);
       if (chosenPos) placedRects.push(chosenPos.rect);
 
+      const isDimmed = myTurn && game.phase === 'SELECT_BRANCH' && !isCand && !isDest;
       const prev = labelCache[id];
       const pe = showCand ? 'auto' : 'none';
       if (!prev || !prev.visible) label.style.display = 'block';
       if (!prev || prev.dest !== isDest) label.classList.toggle('dest', isDest);
       if (!prev || prev.cand !== showCand) label.classList.toggle('candidate', showCand);
+      if (!prev || prev.dimmed !== isDimmed) label.classList.toggle('dimmed', isDimmed);
       if (!prev || prev.text !== text) label.textContent = text;
       if (!prev || prev.pe !== pe) label.style.pointerEvents = pe;
       if (!prev || prev.x !== finalX || prev.y !== finalY) {
         label.style.transform = `translate3d(${finalX}px, ${finalY}px, 0) translate(-50%, -100%)`;
       }
-      labelCache[id] = { visible: true, dest: isDest, cand: showCand, text, pe, x: finalX, y: finalY };
+      labelCache[id] = { visible: true, dest: isDest, cand: showCand, dimmed: isDimmed, text, pe, x: finalX, y: finalY };
     } else {
       hideLabel(id, label);
     }
