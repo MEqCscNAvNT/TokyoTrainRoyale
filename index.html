@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>トーキョー・トレイン・ロワイヤル (v4.1 P2P Online & Sound)</title>
+  <title>トーキョー・トレイン・ロワイヤル (v4.2 Sync, Responsive &amp; Eco)</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     input { user-select: text; -webkit-user-select: text; }
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #bae6fd; font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; color: #1e293b; }
     #canvas-container { position: absolute; inset: 0; touch-action: none; }
-    
-    /* 3D追従ラベルレイヤー */
+
+    /* 3D追従ラベルレイヤー（スマホ基準） */
     #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity 0.15s; }
     .station-label {
-      position: absolute; transform: translate(-50%, -100%);
+      position: absolute; left: 0; top: 0; transform: translate3d(-9999px, -9999px, 0);
       background: rgba(255, 255, 255, 0.94); border: 1.5px solid #64748b;
       color: #0f172a; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
       white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,0.18);
@@ -21,21 +21,23 @@
     .station-label.major { font-size: 12px; border-color: #d97706; background: #fffbeb; z-index: 5; }
     .station-label.dest {
       background: #dc2626; border: 2px solid #fef08a; color: #fff; font-size: 13px; z-index: 10;
-      box-shadow: 0 0 14px rgba(220, 38, 38, 0.85); animation: pulse 1s infinite;
+      animation: pulseDest 1s infinite;
     }
     .station-label.candidate {
       background: #10b981; border: 2px solid #fff; color: #fff; font-size: 13px; z-index: 12;
       pointer-events: auto; cursor: pointer; box-shadow: 0 0 14px rgba(16, 185, 129, 0.9);
     }
-    @keyframes pulse { 0%, 100% { transform: translate(-50%, -100%) scale(1); } 50% { transform: translate(-50%, -115%) scale(1.1); } }
+    @keyframes pulseDest {
+      0%, 100% { box-shadow: 0 0 10px rgba(220, 38, 38, 0.82); }
+      50% { box-shadow: 0 0 22px rgba(254, 240, 138, 0.95), 0 0 14px rgba(220, 38, 38, 1); }
+    }
 
     /* 画面端の目的地方向インジケーター */
     #dest-compass {
-      position: absolute; z-index: 15; pointer-events: auto; cursor: pointer;
+      position: absolute; left: 0; top: 0; z-index: 15; pointer-events: auto; cursor: pointer;
       background: #dc2626; color: #fff; border: 2px solid #fef08a; border-radius: 999px;
       padding: 5px 12px; font-size: 12px; font-weight: 900; white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35); transform: translate(-50%, -50%);
-      transition: opacity 0.15s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); transform: translate3d(-9999px, -9999px, 0);
     }
 
     /* サイコロ結果バッジ */
@@ -48,8 +50,8 @@
       display: inline-block;
       background: rgba(15, 23, 42, 0.94); color: #fbbf24;
       border: 2.5px solid #fbbf24; border-radius: 999px;
-      padding: 8px 24px; font-size: 20px; font-weight: 900;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      padding: 8px 22px; font-size: 18px; font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4); white-space: nowrap;
     }
 
     /* 個人イベント用・色分け自動バナー */
@@ -59,7 +61,6 @@
       border-radius: 14px; padding: 12px 16px; color: #fff;
       box-shadow: 0 8px 24px rgba(0,0,0,0.32); border: 2px solid rgba(255,255,255,0.4);
       text-align: center; pointer-events: auto; cursor: pointer;
-      transition: opacity 0.2s, transform 0.2s;
     }
     #event-banner.plus  { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
     #event-banner.minus { background: linear-gradient(135deg, #dc2626, #b91c1c); }
@@ -91,32 +92,37 @@
     /* 統合HUD */
     #hud { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; z-index: 20; }
     .hud-top-wrapper { width: 100%; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
-    
+
     .top-status-bar {
       display: flex; justify-content: space-between; align-items: center;
       background: rgba(255, 255, 255, 0.95); padding: 7px 14px; border-radius: 12px;
       border: 1px solid #cbd5e1; box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     }
+    #turn-display { font-weight: 900; font-size: 14px; }
     .dest-pill {
       pointer-events: auto; cursor: pointer;
       background: #fef2f2; border: 1.5px solid #dc2626; color: #dc2626;
-      padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 900;
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 900;
       display: flex; align-items: center; gap: 6px;
+    }
+    #btn-sound {
+      pointer-events: auto; cursor: pointer; background: #f1f5f9; border: 1.5px solid #94a3b8;
+      color: #0f172a; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 900;
     }
 
     .players-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    @media (min-width: 768px) {
-      .players-grid { grid-template-columns: repeat(4, 1fr); }
-    }
     .p-card {
       position: relative;
       background: rgba(255, 255, 255, 0.94); padding: 6px 10px; border-radius: 10px;
-      border-left: 5px solid #64748b; font-size: 11px;
+      border-left: 5px solid #64748b;
       display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     }
     .p-card.active { background: #fffbeb; box-shadow: 0 0 0 2px #f59e0b; }
+    .p-name { font-weight: 900; font-size: 11px; }
+    .p-sub { color: #64748b; font-size: 10px; margin-top: 1px; }
     .p-money { font-weight: 900; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .p-total { font-size: 10px; color: #b45309; font-weight: bold; margin-top: 1px; }
     .delta-pill {
       display: inline-block; font-size: 10px; font-weight: 900; padding: 1px 5px;
       border-radius: 4px; color: #fff; margin-left: 4px;
@@ -157,13 +163,15 @@
     .btn-cam  { background: #475569; flex: 0.75; font-size: 12px; }
 
     /* モーダル共通 */
-    .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; pointer-events: auto; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; pointer-events: auto; }
     .modal-box { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; width: 100%; max-width: 460px; padding: 18px; display: flex; flex-direction: column; gap: 11px; max-height: 88vh; overflow-y: auto; color: #0f172a; box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
     .modal-title { font-size: 18px; font-weight: 900; text-align: center; color: #b45309; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-    .prop-item { background: #f8fafc; padding: 10px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #cbd5e1; }
-    .prop-buy-btn { background: #10b981; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; }
+    .prop-item { background: #f8fafc; padding: 10px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #cbd5e1; gap: 8px; }
+    .prop-name { font-weight: bold; font-size: 13px; }
+    .prop-meta { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .prop-buy-btn { background: #10b981; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; flex-shrink: 0; }
     .prop-buy-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
-    
+
     /* モード切替タブ＆オンラインUI */
     .mode-tabs { display: flex; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
     .mode-tab {
@@ -180,13 +188,61 @@
     }
     .name-input:disabled { background: #e2e8f0; color: #64748b; }
     select { background: #fff; color: #0f172a; border: 1px solid #94a3b8; padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: bold; flex-shrink: 0; }
-    
+
     .room-code-box {
       background: #eff6ff; border: 2px dashed #2563eb; border-radius: 12px;
       padding: 10px; text-align: center;
     }
     .room-code-val { font-size: 26px; font-weight: 900; letter-spacing: 6px; color: #1d4ed8; }
     .hidden { display: none !important; }
+
+    /* ========== PC / タブレット向け拡大レイアウト (幅768px以上) ========== */
+    @media (min-width: 768px) {
+      .station-label { font-size: 14px; padding: 3px 10px; border-width: 2px; border-radius: 7px; }
+      .station-label.major { font-size: 15px; }
+      .station-label.dest, .station-label.candidate { font-size: 17px; padding: 4px 12px; }
+
+      #dest-compass { font-size: 14px; padding: 7px 14px; }
+      #dice-result-badge { font-size: 24px; padding: 10px 28px; }
+      #event-banner { top: 156px; max-width: 560px; padding: 14px 20px; }
+      .eb-title { font-size: 19px; }
+      .eb-desc { font-size: 15px; }
+
+      .cutin-sub { font-size: 15px; }
+      .cutin-main { font-size: 32px; }
+      .cutin-desc { font-size: 18px; }
+      .cutin-tap-hint { font-size: 14px; }
+
+      .hud-top-wrapper { max-width: 1280px; gap: 8px; }
+      .top-status-bar { padding: 9px 18px; }
+      #turn-display { font-size: 17px; }
+      .dest-pill { font-size: 15px; padding: 5px 14px; }
+      #btn-sound { font-size: 14px; padding: 5px 12px; }
+
+      .players-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .p-card { padding: 9px 13px; border-left-width: 6px; }
+      .p-name { font-size: 13px; }
+      .p-sub { font-size: 12px; }
+      .p-money { font-size: 16px; }
+      .p-total { font-size: 12px; }
+      .delta-pill { font-size: 12px; padding: 2px 6px; }
+
+      .bottom-dock { max-width: 680px; gap: 8px; }
+      .action-guide-chip { font-size: 14px; padding: 6px 18px; }
+      .announcer-box { font-size: 15px; padding: 11px 16px; }
+      .announcer-badge { font-size: 12px; padding: 3px 9px; }
+      .log-btn-hint { font-size: 12px; }
+      button.btn { font-size: 16px; padding: 14px 12px; }
+      .btn-cam { font-size: 14px; }
+
+      .modal-box { max-width: 520px; padding: 22px; }
+      .modal-title { font-size: 21px; }
+      .prop-name { font-size: 15px; }
+      .prop-meta { font-size: 13px; }
+      .prop-buy-btn { font-size: 14px; padding: 9px 15px; }
+      .mode-tab { font-size: 14px; padding: 10px; }
+      .name-input, select { font-size: 14px; }
+    }
   </style>
   <!-- PeerJS 1.5.4 (WebRTC P2P Star-Topology) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -225,13 +281,13 @@
   <div id="hud" class="hidden">
     <div class="hud-top-wrapper">
       <div class="top-status-bar">
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span id="turn-display" style="font-weight:900; font-size:15px;">1 / 10 ターン</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="turn-display">1 / 10 ターン</span>
           <span id="room-badge" class="hidden" style="background:#2563eb; color:#fff; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold;">ROOM: ----</span>
         </div>
-        <div style="display:flex; align-items:center; gap:6px;">
+        <div style="display:flex; align-items:center; gap:8px;">
           <button class="dest-pill" id="dest-display" title="タップで目的地へカメラ移動">🎯 目的地: ---</button>
-          <button id="btn-sound" title="効果音 ON / OFF" style="pointer-events:auto; cursor:pointer; background:#f1f5f9; border:1.5px solid #94a3b8; color:#0f172a; padding:4px 9px; border-radius:999px; font-size:12px; font-weight:900;">🔊</button>
+          <button id="btn-sound" title="効果音 ON / OFF">🔊</button>
         </div>
       </div>
       <div class="players-grid" id="players-grid"></div>
@@ -259,17 +315,15 @@
   <div class="modal-backdrop" id="lobby-modal">
     <div class="modal-box">
       <div class="modal-title">🚃 トーキョー・トレイン・ロワイヤル</div>
-      <div style="font-size:12px; color:#475569; text-align:center; line-height:1.4;">
+      <div style="font-size:13px; color:#475569; text-align:center; line-height:1.4;">
         全210駅収録！🎯<b>目的地</b>到着と🏢<b>駅独占</b>で総資産No.1を目指そう！
       </div>
 
-      <!-- モード選択タブ -->
       <div class="mode-tabs">
         <button class="mode-tab active" id="tab-offline">👤 ソロ / CPU戦</button>
         <button class="mode-tab" id="tab-online">🌐 通信対戦 (最大4人 P2P)</button>
       </div>
 
-      <!-- オフライン設定パネル -->
       <div id="panel-offline" style="display:flex; flex-direction:column; gap:8px;">
         <div class="slot-row">
           <span style="font-weight:bold; font-size:13px;">試合ターン数</span>
@@ -283,26 +337,24 @@
         <button class="btn btn-dice" id="btn-start-game" style="margin-top:4px;">出発進行！（ソロ開始）</button>
       </div>
 
-      <!-- オンライン対戦パネル（PeerJS スター型WebRTC） -->
       <div id="panel-online" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
         <div class="slot-row">
-          <span style="font-weight:bold; font-size:12px;">あなたの名前</span>
+          <span style="font-weight:bold; font-size:13px;">あなたの名前</span>
           <input type="text" class="name-input" id="online-my-name" maxlength="10" value="プレイヤー1" placeholder="プレイヤー名" />
         </div>
 
-        <!-- ルーム未入室時：4桁番号入力＆エントリー -->
         <div id="online-entry-box" style="display:flex; flex-direction:column; gap:8px;">
           <div class="slot-row">
-            <span style="font-weight:bold; font-size:12px;">ルーム番号 (4桁)</span>
+            <span style="font-weight:bold; font-size:13px;">ルーム番号 (4桁)</span>
             <input type="text" inputmode="numeric" class="name-input" id="input-room-code" maxlength="4" placeholder="1234" style="text-align:center; font-size:18px; letter-spacing:4px;" />
             <button id="btn-random-room" title="番号を再生成" style="padding:7px 10px; border-radius:8px; border:1px solid #94a3b8; background:#fff; cursor:pointer; font-weight:bold;">🎲</button>
           </div>
 
-          <div style="font-size:11px; color:#475569; line-height:1.4; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;">
+          <div style="font-size:12px; color:#475569; line-height:1.45; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;">
             同じ4桁の番号で入室すると、最初の人が<b>1P(ホスト)</b>、続く最大3人が<b>2P〜4P(ゲスト)</b>として自動参加します（サーバー設定不要）。
           </div>
 
-          <div id="entry-status-box" class="hidden" style="background:#ecfdf5; border:1px solid #10b981; color:#065f46; padding:8px; border-radius:8px; font-size:12px; font-weight:bold; text-align:center;">
+          <div id="entry-status-box" class="hidden" style="background:#ecfdf5; border:1px solid #10b981; color:#065f46; padding:8px; border-radius:8px; font-size:13px; font-weight:bold; text-align:center;">
             <span id="entry-status-text">接続中...</span>
           </div>
 
@@ -312,16 +364,15 @@
           </div>
         </div>
 
-        <!-- ルーム入室後：待機メンバーリスト＆設定 -->
         <div id="online-room-box" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
           <div class="room-code-box">
-            <div style="font-size:11px; color:#475569; font-weight:bold;">友達にこの4桁番号または招待URLを共有！</div>
+            <div style="font-size:12px; color:#475569; font-weight:bold;">友達にこの4桁番号または招待URLを共有！</div>
             <div class="room-code-val" id="display-room-code">----</div>
-            <button id="btn-copy-invite" style="margin-top:4px; background:#fff; border:1px solid #2563eb; color:#2563eb; border-radius:6px; padding:4px 10px; font-size:11px; font-weight:bold; cursor:pointer;">📋 招待リンクをコピー</button>
+            <button id="btn-copy-invite" style="margin-top:4px; background:#fff; border:1px solid #2563eb; color:#2563eb; border-radius:6px; padding:5px 12px; font-size:12px; font-weight:bold; cursor:pointer;">📋 招待リンクをコピー</button>
           </div>
 
           <div class="slot-row" id="online-turns-row">
-            <span style="font-weight:bold; font-size:12px;">試合ターン数</span>
+            <span style="font-weight:bold; font-size:13px;">試合ターン数</span>
             <select id="online-turns">
               <option value="6">6ターン</option>
               <option value="10" selected>10ターン</option>
@@ -329,11 +380,11 @@
             </select>
           </div>
 
-          <div style="font-size:12px; font-weight:bold; color:#334155;">参加スロット（最大4人）</div>
+          <div style="font-size:13px; font-weight:bold; color:#334155;">参加スロット（最大4人）</div>
           <div id="online-member-list" style="display:flex; flex-direction:column; gap:5px;"></div>
 
           <button class="btn btn-dice" id="btn-start-online">出発進行！（対戦開始）</button>
-          <div id="guest-wait-msg" class="hidden" style="text-align:center; font-size:12px; font-weight:bold; color:#d97706;">
+          <div id="guest-wait-msg" class="hidden" style="text-align:center; font-size:13px; font-weight:bold; color:#d97706;">
             ⏳ ホスト（1P）がゲームを開始するのを待っています...
           </div>
           <button class="btn btn-cam" id="btn-leave-room" style="width:100%; padding:8px;">ルームを退出</button>
@@ -346,7 +397,7 @@
   <div class="modal-backdrop hidden" id="station-modal">
     <div class="modal-box">
       <div class="modal-title" id="st-modal-title">新宿駅 に到着！</div>
-      <div style="font-size:12px; color:#475569; text-align:center;" id="st-modal-sub">所持金: 15,000万円</div>
+      <div style="font-size:13px; color:#475569; text-align:center;" id="st-modal-sub">所持金: 15,000万円</div>
       <div id="st-prop-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       <button class="btn btn-card" id="btn-station-gacha">🎰 駅イベントを引く（収入・ハプニング・カード）</button>
       <button class="btn btn-cam" id="btn-station-done" style="width:100%; padding:10px;">何もせずターン終了</button>
@@ -366,7 +417,7 @@
   <div class="modal-backdrop hidden" id="log-modal">
     <div class="modal-box">
       <div class="modal-title">📜 最近の出来事ログ（直近12件）</div>
-      <div id="log-list" style="display:flex; flex-direction:column; gap:6px; font-size:12px;"></div>
+      <div id="log-list" style="display:flex; flex-direction:column; gap:6px; font-size:13px;"></div>
       <button class="btn btn-cam" id="btn-log-close" style="width:100%; padding:10px;">閉じる</button>
     </div>
   </div>
