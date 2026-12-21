@@ -1,1050 +1,6525 @@
 [
-  { "id": "tokyo", "name": "東京", "x": 8.0, "z": 0.5, "rank": "S", "lines": ["jr_yamanote", "jr_chuo", "jr_keihintohoku"], "neighbors": ["kanda", "yurakucho", "ochanomizu"], "props": [
-    { "name": "グランスタ東京", "price": 6500, "rate": 0.32 },
-    { "name": "丸の内ビルディング", "price": 9000, "rate": 0.28 },
-    { "name": "東京駅一番街 ラーメンストリート", "price": 4000, "rate": 0.35 }
-  ]},
-  { "id": "kanda", "name": "神田", "x": 8.0, "z": -1.5, "rank": "B", "lines": ["jr_yamanote", "jr_chuo", "jr_keihintohoku"], "neighbors": ["tokyo", "akihabara", "ochanomizu"], "props": [
-    { "name": "神田まつや 本店 江戸そば", "price": 2400, "rate": 0.40 },
-    { "name": "神田駅西口商店街 ガード下居酒屋", "price": 2000, "rate": 0.42 },
-    { "name": "マーチエキュート神田万世橋", "price": 4200, "rate": 0.32 }
-  ]},
-  { "id": "akihabara", "name": "秋葉原", "x": 8.0, "z": -3.5, "rank": "S", "lines": ["jr_yamanote", "jr_keihintohoku", "jr_sobu"], "neighbors": ["kanda", "okachimachi", "ochanomizu", "asakusabashi"], "props": [
-    { "name": "ヨドバシAkiba", "price": 7500, "rate": 0.30 },
-    { "name": "秋葉原ラジオ会館", "price": 4500, "rate": 0.35 },
-    { "name": "神田明神 甘酒茶屋", "price": 2500, "rate": 0.38 }
-  ]},
-  { "id": "okachimachi", "name": "御徒町", "x": 8.0, "z": -5.5, "rank": "B", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["akihabara", "ueno"], "props": [
-    { "name": "多慶屋 御徒町本店", "price": 4600, "rate": 0.32 },
-    { "name": "吉池 本店ビル", "price": 4200, "rate": 0.32 },
-    { "name": "パルコヤ上野", "price": 5400, "rate": 0.30 }
-  ]},
-  { "id": "ueno", "name": "上野", "x": 8.0, "z": -7.5, "rank": "S", "lines": ["jr_yamanote", "jr_keihintohoku", "jr_joban"], "neighbors": ["okachimachi", "uguisudani", "nippori"], "props": [
-    { "name": "アメヤ横丁 鮮魚店", "price": 3000, "rate": 0.38 },
-    { "name": "恩賜上野動物園 パンダショップ", "price": 4500, "rate": 0.34 },
-    { "name": "国立西洋美術館", "price": 5500, "rate": 0.28 }
-  ]},
-  { "id": "uguisudani", "name": "鶯谷", "x": 7.2, "z": -9.0, "rank": "B", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["ueno", "nippori"], "props": [
-    { "name": "羽二重団子 本店", "price": 2200, "rate": 0.40 },
-    { "name": "東京キネマ倶楽部", "price": 3600, "rate": 0.34 },
-    { "name": "書道博物館", "price": 2800, "rate": 0.32 }
-  ]},
-  { "id": "nippori", "name": "日暮里", "x": 6.2, "z": -10.5, "rank": "A", "lines": ["jr_yamanote", "jr_keihintohoku", "jr_joban"], "neighbors": ["uguisudani", "nishi_nippori", "ueno", "mikawashima"], "props": [
-    { "name": "谷中銀座 肉のすずき メンチカツ", "price": 2200, "rate": 0.40 },
-    { "name": "日暮里繊維街 トマト本館", "price": 3200, "rate": 0.32 },
-    { "name": "エキュート日暮里", "price": 4400, "rate": 0.32 }
-  ]},
-  { "id": "nishi_nippori", "name": "西日暮里", "x": 4.8, "z": -11.5, "rank": "B", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["nippori", "tabata"], "props": [
-    { "name": "開成学園 門前文具店", "price": 2000, "rate": 0.38 },
-    { "name": "諏方神社 富士見坂茶屋", "price": 2400, "rate": 0.36 },
-    { "name": "よみせ通り商店街", "price": 2600, "rate": 0.38 }
-  ]},
-  { "id": "tabata", "name": "田端", "x": 3.2, "z": -12.0, "rank": "B", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["nishi_nippori", "komagome", "kaminakazato"], "props": [
-    { "name": "アトレヴィ田端", "price": 3800, "rate": 0.32 },
-    { "name": "田端文士村記念館", "price": 2600, "rate": 0.34 },
-    { "name": "田端銀座商店街", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "komagome", "name": "駒込", "x": 1.4, "z": -12.0, "rank": "B", "lines": ["jr_yamanote"], "neighbors": ["tabata", "sugamo"], "props": [
-    { "name": "六義園 しだれ桜茶屋", "price": 4200, "rate": 0.34 },
-    { "name": "霜降銀座商店街", "price": 2400, "rate": 0.38 },
-    { "name": "旧古河庭園 洋館カフェ", "price": 3600, "rate": 0.34 }
-  ]},
-  { "id": "sugamo", "name": "巣鴨", "x": -0.4, "z": -11.8, "rank": "A", "lines": ["jr_yamanote"], "neighbors": ["komagome", "otsuka"], "props": [
-    { "name": "巣鴨地蔵通り商店街 みずの塩大福", "price": 2200, "rate": 0.40 },
-    { "name": "とげぬき地蔵尊 高岩寺", "price": 3200, "rate": 0.35 },
-    { "name": "マルジ 赤パンツ本店", "price": 2500, "rate": 0.40 }
-  ]},
-  { "id": "otsuka", "name": "大塚", "x": -2.0, "z": -11.2, "rank": "B", "lines": ["jr_yamanote"], "neighbors": ["sugamo", "ikebukuro"], "props": [
-    { "name": "アトレヴィ大塚", "price": 4200, "rate": 0.32 },
-    { "name": "おにぎりぼんご 大塚本店", "price": 2400, "rate": 0.42 },
-    { "name": "星野リゾート OMO5東京大塚", "price": 5200, "rate": 0.30 }
-  ]},
-  { "id": "ikebukuro", "name": "池袋", "x": -3.5, "z": -10.0, "rank": "S", "lines": ["jr_yamanote", "jr_saikyo"], "neighbors": ["otsuka", "mejiro", "itabashi", "shinjuku"], "props": [
-    { "name": "サンシャイン水族館", "price": 7500, "rate": 0.30 },
-    { "name": "西武池袋本店 デパ地下", "price": 8500, "rate": 0.28 },
-    { "name": "麺創房 無敵家 池袋ラーメン", "price": 2600, "rate": 0.38 }
-  ]},
-  { "id": "mejiro", "name": "目白", "x": -4.2, "z": -8.0, "rank": "B", "lines": ["jr_yamanote"], "neighbors": ["ikebukuro", "takadanobaba"], "props": [
-    { "name": "トラッド目白", "price": 4600, "rate": 0.30 },
-    { "name": "志むら 九十九餅本店", "price": 2400, "rate": 0.40 },
-    { "name": "エーグルドゥース 洋菓子店", "price": 2800, "rate": 0.38 }
-  ]},
-  { "id": "takadanobaba", "name": "高田馬場", "x": -4.5, "z": -6.0, "rank": "A", "lines": ["jr_yamanote"], "neighbors": ["mejiro", "shin_okubo"], "props": [
-    { "name": "BIGBOX 高田馬場", "price": 4500, "rate": 0.30 },
-    { "name": "早稲田通り 学生街カレー店", "price": 2000, "rate": 0.40 },
-    { "name": "さかえ通り商店街", "price": 2600, "rate": 0.38 }
-  ]},
-  { "id": "shin_okubo", "name": "新大久保", "x": -4.5, "z": -4.0, "rank": "A", "lines": ["jr_yamanote"], "neighbors": ["takadanobaba", "shinjuku"], "props": [
-    { "name": "イケメン通り 韓国コスメ店", "price": 2800, "rate": 0.36 },
-    { "name": "大久保通り サムギョプサル専門店", "price": 2500, "rate": 0.38 },
-    { "name": "ソウル市場 韓国スーパー", "price": 3200, "rate": 0.36 }
-  ]},
-  { "id": "shinjuku", "name": "新宿", "x": -4.5, "z": -1.5, "rank": "S", "lines": ["jr_yamanote", "jr_chuo", "jr_sobu", "jr_saikyo", "keio_main", "odakyu_odawara"], "neighbors": ["shin_okubo", "yoyogi", "nakano", "okubo", "ikebukuro", "shibuya", "sasazuka", "hatsudai", "minami_shinjuku"], "props": [
-    { "name": "伊勢丹 新宿店", "price": 9500, "rate": 0.28 },
-    { "name": "ヨドバシカメラ 新宿西口本店", "price": 7500, "rate": 0.32 },
-    { "name": "東急歌舞伎町タワー", "price": 8500, "rate": 0.30 }
-  ]},
-  { "id": "yoyogi", "name": "代々木", "x": -4.2, "z": 0.5, "rank": "B", "lines": ["jr_yamanote", "jr_sobu"], "neighbors": ["shinjuku", "harajuku", "sendagaya"], "props": [
-    { "name": "ほぼ新宿のれん街", "price": 3200, "rate": 0.38 },
-    { "name": "代々木ゼミナール 本部校タワー", "price": 5200, "rate": 0.28 },
-    { "name": "代々木VILLAGE 跡地商業エリア", "price": 3800, "rate": 0.32 }
-  ]},
-  { "id": "harajuku", "name": "原宿", "x": -4.0, "z": 2.5, "rank": "A", "lines": ["jr_yamanote"], "neighbors": ["yoyogi", "shibuya"], "props": [
-    { "name": "竹下通り クレープスタンド", "price": 2200, "rate": 0.40 },
-    { "name": "ラフォーレ原宿", "price": 6000, "rate": 0.30 },
-    { "name": "明治神宮 文化館", "price": 4800, "rate": 0.32 }
-  ]},
-  { "id": "shibuya", "name": "渋谷", "x": -3.5, "z": 4.5, "rank": "S", "lines": ["jr_yamanote", "jr_saikyo", "keio_ino"], "neighbors": ["harajuku", "ebisu", "shinjuku", "shinsen"], "props": [
-    { "name": "SHIBUYA109", "price": 6500, "rate": 0.32 },
-    { "name": "渋谷スクランブルスクエア", "price": 9500, "rate": 0.28 },
-    { "name": "渋谷ヒカリエ", "price": 7500, "rate": 0.30 }
-  ]},
-  { "id": "ebisu", "name": "恵比寿", "x": -2.2, "z": 6.5, "rank": "A", "lines": ["jr_yamanote", "jr_saikyo"], "neighbors": ["shibuya", "meguro"], "props": [
-    { "name": "恵比寿ガーデンプレイス", "price": 7000, "rate": 0.28 },
-    { "name": "YEBISU BREWERY TOKYO", "price": 4200, "rate": 0.35 },
-    { "name": "アトレ恵比寿", "price": 5600, "rate": 0.30 }
-  ]},
-  { "id": "meguro", "name": "目黒", "x": -0.5, "z": 8.0, "rank": "B", "lines": ["jr_yamanote"], "neighbors": ["ebisu", "gotanda"], "props": [
-    { "name": "アトレ目黒", "price": 4800, "rate": 0.30 },
-    { "name": "ホテル雅叙園東京", "price": 6800, "rate": 0.28 },
-    { "name": "権之助坂商店街 ラーメン店", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "gotanda", "name": "五反田", "x": 1.2, "z": 9.0, "rank": "B", "lines": ["jr_yamanote"], "neighbors": ["meguro", "osaki"], "props": [
-    { "name": "アトレ五反田", "price": 4600, "rate": 0.30 },
-    { "name": "ミート矢澤 五反田本店", "price": 3200, "rate": 0.38 },
-    { "name": "TOCビル 五反田", "price": 5400, "rate": 0.30 }
-  ]},
-  { "id": "osaki", "name": "大崎", "x": 2.8, "z": 9.5, "rank": "A", "lines": ["jr_yamanote", "jr_saikyo"], "neighbors": ["gotanda", "shinagawa", "ebisu"], "props": [
-    { "name": "ゲートシティ大崎", "price": 6000, "rate": 0.28 },
-    { "name": "大崎ニューシティ", "price": 5200, "rate": 0.30 },
-    { "name": "六厘舎 大崎店 つけ麺", "price": 2600, "rate": 0.40 }
-  ]},
-  { "id": "shinagawa", "name": "品川", "x": 4.8, "z": 9.0, "rank": "S", "lines": ["jr_yamanote", "jr_keihintohoku", "keikyu_main"], "neighbors": ["osaki", "takanawa_gateway", "oimachi", "kitashinagawa"], "props": [
-    { "name": "エキュート品川 崎陽軒シウマイ", "price": 3200, "rate": 0.38 },
-    { "name": "マクセル アクアパーク品川", "price": 6500, "rate": 0.30 },
-    { "name": "品川プリンスホテル", "price": 8000, "rate": 0.28 }
-  ]},
-  { "id": "takanawa_gateway", "name": "高輪ゲートウェイ", "x": 5.8, "z": 7.2, "rank": "B", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["shinagawa", "tamachi"], "props": [
-    { "name": "TAKANAWA GATEWAY CITY", "price": 7800, "rate": 0.28 },
-    { "name": "高輪大木戸跡 記念碑", "price": 2200, "rate": 0.34 },
-    { "name": "松島屋 高輪豆大福", "price": 2400, "rate": 0.40 }
-  ]},
-  { "id": "tamachi", "name": "田町", "x": 6.5, "z": 5.5, "rank": "B", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["takanawa_gateway", "hamamatsucho"], "props": [
-    { "name": "ムスブ田町 ステーションタワー", "price": 5800, "rate": 0.30 },
-    { "name": "慶應仲通り商店街", "price": 2600, "rate": 0.38 },
-    { "name": "森永プラザビル 跡地エリア", "price": 4600, "rate": 0.30 }
-  ]},
-  { "id": "hamamatsucho", "name": "浜松町", "x": 7.2, "z": 3.8, "rank": "A", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["tamachi", "shimbashi"], "props": [
-    { "name": "東京タワー フットタウン", "price": 7500, "rate": 0.32 },
-    { "name": "竹芝客船ターミナル", "price": 4500, "rate": 0.30 },
-    { "name": "旧芝離宮恩賜庭園", "price": 3600, "rate": 0.32 }
-  ]},
-  { "id": "shimbashi", "name": "新橋", "x": 7.6, "z": 2.2, "rank": "A", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["hamamatsucho", "yurakucho"], "props": [
-    { "name": "ニュー新橋ビル 焼き鳥横丁", "price": 2500, "rate": 0.40 },
-    { "name": "カレッタ汐留", "price": 6500, "rate": 0.28 },
-    { "name": "烏森神社 参道おでん屋", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "yurakucho", "name": "有楽町", "x": 7.8, "z": 1.3, "rank": "A", "lines": ["jr_yamanote", "jr_keihintohoku"], "neighbors": ["shimbashi", "tokyo"], "props": [
-    { "name": "銀座三越", "price": 9000, "rate": 0.28 },
-    { "name": "東京交通会館 アンテナショップ", "price": 3500, "rate": 0.35 },
-    { "name": "東京国際フォーラム", "price": 6800, "rate": 0.28 }
-  ]},
-
-  { "id": "oimachi", "name": "大井町", "x": 4.2, "z": 11.5, "rank": "A", "lines": ["jr_keihintohoku"], "neighbors": ["shinagawa", "omori"], "props": [
-    { "name": "アトレ大井町", "price": 4800, "rate": 0.30 },
-    { "name": "東小路飲食店街 永楽ラーメン", "price": 2200, "rate": 0.40 },
-    { "name": "おふろの王様 大井町店", "price": 3400, "rate": 0.35 }
-  ]},
-  { "id": "omori", "name": "大森", "x": 3.8, "z": 14.0, "rank": "B", "lines": ["jr_keihintohoku"], "neighbors": ["oimachi", "kamata"], "props": [
-    { "name": "アトレ大森", "price": 4400, "rate": 0.30 },
-    { "name": "大森貝塚遺跡庭園", "price": 2400, "rate": 0.34 },
-    { "name": "ミルパ 大森銀座商店街", "price": 2600, "rate": 0.38 }
-  ]},
-  { "id": "kamata", "name": "蒲田", "x": 3.5, "z": 16.5, "rank": "S", "lines": ["jr_keihintohoku"], "neighbors": ["omori", "keikyu_kamata"], "props": [
-    { "name": "你好（ニイハオ）本店 羽根つき餃子", "price": 2600, "rate": 0.42 },
-    { "name": "グランデュオ蒲田", "price": 5500, "rate": 0.30 },
-    { "name": "蒲田黒湯温泉 ゆ〜シティー", "price": 3200, "rate": 0.35 }
-  ]},
-  { "id": "kaminakazato", "name": "上中里", "x": 2.5, "z": -14.0, "rank": "B", "lines": ["jr_keihintohoku"], "neighbors": ["tabata", "oji"], "props": [
-    { "name": "平塚神社 門前和菓子処", "price": 2000, "rate": 0.38 },
-    { "name": "滝野川公園 運動施設", "price": 2600, "rate": 0.34 },
-    { "name": "上中里駅前 街中華", "price": 1800, "rate": 0.40 }
-  ]},
-  { "id": "oji", "name": "王子", "x": 1.8, "z": -16.0, "rank": "B", "lines": ["jr_keihintohoku"], "neighbors": ["kaminakazato", "higashi_jujo"], "props": [
-    { "name": "飛鳥山公園 モノレールアスカルゴ", "price": 3200, "rate": 0.36 },
-    { "name": "扇屋 玉子焼き本店", "price": 2200, "rate": 0.40 },
-    { "name": "北とぴあ 展望ロビー", "price": 4400, "rate": 0.30 }
-  ]},
-  { "id": "higashi_jujo", "name": "東十条", "x": 1.0, "z": -18.0, "rank": "B", "lines": ["jr_keihintohoku"], "neighbors": ["oji", "akabane"], "props": [
-    { "name": "黒松本舗 草月 どら焼き", "price": 2400, "rate": 0.42 },
-    { "name": "東十条商店街 もつ焼き屋", "price": 2000, "rate": 0.40 },
-    { "name": "篠原演芸場 大衆演劇", "price": 2800, "rate": 0.35 }
-  ]},
-  { "id": "akabane", "name": "赤羽", "x": 0.2, "z": -20.5, "rank": "S", "lines": ["jr_keihintohoku", "jr_saikyo"], "neighbors": ["higashi_jujo", "jujo"], "props": [
-    { "name": "赤羽一番街 せんべろおでん屋", "price": 2400, "rate": 0.42 },
-    { "name": "エキュート赤羽", "price": 5000, "rate": 0.32 },
-    { "name": "赤羽スズラン通り商店街", "price": 3000, "rate": 0.36 }
-  ]},
-
-  { "id": "asakusabashi", "name": "浅草橋", "x": 10.2, "z": -3.5, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["akihabara", "ryogoku"], "props": [
-    { "name": "吉徳大光 浅草橋本店 人形館", "price": 3800, "rate": 0.32 },
-    { "name": "久月 総本店", "price": 3600, "rate": 0.32 },
-    { "name": "柳橋 隅田川屋形船乗り場", "price": 4200, "rate": 0.34 }
-  ]},
-  { "id": "ryogoku", "name": "両国", "x": 12.2, "z": -3.5, "rank": "A", "lines": ["jr_sobu"], "neighbors": ["asakusabashi", "kinshicho"], "props": [
-    { "name": "両国国技館 ちゃんこ霧島", "price": 4500, "rate": 0.35 },
-    { "name": "江戸東京博物館", "price": 4800, "rate": 0.30 },
-    { "name": "すみだ北斎美術館", "price": 3600, "rate": 0.32 }
-  ]},
-  { "id": "kinshicho", "name": "錦糸町", "x": 14.5, "z": -3.5, "rank": "A", "lines": ["jr_sobu"], "neighbors": ["ryogoku", "kameido"], "props": [
-    { "name": "アルカキット錦糸町", "price": 5200, "rate": 0.30 },
-    { "name": "オリナス錦糸町", "price": 5500, "rate": 0.30 },
-    { "name": "錦糸町PARCO", "price": 5000, "rate": 0.30 }
-  ]},
-  { "id": "kameido", "name": "亀戸", "x": 16.5, "z": -3.5, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["kinshicho", "hirai"], "props": [
-    { "name": "船橋屋 亀戸天神前本店 くず餅", "price": 2400, "rate": 0.40 },
-    { "name": "亀戸餃子 本店", "price": 2200, "rate": 0.42 },
-    { "name": "カメイドクロック", "price": 4800, "rate": 0.32 }
-  ]},
-  { "id": "hirai", "name": "平井", "x": 18.5, "z": -3.5, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["kameido", "shin_koiwa"], "props": [
-    { "name": "シャポーロコ平井", "price": 3200, "rate": 0.34 },
-    { "name": "平井親和会商店街", "price": 2200, "rate": 0.38 },
-    { "name": "旧中川水辺公園 カヌー場", "price": 2600, "rate": 0.34 }
-  ]},
-  { "id": "shin_koiwa", "name": "新小岩", "x": 20.5, "z": -3.5, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["hirai", "koiwa"], "props": [
-    { "name": "新小岩ルミエール商店街", "price": 2800, "rate": 0.38 },
-    { "name": "麺屋一燈 新小岩本店", "price": 2600, "rate": 0.42 },
-    { "name": "シャポー新小岩", "price": 4000, "rate": 0.32 }
-  ]},
-  { "id": "koiwa", "name": "小岩", "x": 22.5, "z": -3.5, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["shin_koiwa"], "props": [
-    { "name": "シャポー小岩", "price": 4200, "rate": 0.32 },
-    { "name": "小岩フラワーロード商店街", "price": 2600, "rate": 0.38 },
-    { "name": "小岩菖蒲園 江戸川河川敷", "price": 2400, "rate": 0.35 }
-  ]},
-  { "id": "ochanomizu", "name": "御茶ノ水", "x": 5.5, "z": -2.2, "rank": "A", "lines": ["jr_chuo", "jr_sobu"], "neighbors": ["tokyo", "kanda", "akihabara", "suidobashi", "yotsuya"], "props": [
-    { "name": "神保町 三省堂書店・古書街", "price": 3200, "rate": 0.35 },
-    { "name": "御茶ノ水 下倉楽器・楽器店街", "price": 4200, "rate": 0.32 },
-    { "name": "神田明神 鳥居前甘酒茶屋", "price": 2600, "rate": 0.38 }
-  ]},
-  { "id": "suidobashi", "name": "水道橋", "x": 3.5, "z": -2.5, "rank": "A", "lines": ["jr_sobu"], "neighbors": ["ochanomizu", "iidabashi"], "props": [
-    { "name": "東京ドームシティ アトラクションズ", "price": 8000, "rate": 0.30 },
-    { "name": "東京ドーム天然温泉 スパ ラクーア", "price": 6200, "rate": 0.32 },
-    { "name": "後楽園ホール", "price": 4500, "rate": 0.34 }
-  ]},
-  { "id": "iidabashi", "name": "飯田橋", "x": 1.8, "z": -2.2, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["suidobashi", "ichigaya"], "props": [
-    { "name": "飯田橋サクラテラス", "price": 5200, "rate": 0.30 },
-    { "name": "神楽坂 紀の善 抹茶ババロア", "price": 2600, "rate": 0.40 },
-    { "name": "東京大神宮 縁結びお守り処", "price": 3400, "rate": 0.36 }
-  ]},
-  { "id": "ichigaya", "name": "市ケ谷", "x": 0.4, "z": -1.8, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["iidabashi", "yotsuya"], "props": [
-    { "name": "市ヶ谷フィッシュセンター 釣り堀", "price": 2400, "rate": 0.40 },
-    { "name": "防衛省 市ヶ谷記念館", "price": 4200, "rate": 0.30 },
-    { "name": "GEMS市ヶ谷 グルメビル", "price": 4600, "rate": 0.32 }
-  ]},
-  { "id": "yotsuya", "name": "四ツ谷", "x": -1.0, "z": -1.5, "rank": "A", "lines": ["jr_chuo", "jr_sobu"], "neighbors": ["ochanomizu", "ichigaya", "shinanomachi", "shinjuku"], "props": [
-    { "name": "迎賓館赤坂離宮 庭園カフェ", "price": 5000, "rate": 0.28 },
-    { "name": "しんみち通り かつれつ四谷たけだ", "price": 2600, "rate": 0.38 },
-    { "name": "コモレ四谷", "price": 5600, "rate": 0.30 }
-  ]},
-  { "id": "shinanomachi", "name": "信濃町", "x": -2.2, "z": -1.2, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["yotsuya", "sendagaya"], "props": [
-    { "name": "明治神宮外苑 いちょう並木カフェ", "price": 4200, "rate": 0.34 },
-    { "name": "明治神宮野球場 売店", "price": 6500, "rate": 0.32 },
-    { "name": "アトレ信濃町", "price": 3600, "rate": 0.32 }
-  ]},
-  { "id": "sendagaya", "name": "千駄ケ谷", "x": -3.2, "z": -0.5, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["shinanomachi", "yoyogi"], "props": [
-    { "name": "国立競技場 スタジアムショップ", "price": 6800, "rate": 0.30 },
-    { "name": "東京体育館", "price": 4800, "rate": 0.30 },
-    { "name": "鳩森八幡神社 将棋堂", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "okubo", "name": "大久保", "x": -6.2, "z": -2.2, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["shinjuku", "higashi_nakano"], "props": [
-    { "name": "大久保通り 魯珈 スパイスカレー", "price": 2400, "rate": 0.42 },
-    { "name": "百人町 アジア食材スーパー", "price": 2600, "rate": 0.36 },
-    { "name": "淀橋市場 青果仲卸", "price": 3800, "rate": 0.32 }
-  ]},
-  { "id": "higashi_nakano", "name": "東中野", "x": -7.8, "z": -2.6, "rank": "B", "lines": ["jr_sobu"], "neighbors": ["okubo", "nakano"], "props": [
-    { "name": "アトレヴィ東中野", "price": 4000, "rate": 0.32 },
-    { "name": "ポレポレ東中野 ミニシアター", "price": 2800, "rate": 0.36 },
-    { "name": "東中野ギンザ通り商店街", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "nakano", "name": "中野", "x": -9.5, "z": -3.0, "rank": "A", "lines": ["jr_chuo", "jr_sobu"], "neighbors": ["shinjuku", "higashi_nakano", "koenji"], "props": [
-    { "name": "中野ブロードウェイ まんだらけ", "price": 4800, "rate": 0.35 },
-    { "name": "中野サンモール商店街", "price": 3200, "rate": 0.38 },
-    { "name": "中野四季の森公園 カフェ", "price": 4000, "rate": 0.32 }
-  ]},
-  { "id": "koenji", "name": "高円寺", "x": -11.5, "z": -3.2, "rank": "B", "lines": ["jr_chuo", "jr_sobu"], "neighbors": ["nakano", "asagaya"], "props": [
-    { "name": "高円寺純情商店街", "price": 2600, "rate": 0.38 },
-    { "name": "パル商店街 古着屋街", "price": 2800, "rate": 0.38 },
-    { "name": "高円寺氷川神社 気象神社", "price": 2200, "rate": 0.40 }
-  ]},
-  { "id": "asagaya", "name": "阿佐ケ谷", "x": -13.5, "z": -3.2, "rank": "B", "lines": ["jr_chuo", "jr_sobu"], "neighbors": ["koenji", "ogikubo"], "props": [
-    { "name": "阿佐谷パールセンター商店街", "price": 2800, "rate": 0.38 },
-    { "name": "ビーンズ阿佐ヶ谷", "price": 4200, "rate": 0.32 },
-    { "name": "阿佐ヶ谷神明宮 バリ舞踊殿", "price": 2600, "rate": 0.36 }
-  ]},
-  { "id": "ogikubo", "name": "荻窪", "x": -15.5, "z": -3.2, "rank": "A", "lines": ["jr_chuo", "jr_sobu"], "neighbors": ["asagaya", "nishi_ogikubo"], "props": [
-    { "name": "春木屋 荻窪中華そば本店", "price": 2400, "rate": 0.42 },
-    { "name": "ルミネ荻窪", "price": 5200, "rate": 0.30 },
-    { "name": "大田黒公園 日本庭園", "price": 3000, "rate": 0.34 }
-  ]},
-  { "id": "nishi_ogikubo", "name": "西荻窪", "x": -17.5, "z": -3.2, "rank": "B", "lines": ["jr_chuo", "jr_sobu"], "neighbors": ["ogikubo", "kichijoji"], "props": [
-    { "name": "西荻窪アンティーク通り 骨董店", "price": 2800, "rate": 0.36 },
-    { "name": "こけし屋 西荻窪本店 洋菓子", "price": 2400, "rate": 0.40 },
-    { "name": "西荻南口 仲通街アーケード", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "kichijoji", "name": "吉祥寺", "x": -19.5, "z": -3.2, "rank": "S", "lines": ["jr_chuo", "jr_sobu", "keio_ino"], "neighbors": ["nishi_ogikubo", "mitaka", "inokashira_koen"], "props": [
-    { "name": "吉祥寺さとう 元祖丸メンチカツ", "price": 2500, "rate": 0.42 },
-    { "name": "ハモニカ横丁 やきとりてっちゃん", "price": 2800, "rate": 0.38 },
-    { "name": "井の頭恩賜公園 スワンボート乗り場", "price": 4500, "rate": 0.34 }
-  ]},
-  { "id": "mitaka", "name": "三鷹", "x": -22.0, "z": -3.2, "rank": "A", "lines": ["jr_chuo", "jr_sobu"], "neighbors": ["kichijoji", "musashisakai"], "props": [
-    { "name": "三鷹の森ジブリ美術館", "price": 6800, "rate": 0.34 },
-    { "name": "アトレヴィ三鷹", "price": 4600, "rate": 0.30 },
-    { "name": "太宰治 玉鹿石・禅林寺", "price": 2400, "rate": 0.36 }
-  ]},
-  { "id": "musashisakai", "name": "武蔵境", "x": -24.5, "z": -3.2, "rank": "B", "lines": ["jr_chuo"], "neighbors": ["mitaka", "higashi_koganei"], "props": [
-    { "name": "武蔵野プレイス 図書館カフェ", "price": 3800, "rate": 0.32 },
-    { "name": "イトーヨーカドー 武蔵境店", "price": 4800, "rate": 0.30 },
-    { "name": "すきっぷ通り商店街", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "higashi_koganei", "name": "東小金井", "x": -27.0, "z": -3.2, "rank": "B", "lines": ["jr_chuo"], "neighbors": ["musashisakai", "musashikoganei"], "props": [
-    { "name": "nonowa東小金井", "price": 3600, "rate": 0.32 },
-    { "name": "スタジオジブリ 小金井スタジオ前", "price": 5500, "rate": 0.32 },
-    { "name": "宝華 東小金井 宝そば", "price": 2200, "rate": 0.40 }
-  ]},
-  { "id": "musashikoganei", "name": "武蔵小金井", "x": -29.5, "z": -3.2, "rank": "B", "lines": ["jr_chuo"], "neighbors": ["higashi_koganei", "kokubunji"], "props": [
-    { "name": "江戸東京たてもの園", "price": 4200, "rate": 0.34 },
-    { "name": "SOCOLA武蔵小金井クロス", "price": 4800, "rate": 0.30 },
-    { "name": "小金井公園 桜まつり広場", "price": 3400, "rate": 0.35 }
-  ]},
-  { "id": "kokubunji", "name": "国分寺", "x": -32.0, "z": -3.2, "rank": "A", "lines": ["jr_chuo"], "neighbors": ["musashikoganei", "nishikokubunji"], "props": [
-    { "name": "セレオ国分寺", "price": 5000, "rate": 0.30 },
-    { "name": "殿ヶ谷戸庭園 紅葉亭", "price": 3200, "rate": 0.35 },
-    { "name": "ムタヒロ 国分寺本店 中華そば", "price": 2400, "rate": 0.40 }
-  ]},
-  { "id": "nishikokubunji", "name": "西国分寺", "x": -34.2, "z": -3.2, "rank": "B", "lines": ["jr_chuo"], "neighbors": ["kokubunji", "kunitachi"], "props": [
-    { "name": "nonowa西国分寺", "price": 3600, "rate": 0.32 },
-    { "name": "武蔵国分寺公園 泉エリア", "price": 2800, "rate": 0.34 },
-    { "name": "クルミドコーヒー", "price": 2400, "rate": 0.40 }
-  ]},
-  { "id": "kunitachi", "name": "国立", "x": -36.4, "z": -3.2, "rank": "B", "lines": ["jr_chuo"], "neighbors": ["nishikokubunji", "tachikawa"], "props": [
-    { "name": "一橋大学 兼松講堂", "price": 4500, "rate": 0.30 },
-    { "name": "大学通り 桜並木カフェ", "price": 2800, "rate": 0.36 },
-    { "name": "白十字 国立南口本店 洋菓子", "price": 2200, "rate": 0.40 }
-  ]},
-  { "id": "tachikawa", "name": "立川", "x": -39.0, "z": -3.2, "rank": "S", "lines": ["jr_chuo", "jr_nambu", "jr_ome"], "neighbors": ["kunitachi", "hino", "nishi_kunitachi", "nishi_tachikawa"], "props": [
-    { "name": "国営昭和記念公園", "price": 5500, "rate": 0.32 },
-    { "name": "GREEN SPRINGS 立川", "price": 6800, "rate": 0.30 },
-    { "name": "伊勢丹 立川店", "price": 6200, "rate": 0.28 }
-  ]},
-  { "id": "hino", "name": "日野", "x": -42.0, "z": -2.8, "rank": "B", "lines": ["jr_chuo"], "neighbors": ["tachikawa", "toyoda"], "props": [
-    { "name": "日野宿本陣 新選組資料館", "price": 3200, "rate": 0.36 },
-    { "name": "八坂神社 門前和菓子店", "price": 2000, "rate": 0.38 },
-    { "name": "日野駅前 甲州街道商店街", "price": 2400, "rate": 0.36 }
-  ]},
-  { "id": "toyoda", "name": "豊田", "x": -45.0, "z": -2.4, "rank": "B", "lines": ["jr_chuo"], "neighbors": ["hino", "hachioji"], "props": [
-    { "name": "イオンモール多摩平の森", "price": 5400, "rate": 0.30 },
-    { "name": "JR豊田車両センター 展望デッキ", "price": 3800, "rate": 0.32 },
-    { "name": "黒川清流公園 湧水茶屋", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "hachioji", "name": "八王子", "x": -48.0, "z": -2.0, "rank": "S", "lines": ["jr_chuo", "jr_yokohama"], "neighbors": ["toyoda", "nishi_hachioji", "katakura"], "props": [
-    { "name": "みんみんラーメン 八王子本店", "price": 2400, "rate": 0.40 },
-    { "name": "セレオ八王子", "price": 5800, "rate": 0.30 },
-    { "name": "都まんじゅう つるや製菓", "price": 1800, "rate": 0.42 }
-  ]},
-  { "id": "nishi_hachioji", "name": "西八王子", "x": -50.5, "z": -1.5, "rank": "B", "lines": ["jr_chuo"], "neighbors": ["hachioji", "takao"], "props": [
-    { "name": "吾衛門 西八王子 八王子ラーメン", "price": 2200, "rate": 0.42 },
-    { "name": "セレオ西八王子", "price": 3600, "rate": 0.32 },
-    { "name": "富士森公園 陸上競技場", "price": 3000, "rate": 0.34 }
-  ]},
-  { "id": "takao", "name": "高尾", "x": -53.0, "z": -0.8, "rank": "A", "lines": ["jr_chuo", "keio_takao"], "neighbors": ["nishi_hachioji", "takaosanguchi", "hazama"], "props": [
-    { "name": "高尾駅 天狗像前そば処", "price": 2600, "rate": 0.38 },
-    { "name": "イーアス高尾", "price": 5200, "rate": 0.30 },
-    { "name": "多摩森林科学園 サクラ保存林", "price": 3000, "rate": 0.34 }
-  ]},
-
-  { "id": "itabashi", "name": "板橋", "x": -2.5, "z": -13.5, "rank": "B", "lines": ["jr_saikyo"], "neighbors": ["ikebukuro", "jujo"], "props": [
-    { "name": "新選組 近藤勇・土方歳三供養塔", "price": 2400, "rate": 0.36 },
-    { "name": "滝野川銀座商店街", "price": 2200, "rate": 0.38 },
-    { "name": "旧中山道 板橋宿本陣跡", "price": 2600, "rate": 0.36 }
-  ]},
-  { "id": "jujo", "name": "十条", "x": -1.2, "z": -17.0, "rank": "B", "lines": ["jr_saikyo"], "neighbors": ["itabashi", "akabane"], "props": [
-    { "name": "十条銀座商店街 鳥大チキンボール", "price": 2200, "rate": 0.42 },
-    { "name": "篠原演芸場", "price": 2800, "rate": 0.35 },
-    { "name": "ジェイトエル 十条駅ビル", "price": 4200, "rate": 0.32 }
-  ]},
-
-  { "id": "mikawashima", "name": "三河島", "x": 8.5, "z": -12.5, "rank": "B", "lines": ["jr_joban"], "neighbors": ["nippori", "minami_senju"], "props": [
-    { "name": "三河島コリアンタウン キムチ専門店", "price": 2200, "rate": 0.40 },
-    { "name": "荒川公園 遊具広場", "price": 2400, "rate": 0.34 },
-    { "name": "三河島駅前 餃子会館", "price": 2000, "rate": 0.40 }
-  ]},
-  { "id": "minami_senju", "name": "南千住", "x": 11.0, "z": -14.0, "rank": "B", "lines": ["jr_joban"], "neighbors": ["mikawashima", "kita_senju"], "props": [
-    { "name": "LaLaテラス南千住", "price": 4400, "rate": 0.30 },
-    { "name": "尾花 南千住 うなぎ老舗", "price": 3200, "rate": 0.40 },
-    { "name": "素盞雄神社 桃まつり", "price": 2400, "rate": 0.36 }
-  ]},
-  { "id": "kita_senju", "name": "北千住", "x": 13.5, "z": -16.0, "rank": "S", "lines": ["jr_joban"], "neighbors": ["minami_senju", "ayase"], "props": [
-    { "name": "ルミネ北千住", "price": 6200, "rate": 0.30 },
-    { "name": "北千住 宿場町通り かどや槍かけだんご", "price": 2200, "rate": 0.42 },
-    { "name": "北千住マルイ", "price": 5800, "rate": 0.30 }
-  ]},
-  { "id": "ayase", "name": "綾瀬", "x": 16.0, "z": -17.5, "rank": "B", "lines": ["jr_joban"], "neighbors": ["kita_senju", "kanamachi"], "props": [
-    { "name": "東京武道館", "price": 4500, "rate": 0.30 },
-    { "name": "東綾瀬公園 ハト広場", "price": 2600, "rate": 0.34 },
-    { "name": "イトーヨーカドー 綾瀬店", "price": 4200, "rate": 0.30 }
-  ]},
-  { "id": "kanamachi", "name": "金町", "x": 19.5, "z": -18.5, "rank": "B", "lines": ["jr_joban"], "neighbors": ["ayase"], "props": [
-    { "name": "柴又帝釈天 参道高木屋老舗 草だんご", "price": 2600, "rate": 0.40 },
-    { "name": "水元公園 メタセコイアの森", "price": 3600, "rate": 0.34 },
-    { "name": "ヴィナシス金町ブライトコート", "price": 4600, "rate": 0.30 }
-  ]},
-
-  { "id": "yanokuchi", "name": "矢野口", "x": -27.5, "z": 8.5, "rank": "B", "lines": ["jr_nambu"], "neighbors": ["inaginaganuma", "keio_inadazutsumi"], "props": [
-    { "name": "穴澤天神社 弁天洞窟", "price": 2400, "rate": 0.36 },
-    { "name": "いなぎ発信基地ペアテラス 装甲騎兵ボトムズ像", "price": 2200, "rate": 0.38 },
-    { "name": "多摩川原橋 サイクリングステーション", "price": 2600, "rate": 0.35 }
-  ]},
-  { "id": "inaginaganuma", "name": "稲城長沼", "x": -30.0, "z": 6.5, "rank": "B", "lines": ["jr_nambu"], "neighbors": ["yanokuchi", "minamitama"], "props": [
-    { "name": "いなぎペアパーク ガンダム・シャアザク像", "price": 3000, "rate": 0.38 },
-    { "name": "稲城の梨 直売所", "price": 2200, "rate": 0.40 },
-    { "name": "グルメシティ 稲城店", "price": 3200, "rate": 0.32 }
-  ]},
-  { "id": "minamitama", "name": "南多摩", "x": -32.5, "z": 4.5, "rank": "B", "lines": ["jr_nambu"], "neighbors": ["inaginaganuma", "fuchuhommachi"], "props": [
-    { "name": "城山公園 ファインダー展望台", "price": 2400, "rate": 0.35 },
-    { "name": "稲城天然温泉 季乃彩", "price": 3600, "rate": 0.36 },
-    { "name": "ヤオコー 稲城南山店", "price": 3800, "rate": 0.32 }
-  ]},
-  { "id": "fuchuhommachi", "name": "府中本町", "x": -34.5, "z": 2.5, "rank": "A", "lines": ["jr_nambu"], "neighbors": ["minamitama", "bubaigawara", "fuchu"], "props": [
-    { "name": "大國魂神社 くらやみ祭参道", "price": 3600, "rate": 0.35 },
-    { "name": "サントリー武蔵野ビール工場 見学施設", "price": 5500, "rate": 0.34 },
-    { "name": "府中市郷土の森博物館", "price": 3800, "rate": 0.32 }
-  ]},
-  { "id": "bubaigawara", "name": "分倍河原", "x": -36.5, "z": 1.2, "rank": "A", "lines": ["jr_nambu", "keio_main"], "neighbors": ["fuchuhommachi", "nishi_kunitachi", "fuchu", "nakagawara"], "props": [
-    { "name": "MINANO（ミナノ）分倍河原", "price": 4600, "rate": 0.30 },
-    { "name": "新田義貞公之像 駅前ロータリー", "price": 2200, "rate": 0.36 },
-    { "name": "分倍河原商店街 居酒屋横丁", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "nishi_kunitachi", "name": "西国立", "x": -38.0, "z": -1.0, "rank": "B", "lines": ["jr_nambu"], "neighbors": ["bubaigawara", "tachikawa"], "props": [
-    { "name": "羽衣いちょう通り商店街", "price": 2200, "rate": 0.38 },
-    { "name": "立川病院 医療モール", "price": 3800, "rate": 0.30 },
-    { "name": "錦中央公園 野球場", "price": 2400, "rate": 0.34 }
-  ]},
-
-  { "id": "nishi_tachikawa", "name": "西立川", "x": -41.5, "z": -5.5, "rank": "B", "lines": ["jr_ome"], "neighbors": ["tachikawa", "haijima"], "props": [
-    { "name": "昭和記念公園 西立川口 レインボープール", "price": 4500, "rate": 0.34 },
-    { "name": "西立川駅前 そば処", "price": 2000, "rate": 0.38 },
-    { "name": "残堀川 桜並木遊歩道", "price": 2200, "rate": 0.35 }
-  ]},
-  { "id": "haijima", "name": "拝島", "x": -45.5, "z": -8.0, "rank": "A", "lines": ["jr_ome"], "neighbors": ["nishi_tachikawa", "fussa"], "props": [
-    { "name": "横田基地前 アメリカンダイナー", "price": 3200, "rate": 0.36 },
-    { "name": "拝島大師 本覚院 だるま市", "price": 3400, "rate": 0.36 },
-    { "name": "モリタウン 昭島アウトドアヴィレッジ", "price": 5600, "rate": 0.32 }
-  ]},
-  { "id": "fussa", "name": "福生", "x": -48.0, "z": -10.5, "rank": "B", "lines": ["jr_ome"], "neighbors": ["haijima", "ome"], "props": [
-    { "name": "福生ベースサイドストリート 古着屋", "price": 3200, "rate": 0.38 },
-    { "name": "石川酒造 多摩自慢 酒蔵レストラン", "price": 3800, "rate": 0.36 },
-    { "name": "西友 福生店", "price": 4000, "rate": 0.30 }
-  ]},
-  { "id": "ome", "name": "青梅", "x": -52.0, "z": -13.5, "rank": "A", "lines": ["jr_ome"], "neighbors": ["fussa"], "props": [
-    { "name": "御岳山 ケーブルカー売店", "price": 4200, "rate": 0.35 },
-    { "name": "青梅 昭和レトロ商品博物館", "price": 2600, "rate": 0.36 },
-    { "name": "青梅せんべい 手焼き処", "price": 2000, "rate": 0.40 }
-  ]},
-
-  { "id": "naruse", "name": "成瀬", "x": -35.5, "z": 16.5, "rank": "B", "lines": ["jr_yokohama"], "neighbors": ["machida"], "props": [
-    { "name": "そうてつローゼン 成瀬店", "price": 3600, "rate": 0.32 },
-    { "name": "恩田川 桜並木プロムナード", "price": 2400, "rate": 0.36 },
-    { "name": "成瀬駅前 麺処", "price": 2000, "rate": 0.38 }
-  ]},
-  { "id": "machida", "name": "町田", "x": -38.5, "z": 15.0, "rank": "S", "lines": ["jr_yokohama", "odakyu_odawara"], "neighbors": ["naruse", "kobuchi", "tamagawagakuen_mae"], "props": [
-    { "name": "町田仲見世商店街 小陽生煎饅頭屋", "price": 2800, "rate": 0.42 },
-    { "name": "小田急百貨店 町田店", "price": 6800, "rate": 0.30 },
-    { "name": "町田リス園", "price": 3500, "rate": 0.36 }
-  ]},
-  { "id": "kobuchi", "name": "古淵", "x": -41.5, "z": 12.0, "rank": "B", "lines": ["jr_yokohama"], "neighbors": ["machida", "hashimoto"], "props": [
-    { "name": "イオン相模原ショッピングセンター", "price": 5200, "rate": 0.30 },
-    { "name": "イトーヨーカドー 古淵店", "price": 4800, "rate": 0.30 },
-    { "name": "境川 遊歩道公園", "price": 2200, "rate": 0.34 }
-  ]},
-  { "id": "hashimoto", "name": "橋本", "x": -44.5, "z": 9.0, "rank": "A", "lines": ["jr_yokohama", "keio_sagamihara"], "neighbors": ["kobuchi", "katakura", "tamasakai"], "props": [
-    { "name": "アリオ橋本", "price": 5800, "rate": 0.30 },
-    { "name": "ミウィ橋本", "price": 5200, "rate": 0.30 },
-    { "name": "リニア神奈川県駅 工事見学エリア", "price": 4500, "rate": 0.34 }
-  ]},
-  { "id": "katakura", "name": "片倉", "x": -46.8, "z": 3.5, "rank": "B", "lines": ["jr_yokohama"], "neighbors": ["hashimoto", "hachioji"], "props": [
-    { "name": "片倉城跡公園 カタクリ群生地", "price": 2400, "rate": 0.36 },
-    { "name": "八王子みなみ野 三和スーパー", "price": 3600, "rate": 0.32 },
-    { "name": "片倉駅前 八王子ラーメン店", "price": 2200, "rate": 0.40 }
-  ]},
-  { "id": "hatsudai", "name": "初台", "x": -6.5, "z": -1.2, "rank": "A", "lines": ["keio_main"], "neighbors": ["shinjuku", "hatagaya"], "props": [
-    { "name": "東京オペラシティ", "price": 6200, "rate": 0.30 },
-    { "name": "新国立劇場", "price": 5500, "rate": 0.28 },
-    { "name": "初台商盛会商店街", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "hatagaya", "name": "幡ヶ谷", "x": -8.2, "z": -1.0, "rank": "B", "lines": ["keio_main"], "neighbors": ["hatsudai", "sasazuka"], "props": [
-    { "name": "幡ヶ谷六号通り商店街", "price": 2400, "rate": 0.38 },
-    { "name": "金色不如帰 幡ヶ谷本店", "price": 2600, "rate": 0.42 },
-    { "name": "ライフ 幡ヶ谷店", "price": 3600, "rate": 0.32 }
-  ]},
-  { "id": "sasazuka", "name": "笹塚", "x": -9.8, "z": -0.8, "rank": "A", "lines": ["keio_main"], "neighbors": ["shinjuku", "hatagaya", "daitabashi"], "props": [
-    { "name": "フレンテ笹塚", "price": 4600, "rate": 0.32 },
-    { "name": "十号通り商店街", "price": 2400, "rate": 0.38 },
-    { "name": "京王クラウン街笹塚", "price": 4000, "rate": 0.32 }
-  ]},
-  { "id": "daitabashi", "name": "代田橋", "x": -11.4, "z": -0.6, "rank": "B", "lines": ["keio_main"], "neighbors": ["sasazuka", "meidaimae"], "props": [
-    { "name": "沖縄タウン 杉並和泉明店街", "price": 2400, "rate": 0.40 },
-    { "name": "和田堀給水所 歴史建造物", "price": 2800, "rate": 0.32 },
-    { "name": "大原稲荷神社 参道和菓子処", "price": 2000, "rate": 0.38 }
-  ]},
-  { "id": "meidaimae", "name": "明大前", "x": -13.0, "z": -0.4, "rank": "S", "lines": ["keio_main", "keio_ino"], "neighbors": ["daitabashi", "shimotakaido", "higashi_matsubara", "eifukucho"], "props": [
-    { "name": "フレンテ明大前", "price": 4400, "rate": 0.32 },
-    { "name": "明大前すずらん通り商店街", "price": 2400, "rate": 0.40 },
-    { "name": "明治大学 和泉キャンパス前書店", "price": 3400, "rate": 0.34 }
-  ]},
-  { "id": "shimotakaido", "name": "下高井戸", "x": -14.6, "z": -0.2, "rank": "B", "lines": ["keio_main"], "neighbors": ["meidaimae", "sakurajosui"], "props": [
-    { "name": "下高井戸駅前市場", "price": 2600, "rate": 0.38 },
-    { "name": "下高井戸シネマ", "price": 2800, "rate": 0.36 },
-    { "name": "たつみ本店 たい焼き", "price": 1800, "rate": 0.42 }
-  ]},
-  { "id": "sakurajosui", "name": "桜上水", "x": -16.2, "z": 0.0, "rank": "B", "lines": ["keio_main"], "neighbors": ["shimotakaido", "kamikitazawa"], "props": [
-    { "name": "桜上水商店街", "price": 2200, "rate": 0.38 },
-    { "name": "キッチンコート 桜上水店", "price": 3400, "rate": 0.32 },
-    { "name": "日本大学 文理学部前カフェ", "price": 2400, "rate": 0.36 }
-  ]},
-  { "id": "kamikitazawa", "name": "上北沢", "x": -17.8, "z": 0.2, "rank": "B", "lines": ["keio_main"], "neighbors": ["sakurajosui", "hachimanyama"], "props": [
-    { "name": "上北沢桜並木通り", "price": 2400, "rate": 0.36 },
-    { "name": "サミットストア 上北沢店", "price": 3600, "rate": 0.32 },
-    { "name": "将軍池公園 緑地", "price": 2200, "rate": 0.34 }
-  ]},
-  { "id": "hachimanyama", "name": "八幡山", "x": -19.4, "z": 0.4, "rank": "B", "lines": ["keio_main"], "neighbors": ["kamikitazawa", "rokakoen"], "props": [
-    { "name": "京王リトナード八幡山", "price": 3800, "rate": 0.32 },
-    { "name": "大宅壮一文庫", "price": 2600, "rate": 0.34 },
-    { "name": "八幡山駅前 赤堤通り商店街", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "rokakoen", "name": "芦花公園", "x": -21.0, "z": 0.6, "rank": "B", "lines": ["keio_main"], "neighbors": ["hachimanyama", "chitose_karasuyama"], "props": [
-    { "name": "蘆花恒春園 徳冨蘆花記念館", "price": 3200, "rate": 0.34 },
-    { "name": "成城石井 芦花公園店", "price": 3600, "rate": 0.32 },
-    { "name": "世田谷文学館", "price": 3400, "rate": 0.32 }
-  ]},
-  { "id": "chitose_karasuyama", "name": "千歳烏山", "x": -22.6, "z": 0.8, "rank": "A", "lines": ["keio_main"], "neighbors": ["rokakoen", "sengawa"], "props": [
-    { "name": "えるもーる烏山 商店街", "price": 3000, "rate": 0.38 },
-    { "name": "シミズヤ 烏山店", "price": 3800, "rate": 0.32 },
-    { "name": "烏山寺町 寺院巡り茶屋", "price": 2400, "rate": 0.36 }
-  ]},
-  { "id": "sengawa", "name": "仙川", "x": -24.4, "z": 1.0, "rank": "A", "lines": ["keio_main"], "neighbors": ["chitose_karasuyama", "tsutsujigaoka"], "props": [
-    { "name": "島忠ホームズ 仙川店", "price": 4600, "rate": 0.30 },
-    { "name": "猿田彦珈琲 アトリエ仙川", "price": 2600, "rate": 0.38 },
-    { "name": "仙川商店街 ハーモニータウン", "price": 2800, "rate": 0.38 }
-  ]},
-  { "id": "tsutsujigaoka", "name": "つつじヶ丘", "x": -26.2, "z": 1.2, "rank": "B", "lines": ["keio_main"], "neighbors": ["sengawa", "shibasaki"], "props": [
-    { "name": "京王リトナードつつじヶ丘", "price": 3800, "rate": 0.32 },
-    { "name": "柴崎亭 つつじヶ丘 中華そば", "price": 2400, "rate": 0.42 },
-    { "name": "神代団地 商店街", "price": 2200, "rate": 0.36 }
-  ]},
-  { "id": "shibasaki", "name": "柴崎", "x": -27.8, "z": 1.4, "rank": "B", "lines": ["keio_main"], "neighbors": ["tsutsujigaoka", "kokuryo"], "props": [
-    { "name": "野川 桜並木遊歩道", "price": 2200, "rate": 0.35 },
-    { "name": "柴崎駅前 甲州街道商店街", "price": 2000, "rate": 0.38 },
-    { "name": "ビッグ・エー 調布柴崎店", "price": 3000, "rate": 0.32 }
-  ]},
-  { "id": "kokuryo", "name": "国領", "x": -29.4, "z": 1.6, "rank": "B", "lines": ["keio_main"], "neighbors": ["shibasaki", "fuda"], "props": [
-    { "name": "ココスクエア調布", "price": 4200, "rate": 0.32 },
-    { "name": "熊王ラーメン 国領本店", "price": 2200, "rate": 0.42 },
-    { "name": "國領神社 千年乃藤", "price": 2600, "rate": 0.36 }
-  ]},
-  { "id": "fuda", "name": "布田", "x": -31.0, "z": 1.8, "rank": "B", "lines": ["keio_main"], "neighbors": ["kokuryo", "chofu"], "props": [
-    { "name": "布多天神社 鬼太郎おみくじ", "price": 2800, "rate": 0.38 },
-    { "name": "布田駅前 商店街", "price": 2000, "rate": 0.38 },
-    { "name": "調布市文化会館たづくり", "price": 3600, "rate": 0.32 }
-  ]},
-  { "id": "chofu", "name": "調布", "x": -32.8, "z": 2.0, "rank": "S", "lines": ["keio_main", "keio_sagamihara"], "neighbors": ["fuda", "nishi_chofu", "keio_tamagawa"], "props": [
-    { "name": "トリエ京王調布", "price": 6200, "rate": 0.30 },
-    { "name": "深大寺門前そば 湧水", "price": 2800, "rate": 0.40 },
-    { "name": "鬼太郎茶屋 深大寺店", "price": 2500, "rate": 0.40 }
-  ]},
-  { "id": "nishi_chofu", "name": "西調布", "x": -34.4, "z": 1.6, "rank": "B", "lines": ["keio_main"], "neighbors": ["chofu", "tobitakyu"], "props": [
-    { "name": "西調布一番街商店街", "price": 2200, "rate": 0.38 },
-    { "name": "キッチンコート 西調布店", "price": 3200, "rate": 0.32 },
-    { "name": "調布飛行場 プロペラカフェ", "price": 3600, "rate": 0.36 }
-  ]},
-  { "id": "tobitakyu", "name": "飛田給", "x": -36.0, "z": 1.2, "rank": "A", "lines": ["keio_main"], "neighbors": ["nishi_chofu", "musashinodai"], "props": [
-    { "name": "味の素スタジアム", "price": 7500, "rate": 0.30 },
-    { "name": "武蔵野の森総合スポーツプラザ", "price": 5600, "rate": 0.30 },
-    { "name": "スタジアム通り グルメ横丁", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "musashinodai", "name": "武蔵野台", "x": -37.6, "z": 0.8, "rank": "B", "lines": ["keio_main"], "neighbors": ["tobitakyu", "tama_reien"], "props": [
-    { "name": "京王リトナード武蔵野台", "price": 3600, "rate": 0.32 },
-    { "name": "武蔵野の森公園 展望の丘", "price": 2800, "rate": 0.34 },
-    { "name": "丸正食品 武蔵野台店", "price": 3000, "rate": 0.32 }
-  ]},
-  { "id": "tama_reien", "name": "多磨霊園", "x": -39.2, "z": 0.4, "rank": "B", "lines": ["keio_main"], "neighbors": ["musashinodai", "higashi_fuchu"], "props": [
-    { "name": "都立多磨霊園 参道花屋・茶屋", "price": 2600, "rate": 0.36 },
-    { "name": "府中の森公園 芸術劇場", "price": 4000, "rate": 0.32 },
-    { "name": "東郷寺 しだれ桜参道", "price": 2400, "rate": 0.36 }
-  ]},
-  { "id": "higashi_fuchu", "name": "東府中", "x": -40.8, "z": 0.2, "rank": "A", "lines": ["keio_main", "keio_keibajo"], "neighbors": ["tama_reien", "fuchu", "fuchukeiba_seimonmae"], "props": [
-    { "name": "京王リトナード東府中", "price": 3800, "rate": 0.32 },
-    { "name": "府中の森芸術劇場", "price": 4400, "rate": 0.30 },
-    { "name": "ライフ 東府中店", "price": 3400, "rate": 0.32 }
-  ]},
-  { "id": "fuchukeiba_seimonmae", "name": "府中競馬正門前", "x": -40.8, "z": 2.2, "rank": "A", "lines": ["keio_keibajo"], "neighbors": ["higashi_fuchu"], "props": [
-    { "name": "東京競馬場 ターフィーショップ", "price": 8000, "rate": 0.32 },
-    { "name": "JRA競馬博物館", "price": 4200, "rate": 0.32 },
-    { "name": "府中競馬場内 モツ煮込み売店", "price": 2400, "rate": 0.42 }
-  ]},
-  { "id": "fuchu", "name": "府中", "x": -42.4, "z": 0.2, "rank": "A", "lines": ["keio_main"], "neighbors": ["higashi_fuchu", "bubaigawara", "fuchuhommachi"], "props": [
-    { "name": "くるる府中", "price": 5200, "rate": 0.30 },
-    { "name": "ミッテン府中・専門店街フォーリス", "price": 5600, "rate": 0.30 },
-    { "name": "馬場大門のケヤキ並木 カフェ", "price": 2800, "rate": 0.36 }
-  ]},
-  { "id": "nakagawara", "name": "中河原", "x": -38.8, "z": 2.4, "rank": "B", "lines": ["keio_main"], "neighbors": ["bubaigawara", "seiseki_sakuragaoka"], "props": [
-    { "name": "ライフ 中河原店", "price": 3600, "rate": 0.32 },
-    { "name": "郷土の森公園 バーベキュー場", "price": 3000, "rate": 0.36 },
-    { "name": "中河原駅前 鎌倉街道商店街", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "seiseki_sakuragaoka", "name": "聖蹟桜ヶ丘", "x": -41.0, "z": 3.4, "rank": "A", "lines": ["keio_main"], "neighbors": ["nakagawara", "mogusaen"], "props": [
-    { "name": "京王聖蹟桜ヶ丘ショッピングセンター", "price": 5800, "rate": 0.30 },
-    { "name": "いろは坂 展望の丘・耳すまポスト", "price": 2600, "rate": 0.38 },
-    { "name": "ザ・スクエア聖蹟桜ヶ丘", "price": 4600, "rate": 0.30 }
-  ]},
-  { "id": "mogusaen", "name": "百草園", "x": -43.0, "z": 3.8, "rank": "B", "lines": ["keio_main"], "neighbors": ["seiseki_sakuragaoka", "takahatafudo"], "props": [
-    { "name": "京王百草園 梅まつり茶屋", "price": 3200, "rate": 0.36 },
-    { "name": "百草ファーム ジェラート売店", "price": 2200, "rate": 0.40 },
-    { "name": "川崎街道 百草園駅前商店会", "price": 2000, "rate": 0.38 }
-  ]},
-  { "id": "takahatafudo", "name": "高幡不動", "x": -45.0, "z": 3.8, "rank": "A", "lines": ["keio_main", "keio_dobutsuen"], "neighbors": ["mogusaen", "minamidaira", "tama_dobutsukoen"], "props": [
-    { "name": "高幡不動尊金剛寺 門前そば処", "price": 3200, "rate": 0.38 },
-    { "name": "京王高幡ショッピングセンター", "price": 4600, "rate": 0.30 },
-    { "name": "土方歳三資料館", "price": 3000, "rate": 0.36 }
-  ]},
-  { "id": "tama_dobutsukoen", "name": "多摩動物公園", "x": -45.0, "z": 5.8, "rank": "A", "lines": ["keio_dobutsuen"], "neighbors": ["takahatafudo"], "props": [
-    { "name": "多摩動物公園 ライオンバス", "price": 5500, "rate": 0.34 },
-    { "name": "京王れーるランド", "price": 4200, "rate": 0.35 },
-    { "name": "京王あそびの森 HUGHUG", "price": 4000, "rate": 0.34 }
-  ]},
-  { "id": "minamidaira", "name": "南平", "x": -47.0, "z": 3.2, "rank": "B", "lines": ["keio_main"], "neighbors": ["takahatafudo", "hirayamajoshi_koen"], "props": [
-    { "name": "南平丘陵公園 展望広場", "price": 2400, "rate": 0.34 },
-    { "name": "スーパーアルプス 南平店", "price": 3400, "rate": 0.32 },
-    { "name": "浅川河川敷 サイクリング茶屋", "price": 2000, "rate": 0.38 }
-  ]},
-  { "id": "hirayamajoshi_koen", "name": "平山城址公園", "x": -48.6, "z": 2.4, "rank": "B", "lines": ["keio_main"], "neighbors": ["minamidaira", "naganuma"], "props": [
-    { "name": "都立平山城址公園 雑木林", "price": 2600, "rate": 0.34 },
-    { "name": "東京薬科大学 植物園", "price": 3200, "rate": 0.32 },
-    { "name": "平山季重 史跡案内所", "price": 2000, "rate": 0.36 }
-  ]},
-  { "id": "naganuma", "name": "長沼", "x": -50.2, "z": 1.6, "rank": "B", "lines": ["keio_main"], "neighbors": ["hirayamajoshi_koen", "kitano"], "props": [
-    { "name": "都立長沼公園 霧降の道", "price": 2400, "rate": 0.34 },
-    { "name": "八王子長沼 農産物直売所", "price": 2200, "rate": 0.38 },
-    { "name": "湯殿川 桜並木プロムナード", "price": 2000, "rate": 0.36 }
-  ]},
-  { "id": "kitano", "name": "北野", "x": -51.6, "z": 0.8, "rank": "A", "lines": ["keio_main", "keio_takao"], "neighbors": ["naganuma", "keio_hachioji", "keio_katakura"], "props": [
-    { "name": "京王リトナード北野", "price": 4200, "rate": 0.32 },
-    { "name": "コピオ北野 スーパーアルプス", "price": 3800, "rate": 0.32 },
-    { "name": "八王子総合卸売センター 市場食堂", "price": 2800, "rate": 0.38 }
-  ]},
-  { "id": "keio_hachioji", "name": "京王八王子", "x": -50.0, "z": -0.6, "rank": "A", "lines": ["keio_main"], "neighbors": ["kitano"], "props": [
-    { "name": "京王八王子ショッピングセンター", "price": 5400, "rate": 0.30 },
-    { "name": "子安神社 参道和菓子店", "price": 2400, "rate": 0.38 },
-    { "name": "ユーロード 八王子放射線通り商店街", "price": 3000, "rate": 0.36 }
-  ]},
-
-  { "id": "keio_katakura", "name": "京王片倉", "x": -52.4, "z": 2.4, "rank": "B", "lines": ["keio_takao"], "neighbors": ["kitano", "yamada"], "props": [
-    { "name": "子安公園 湧水池", "price": 2200, "rate": 0.35 },
-    { "name": "フードワン 片倉店", "price": 3200, "rate": 0.32 },
-    { "name": "北野街道 ラーメン店", "price": 2000, "rate": 0.40 }
-  ]},
-  { "id": "yamada", "name": "山田", "x": -53.2, "z": 3.8, "rank": "B", "lines": ["keio_takao"], "neighbors": ["keio_katakura", "mejirodai"], "props": [
-    { "name": "雲龍寺 曹洞宗寺院", "price": 2400, "rate": 0.34 },
-    { "name": "広園寺 紅葉庭園", "price": 2800, "rate": 0.36 },
-    { "name": "山田駅前 パン工房", "price": 1800, "rate": 0.40 }
-  ]},
-  { "id": "mejirodai", "name": "めじろ台", "x": -54.0, "z": 5.2, "rank": "B", "lines": ["keio_takao"], "neighbors": ["yamada", "hazama"], "props": [
-    { "name": "京王ストア めじろ台店", "price": 3600, "rate": 0.32 },
-    { "name": "めじろ台グリーンヒル商店街", "price": 2400, "rate": 0.38 },
-    { "name": "万葉公園 散策路", "price": 2200, "rate": 0.34 }
-  ]},
-  { "id": "hazama", "name": "狭間", "x": -54.6, "z": 3.6, "rank": "B", "lines": ["keio_takao"], "neighbors": ["mejirodai", "takao"], "props": [
-    { "name": "イトーヨーカドー 八王子店", "price": 4600, "rate": 0.30 },
-    { "name": "エスフォルタアリーナ八王子", "price": 4400, "rate": 0.30 },
-    { "name": "椚田遺跡公園 縄文広場", "price": 2400, "rate": 0.35 }
-  ]},
-  { "id": "takaosanguchi", "name": "高尾山口", "x": -55.2, "z": 1.2, "rank": "S", "lines": ["keio_takao"], "neighbors": ["takao"], "props": [
-    { "name": "高尾登山電鉄 ケーブルカー", "price": 5500, "rate": 0.35 },
-    { "name": "高橋家 高尾山とろろそば", "price": 2800, "rate": 0.42 },
-    { "name": "高尾山スミカ 天狗焼", "price": 2200, "rate": 0.42 }
-  ]},
-  { "id": "keio_tamagawa", "name": "京王多摩川", "x": -32.8, "z": 4.2, "rank": "B", "lines": ["keio_sagamihara"], "neighbors": ["chofu", "keio_inadazutsumi"], "props": [
-    { "name": "東京オーヴァル京王閣 競輪場", "price": 5200, "rate": 0.32 },
-    { "name": "京王フローラルガーデン アンジェ跡地緑地", "price": 3000, "rate": 0.34 },
-    { "name": "多摩川河川敷 バーベキュー広場", "price": 2600, "rate": 0.38 }
-  ]},
-  { "id": "keio_inadazutsumi", "name": "京王稲田堤", "x": -32.8, "z": 6.4, "rank": "B", "lines": ["keio_sagamihara"], "neighbors": ["keio_tamagawa", "keio_yomiuriland", "yanokuchi"], "props": [
-    { "name": "京王リトナード京王稲田堤", "price": 3800, "rate": 0.32 },
-    { "name": "稲田堤駅前 商店街", "price": 2400, "rate": 0.38 },
-    { "name": "菅薬師堂 参道和菓子店", "price": 2000, "rate": 0.38 }
-  ]},
-  { "id": "keio_yomiuriland", "name": "京王よみうりランド", "x": -34.6, "z": 7.8, "rank": "A", "lines": ["keio_sagamihara"], "neighbors": ["keio_inadazutsumi", "inagi"], "props": [
-    { "name": "よみうりランド ジュエルミネーション", "price": 7200, "rate": 0.32 },
-    { "name": "HANA・BIYORI スターバックス", "price": 3400, "rate": 0.36 },
-    { "name": "読売ジャイアンツ球場 売店", "price": 4500, "rate": 0.34 }
-  ]},
-  { "id": "inagi", "name": "稲城", "x": -36.6, "z": 8.6, "rank": "B", "lines": ["keio_sagamihara"], "neighbors": ["keio_yomiuriland", "wakabadai"], "props": [
-    { "name": "京王リトナード稲城", "price": 3800, "rate": 0.32 },
-    { "name": "稲城中央公園 総合体育館", "price": 3000, "rate": 0.32 },
-    { "name": "三和 稲城店", "price": 3200, "rate": 0.32 }
-  ]},
-  { "id": "wakabadai", "name": "若葉台", "x": -38.6, "z": 9.2, "rank": "B", "lines": ["keio_sagamihara"], "neighbors": ["inagi", "keio_nagayama"], "props": [
-    { "name": "フレスポ若葉台", "price": 4600, "rate": 0.30 },
-    { "name": "コーチャンフォー 若葉台店", "price": 4400, "rate": 0.32 },
-    { "name": "テレビ朝日 若葉台メディアセンター", "price": 5000, "rate": 0.30 }
-  ]},
-  { "id": "keio_nagayama", "name": "京王永山", "x": -40.4, "z": 9.6, "rank": "A", "lines": ["keio_sagamihara"], "neighbors": ["wakabadai", "keio_tamacenter", "odakyu_nagayama"], "props": [
-    { "name": "グリナード永山", "price": 4800, "rate": 0.30 },
-    { "name": "竹取の湯 永山健康ランド", "price": 3600, "rate": 0.36 },
-    { "name": "京王リトナード永山", "price": 3800, "rate": 0.32 }
-  ]},
-  { "id": "keio_tamacenter", "name": "京王多摩センター", "x": -42.2, "z": 9.8, "rank": "S", "lines": ["keio_sagamihara"], "neighbors": ["keio_nagayama", "keio_horinouchi", "odakyu_tamacenter"], "props": [
-    { "name": "サンリオピューロランド", "price": 8000, "rate": 0.34 },
-    { "name": "ココリア多摩センター", "price": 5400, "rate": 0.30 },
-    { "name": "パルテノン多摩・多摩中央公園", "price": 4200, "rate": 0.32 }
-  ]},
-  { "id": "keio_horinouchi", "name": "京王堀之内", "x": -43.8, "z": 10.2, "rank": "B", "lines": ["keio_sagamihara"], "neighbors": ["keio_tamacenter", "minami_osawa"], "props": [
-    { "name": "ビア長池 商業施設", "price": 4200, "rate": 0.30 },
-    { "name": "長池公園 姿池・築池", "price": 2600, "rate": 0.34 },
-    { "name": "東京あそびマーレ", "price": 3600, "rate": 0.35 }
-  ]},
-  { "id": "minami_osawa", "name": "南大沢", "x": -45.4, "z": 10.6, "rank": "A", "lines": ["keio_sagamihara"], "neighbors": ["keio_horinouchi", "tamasakai"], "props": [
-    { "name": "三井アウトレットパーク 多摩南大沢", "price": 6800, "rate": 0.32 },
-    { "name": "フレンテ南大沢", "price": 4600, "rate": 0.30 },
-    { "name": "東京都立大学 南大沢キャンパス前カフェ", "price": 2800, "rate": 0.36 }
-  ]},
-  { "id": "tamasakai", "name": "多摩境", "x": -46.4, "z": 9.8, "rank": "B", "lines": ["keio_sagamihara"], "neighbors": ["minami_osawa", "hashimoto"], "props": [
-    { "name": "コストコホールセール 多摩境倉庫店", "price": 6200, "rate": 0.34 },
-    { "name": "京王多摩境駅前ビル", "price": 3400, "rate": 0.32 },
-    { "name": "小山内裏公園 戦車道路", "price": 2600, "rate": 0.34 }
-  ]},
-
-  { "id": "shinsen", "name": "神泉", "x": -5.2, "z": 4.2, "rank": "B", "lines": ["keio_ino"], "neighbors": ["shibuya", "komaba_todaimae"], "props": [
-    { "name": "円山町 ライブハウス街", "price": 3600, "rate": 0.35 },
-    { "name": "松濤美術館", "price": 3800, "rate": 0.32 },
-    { "name": "裏渋谷通り ビストロ横丁", "price": 2800, "rate": 0.38 }
-  ]},
-  { "id": "komaba_todaimae", "name": "駒場東大前", "x": -6.8, "z": 3.8, "rank": "B", "lines": ["keio_ino"], "neighbors": ["shinsen", "ikenoue"], "props": [
-    { "name": "東京大学駒場キャンパス 銀杏並木", "price": 4500, "rate": 0.30 },
-    { "name": "駒場公園 旧前田家本邸", "price": 3400, "rate": 0.34 },
-    { "name": "日本民藝館", "price": 3000, "rate": 0.34 }
-  ]},
-  { "id": "ikenoue", "name": "池ノ上", "x": -8.2, "z": 3.4, "rank": "B", "lines": ["keio_ino"], "neighbors": ["komaba_todaimae", "shimokitazawa"], "props": [
-    { "name": "池ノ上商栄会商店街", "price": 2200, "rate": 0.38 },
-    { "name": "千里眼 池ノ上 ラーメン", "price": 2400, "rate": 0.42 },
-    { "name": "北沢川緑道 桜並木", "price": 2000, "rate": 0.36 }
-  ]},
-  { "id": "shimokitazawa", "name": "下北沢", "x": -9.6, "z": 3.0, "rank": "S", "lines": ["keio_ino", "odakyu_odawara"], "neighbors": ["ikenoue", "shindaita", "higashi_kitazawa", "setagaya_daita"], "props": [
-    { "name": "本多劇場", "price": 5000, "rate": 0.34 },
-    { "name": "ヴィレッジヴァンガード 下北沢店", "price": 3600, "rate": 0.36 },
-    { "name": "下北線路街 ミカン下北", "price": 5800, "rate": 0.32 }
-  ]},
-  { "id": "shindaita", "name": "新代田", "x": -11.0, "z": 2.0, "rank": "B", "lines": ["keio_ino"], "neighbors": ["shimokitazawa", "higashi_matsubara"], "props": [
-    { "name": "ラーメン二郎 環七新新代田店", "price": 2400, "rate": 0.42 },
-    { "name": "新代田FEVER ライブハウス", "price": 3000, "rate": 0.36 },
-    { "name": "代田富士見橋 展望スポット", "price": 2000, "rate": 0.36 }
-  ]},
-  { "id": "higashi_matsubara", "name": "東松原", "x": -12.0, "z": 0.8, "rank": "B", "lines": ["keio_ino"], "neighbors": ["shindaita", "meidaimae"], "props": [
-    { "name": "羽根木公園 せたがや梅まつり", "price": 3200, "rate": 0.36 },
-    { "name": "東松原商店街", "price": 2200, "rate": 0.38 },
-    { "name": "トップパルケ 松原店", "price": 3000, "rate": 0.32 }
-  ]},
-  { "id": "eifukucho", "name": "永福町", "x": -14.2, "z": -1.4, "rank": "A", "lines": ["keio_ino"], "neighbors": ["meidaimae", "nishi_eifuku"], "props": [
-    { "name": "永福町大勝軒 中華そば本店", "price": 2600, "rate": 0.42 },
-    { "name": "京王リトナード永福町", "price": 4200, "rate": 0.32 },
-    { "name": "大宮八幡宮 東京のへそ", "price": 3400, "rate": 0.35 }
-  ]},
-  { "id": "nishi_eifuku", "name": "西永福", "x": -15.4, "z": -1.8, "rank": "B", "lines": ["keio_ino"], "neighbors": ["eifukucho", "hamadayama"], "props": [
-    { "name": "西永福商店街", "price": 2200, "rate": 0.38 },
-    { "name": "和田堀公園 善福寺川緑地", "price": 2800, "rate": 0.34 },
-    { "name": "スペリオール 西永福 ピッツェリア", "price": 2400, "rate": 0.40 }
-  ]},
-  { "id": "hamadayama", "name": "浜田山", "x": -16.6, "z": -2.1, "rank": "B", "lines": ["keio_ino"], "neighbors": ["nishi_eifuku", "takaido"], "props": [
-    { "name": "浜田山メインロード商店街", "price": 2600, "rate": 0.38 },
-    { "name": "柏の宮公園 日本庭園", "price": 2800, "rate": 0.34 },
-    { "name": "成城石井 浜田山店", "price": 3600, "rate": 0.32 }
-  ]},
-  { "id": "takaido", "name": "高井戸", "x": -17.6, "z": -2.4, "rank": "B", "lines": ["keio_ino"], "neighbors": ["hamadayama", "fujimigaoka"], "props": [
-    { "name": "高井戸天然温泉 美しの湯", "price": 3600, "rate": 0.36 },
-    { "name": "京王リトナード高井戸", "price": 3800, "rate": 0.32 },
-    { "name": "神田川 桜並木プロムナード", "price": 2200, "rate": 0.35 }
-  ]},
-  { "id": "fujimigaoka", "name": "富士見ヶ丘", "x": -18.4, "z": -2.6, "rank": "B", "lines": ["keio_ino"], "neighbors": ["takaido", "kugayama"], "props": [
-    { "name": "富士見ヶ丘商店街", "price": 2200, "rate": 0.38 },
-    { "name": "京王電鉄 富士見ヶ丘検車区", "price": 4000, "rate": 0.30 },
-    { "name": "高井戸公園 芝生広場", "price": 2600, "rate": 0.34 }
-  ]},
-  { "id": "kugayama", "name": "久我山", "x": -19.0, "z": -2.8, "rank": "B", "lines": ["keio_ino"], "neighbors": ["fujimigaoka", "mitakadai"], "props": [
-    { "name": "久我山ホタル祭り 商店街", "price": 2400, "rate": 0.38 },
-    { "name": "サミットストア 久我山店", "price": 3600, "rate": 0.32 },
-    { "name": "玉川上水 岩崎橋緑地", "price": 2200, "rate": 0.35 }
-  ]},
-  { "id": "mitakadai", "name": "三鷹台", "x": -19.3, "z": -3.0, "rank": "B", "lines": ["keio_ino"], "neighbors": ["kugayama", "inokashira_koen"], "props": [
-    { "name": "三鷹台駅前 商店街", "price": 2200, "rate": 0.38 },
-    { "name": "オダキューOX 三鷹台店", "price": 3400, "rate": 0.32 },
-    { "name": "神田川 牟礼の里公園", "price": 2400, "rate": 0.35 }
-  ]},
-  { "id": "inokashira_koen", "name": "井の頭公園", "x": -19.5, "z": -3.1, "rank": "B", "lines": ["keio_ino"], "neighbors": ["mitakadai", "kichijoji"], "props": [
-    { "name": "井の頭弁財天 参道茶屋", "price": 2800, "rate": 0.38 },
-    { "name": "井の頭自然文化園", "price": 4200, "rate": 0.34 },
-    { "name": "いせや総本店 公園店 やきとり", "price": 2600, "rate": 0.42 }
-  ]},
-  { "id": "minami_shinjuku", "name": "南新宿", "x": -5.6, "z": 0.2, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["shinjuku", "sangubashi"], "props": [
-    { "name": "小田急サザンタワー", "price": 6200, "rate": 0.30 },
-    { "name": "代々木ゼミナール 造形学校アトリエ", "price": 3200, "rate": 0.32 },
-    { "name": "金王八幡宮 境外末社・豊栄稲荷", "price": 2200, "rate": 0.36 }
-  ]},
-  { "id": "sangubashi", "name": "参宮橋", "x": -6.8, "z": 1.2, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["minami_shinjuku", "yoyogi_hachiman"], "props": [
-    { "name": "明治神宮 西参道口", "price": 4500, "rate": 0.32 },
-    { "name": "国立オリンピック記念青少年総合センター", "price": 4200, "rate": 0.30 },
-    { "name": "参宮橋商店会 ベーカリーカフェ", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "yoyogi_hachiman", "name": "代々木八幡", "x": -7.8, "z": 2.0, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["sangubashi", "yoyogi_uehara"], "props": [
-    { "name": "代々木八幡宮 出世稲荷", "price": 3400, "rate": 0.36 },
-    { "name": "奥渋谷 富ヶ谷パティスリー", "price": 2800, "rate": 0.38 },
-    { "name": "八幡通り 商店街", "price": 2400, "rate": 0.38 }
-  ]},
-  { "id": "yoyogi_uehara", "name": "代々木上原", "x": -8.6, "z": 2.5, "rank": "A", "lines": ["odakyu_odawara"], "neighbors": ["yoyogi_hachiman", "higashi_kitazawa"], "props": [
-    { "name": "東京ジャーミイ・トルコ文化センター", "price": 4200, "rate": 0.32 },
-    { "name": "アコルデ代々木上原", "price": 4600, "rate": 0.30 },
-    { "name": "上原銀座商店街 ビストロ", "price": 2800, "rate": 0.38 }
-  ]},
-  { "id": "higashi_kitazawa", "name": "東北沢", "x": -9.1, "z": 2.8, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["yoyogi_uehara", "shimokitazawa"], "props": [
-    { "name": "下北線路街 リロード（reload）", "price": 4400, "rate": 0.34 },
-    { "name": "北沢八幡神社 参道", "price": 2400, "rate": 0.36 },
-    { "name": "東北沢駅前 コーヒースタンド", "price": 2000, "rate": 0.38 }
-  ]},
-  { "id": "setagaya_daita", "name": "世田谷代田", "x": -10.8, "z": 3.8, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["shimokitazawa", "umegaoka"], "props": [
-    { "name": "下北線路街 BONUS TRACK", "price": 4200, "rate": 0.35 },
-    { "name": "由縁別邸 代田 温泉旅館", "price": 5400, "rate": 0.32 },
-    { "name": "白髭のシュークリーム工房 トトロシュー", "price": 2600, "rate": 0.42 }
-  ]},
-  { "id": "umegaoka", "name": "梅ヶ丘", "x": -12.2, "z": 4.4, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["setagaya_daita", "gotokuji"], "props": [
-    { "name": "梅丘寿司の美登利 総本店", "price": 3400, "rate": 0.40 },
-    { "name": "羽根木公園 プレーパーク", "price": 2800, "rate": 0.34 },
-    { "name": "梅丘商店街", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "gotokuji", "name": "豪徳寺", "x": -13.6, "z": 5.0, "rank": "A", "lines": ["odakyu_odawara"], "neighbors": ["umegaoka", "kyodo"], "props": [
-    { "name": "豪徳寺 招き猫奉納所", "price": 3800, "rate": 0.36 },
-    { "name": "豪徳寺商店街 たまにゃんグッズ店", "price": 2400, "rate": 0.40 },
-    { "name": "世田谷城阯公園 歴史広場", "price": 2600, "rate": 0.34 }
-  ]},
-  { "id": "kyodo", "name": "経堂", "x": -15.2, "z": 5.6, "rank": "A", "lines": ["odakyu_odawara"], "neighbors": ["gotokuji", "chitose_funabashi"], "props": [
-    { "name": "経堂コルティ", "price": 5000, "rate": 0.30 },
-    { "name": "経堂すずらん通り商店街", "price": 2600, "rate": 0.38 },
-    { "name": "経堂農大通り商店街", "price": 2800, "rate": 0.38 }
-  ]},
-  { "id": "chitose_funabashi", "name": "千歳船橋", "x": -16.8, "z": 6.2, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["kyodo", "soshigaya_okura"], "props": [
-    { "name": "ちとふな商店街", "price": 2400, "rate": 0.38 },
-    { "name": "森繁通り 記念碑カフェ", "price": 2200, "rate": 0.36 },
-    { "name": "オオゼキ 千歳船橋店", "price": 3600, "rate": 0.32 }
-  ]},
-  { "id": "soshigaya_okura", "name": "祖師ヶ谷大蔵", "x": -18.4, "z": 6.8, "rank": "A", "lines": ["odakyu_odawara"], "neighbors": ["chitose_funabashi", "seijogakuen_mae"], "props": [
-    { "name": "ウルトラマン商店街 ゾフィー像", "price": 3400, "rate": 0.38 },
-    { "name": "砧公園 世田谷美術館", "price": 4400, "rate": 0.32 },
-    { "name": "Odakyu OX 祖師谷店", "price": 3800, "rate": 0.32 }
-  ]},
-  { "id": "seijogakuen_mae", "name": "成城学園前", "x": -20.2, "z": 7.4, "rank": "S", "lines": ["odakyu_odawara"], "neighbors": ["soshigaya_okura", "kitami"], "props": [
-    { "name": "成城石井 成城店", "price": 4800, "rate": 0.34 },
-    { "name": "成城コルティ", "price": 5600, "rate": 0.30 },
-    { "name": "成城アルプス 洋菓子店", "price": 2800, "rate": 0.38 }
-  ]},
-  { "id": "kitami", "name": "喜多見", "x": -21.8, "z": 8.0, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["seijogakuen_mae", "komae"], "props": [
-    { "name": "小田急線 喜多見電車基地 展望広場", "price": 3600, "rate": 0.32 },
-    { "name": "次大夫堀公園 民家園", "price": 2600, "rate": 0.35 },
-    { "name": "喜多見駅前 商店街", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "komae", "name": "狛江", "x": -23.4, "z": 8.6, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["kitami", "izumi_tamagawa"], "props": [
-    { "name": "小田急マルシェ狛江", "price": 3800, "rate": 0.32 },
-    { "name": "狛江エコルマホール", "price": 3600, "rate": 0.30 },
-    { "name": "籠屋 秋元商店 地ビール醸造所", "price": 2800, "rate": 0.38 }
-  ]},
-  { "id": "izumi_tamagawa", "name": "和泉多摩川", "x": -25.0, "z": 9.2, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["komae", "noborito"], "props": [
-    { "name": "多摩川緑地 狛江水辺の楽校", "price": 2600, "rate": 0.35 },
-    { "name": "和泉多摩川商店街 リバーサイド", "price": 2200, "rate": 0.38 },
-    { "name": "玉泉寺 参道和菓子処", "price": 2000, "rate": 0.38 }
-  ]},
-  { "id": "noborito", "name": "登戸", "x": -26.8, "z": 9.8, "rank": "A", "lines": ["odakyu_odawara"], "neighbors": ["izumi_tamagawa", "mukogaoka_yuen"], "props": [
-    { "name": "川崎市 藤子・F・不二雄ミュージアム", "price": 6800, "rate": 0.34 },
-    { "name": "登戸駅前 ドラえもん装飾フロア", "price": 3600, "rate": 0.34 },
-    { "name": "多摩川河川敷 登戸の渡し跡", "price": 2400, "rate": 0.35 }
-  ]},
-  { "id": "mukogaoka_yuen", "name": "向ヶ丘遊園", "x": -28.4, "z": 10.4, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["noborito", "ikuta"], "props": [
-    { "name": "生田緑地 ばら苑", "price": 3600, "rate": 0.36 },
-    { "name": "川崎市立日本民家園", "price": 3400, "rate": 0.34 },
-    { "name": "岡本太郎美術館 カフェテリア", "price": 4000, "rate": 0.32 }
-  ]},
-  { "id": "ikuta", "name": "生田", "x": -30.0, "z": 11.0, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["mukogaoka_yuen", "yomiuriland_mae"], "props": [
-    { "name": "明治大学 生田キャンパス前食堂", "price": 2400, "rate": 0.38 },
-    { "name": "専修大学 生田キャンパス 展望食堂", "price": 2600, "rate": 0.36 },
-    { "name": "生田駅前 商店街", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "yomiuriland_mae", "name": "読売ランド前", "x": -31.6, "z": 11.6, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["ikuta", "yurigaoka"], "props": [
-    { "name": "日本女子大学 西生田キャンパス緑地", "price": 3000, "rate": 0.32 },
-    { "name": "読売ランド前 津久井道商店街", "price": 2200, "rate": 0.38 },
-    { "name": "Odakyu OX 読売ランド店", "price": 3400, "rate": 0.32 }
-  ]},
-  { "id": "yurigaoka", "name": "百合ヶ丘", "x": -33.2, "z": 12.2, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["yomiuriland_mae", "shinyurigaoka"], "props": [
-    { "name": "百合ヶ丘駅南口 商店街", "price": 2200, "rate": 0.38 },
-    { "name": "三和 百合ヶ丘店", "price": 3200, "rate": 0.32 },
-    { "name": "弘法松公園 展望台", "price": 2400, "rate": 0.34 }
-  ]},
-  { "id": "shinyurigaoka", "name": "新百合ヶ丘", "x": -34.8, "z": 12.8, "rank": "S", "lines": ["odakyu_odawara", "odakyu_tama"], "neighbors": ["yurigaoka", "kakio", "satsukidai"], "props": [
-    { "name": "新百合ヶ丘エルミロード", "price": 5600, "rate": 0.30 },
-    { "name": "イオンスタイル新百合ヶ丘", "price": 5200, "rate": 0.30 },
-    { "name": "新百合ヶ丘オーパ", "price": 4800, "rate": 0.30 }
-  ]},
-  { "id": "kakio", "name": "柿生", "x": -36.0, "z": 13.6, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["shinyurigaoka", "tsurukawa"], "props": [
-    { "name": "王禅寺 禅寺丸柿の原木", "price": 2800, "rate": 0.38 },
-    { "name": "柿生駅前 商店街", "price": 2200, "rate": 0.38 },
-    { "name": "マルエツ 柿生店", "price": 3400, "rate": 0.32 }
-  ]},
-  { "id": "tsurukawa", "name": "鶴川", "x": -37.0, "z": 14.2, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["kakio", "tamagawagakuen_mae"], "props": [
-    { "name": "武相荘 白洲次郎・正子記念館", "price": 3800, "rate": 0.36 },
-    { "name": "小田急マルシェ鶴川", "price": 3600, "rate": 0.32 },
-    { "name": "鶴見川 桜並木遊歩道", "price": 2200, "rate": 0.35 }
-  ]},
-  { "id": "tamagawagakuen_mae", "name": "玉川学園前", "x": -37.8, "z": 14.6, "rank": "B", "lines": ["odakyu_odawara"], "neighbors": ["tsurukawa", "machida"], "props": [
-    { "name": "玉川学園 購買部 玉川アイスクリーム", "price": 2600, "rate": 0.40 },
-    { "name": "Odakyu OX 玉川学園店", "price": 3600, "rate": 0.32 },
-    { "name": "玉川学園 商店街", "price": 2200, "rate": 0.38 }
-  ]},
-
-  { "id": "satsukidai", "name": "五月台", "x": -36.6, "z": 11.8, "rank": "B", "lines": ["odakyu_tama"], "neighbors": ["shinyurigaoka", "kurihira"], "props": [
-    { "name": "ツルハドラッグ・ビーバープロ 五月台", "price": 3200, "rate": 0.32 },
-    { "name": "片平川 緑道公園", "price": 2200, "rate": 0.34 },
-    { "name": "五月台駅前 ベーカリー", "price": 2000, "rate": 0.40 }
-  ]},
-  { "id": "kurihira", "name": "栗平", "x": -38.0, "z": 11.2, "rank": "B", "lines": ["odakyu_tama"], "neighbors": ["satsukidai", "kurokawa"], "props": [
-    { "name": "Odakyu OX 栗平店", "price": 3600, "rate": 0.32 },
-    { "name": "栗木御嶽神社 参道", "price": 2200, "rate": 0.36 },
-    { "name": "栗平駅前 商店街", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "kurokawa", "name": "黒川", "x": -39.2, "z": 10.6, "rank": "B", "lines": ["odakyu_tama"], "neighbors": ["kurihira", "haruhino"], "props": [
-    { "name": "黒川よこみね緑地 里山体験場", "price": 2600, "rate": 0.35 },
-    { "name": "セレサモス麻生 農産物直売所", "price": 3000, "rate": 0.38 },
-    { "name": "ネスカフェ スタンド 小田急黒川店", "price": 2000, "rate": 0.38 }
-  ]},
-  { "id": "haruhino", "name": "はるひ野", "x": -40.0, "z": 10.1, "rank": "B", "lines": ["odakyu_tama"], "neighbors": ["kurokawa", "odakyu_nagayama"], "props": [
-    { "name": "はるひ野ショッピングセンター", "price": 3600, "rate": 0.32 },
-    { "name": "黒川海道特別緑地保全地区", "price": 2400, "rate": 0.34 },
-    { "name": "はるひ野駅前 カフェレストラン", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "odakyu_nagayama", "name": "小田急永山", "x": -40.8, "z": 9.8, "rank": "A", "lines": ["odakyu_tama"], "neighbors": ["haruhino", "odakyu_tamacenter", "keio_nagayama"], "props": [
-    { "name": "小田急マルシェ永山", "price": 4200, "rate": 0.32 },
-    { "name": "永山北公園 テニスコート", "price": 2600, "rate": 0.34 },
-    { "name": "ベルブ永山 図書館カフェ", "price": 3200, "rate": 0.32 }
-  ]},
-  { "id": "odakyu_tamacenter", "name": "小田急多摩センター", "x": -42.6, "z": 10.2, "rank": "A", "lines": ["odakyu_tama"], "neighbors": ["odakyu_nagayama", "karakida", "keio_tamacenter"], "props": [
-    { "name": "小田急マルシェ多摩センター", "price": 4600, "rate": 0.30 },
-    { "name": "クロスガーデン多摩", "price": 5000, "rate": 0.30 },
-    { "name": "ベネッセスタードーム プラネタリウム", "price": 4200, "rate": 0.34 }
-  ]},
-  { "id": "karakida", "name": "唐木田", "x": -44.4, "z": 11.4, "rank": "A", "lines": ["odakyu_tama"], "neighbors": ["odakyu_tamacenter"], "props": [
-    { "name": "小田急線 喜多見検車区唐木田出張所", "price": 4500, "rate": 0.30 },
-    { "name": "ぐりーんうぉーく多摩", "price": 5200, "rate": 0.30 },
-    { "name": "極楽湯 多摩センター店", "price": 3600, "rate": 0.36 }
-  ]},
-
-  { "id": "sengakuji", "name": "泉岳寺", "x": 5.6, "z": 8.2, "rank": "A", "lines": ["keikyu_main"], "neighbors": ["shinagawa"], "props": [
-    { "name": "泉岳寺 赤穂義士記念館", "price": 3400, "rate": 0.35 },
-    { "name": "泉岳寺門前 切腹最中・和菓子処", "price": 2400, "rate": 0.40 },
-    { "name": "高輪プリンセスガルテン", "price": 4400, "rate": 0.32 }
-  ]},
-  { "id": "kitashinagawa", "name": "北品川", "x": 5.4, "z": 10.2, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["shinagawa", "shimbamba"], "props": [
-    { "name": "旧東海道 品川宿商店街", "price": 2600, "rate": 0.38 },
-    { "name": "品川浦 舟だまり 屋形船乗り場", "price": 3600, "rate": 0.35 },
-    { "name": "原美術館ARC 跡地庭園エリア", "price": 3000, "rate": 0.32 }
-  ]},
-  { "id": "shimbamba", "name": "新馬場", "x": 5.6, "z": 11.2, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["kitashinagawa", "aomono_yokocho"], "props": [
-    { "name": "品川神社 富士塚", "price": 2800, "rate": 0.36 },
-    { "name": "問答河岸跡 記念碑", "price": 2000, "rate": 0.36 },
-    { "name": "北品川本通り商店会", "price": 2200, "rate": 0.38 }
-  ]},
-  { "id": "aomono_yokocho", "name": "青物横丁", "x": 5.8, "z": 12.2, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["shimbamba", "samezu"], "props": [
-    { "name": "青物横丁商店街", "price": 2400, "rate": 0.38 },
-    { "name": "品川シーサイドフォレスト", "price": 5200, "rate": 0.30 },
-    { "name": "海雲寺 千躰荒神堂", "price": 2600, "rate": 0.36 }
-  ]},
-  { "id": "samezu", "name": "鮫洲", "x": 5.8, "z": 13.0, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["aomono_yokocho", "tachiaigawa"], "props": [
-    { "name": "鮫洲運転免許試験場 食堂", "price": 3200, "rate": 0.36 },
-    { "name": "鮫洲八幡神社 参道", "price": 2200, "rate": 0.36 },
-    { "name": "おとどけいきゅう 鮫洲店", "price": 2600, "rate": 0.40 }
-  ]},
-  { "id": "tachiaigawa", "name": "立会川", "x": 5.8, "z": 13.8, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["samezu", "omori_kaigan"], "props": [
-    { "name": "坂本龍馬像 浜川砲台跡", "price": 2600, "rate": 0.38 },
-    { "name": "立会川龍馬通り繁栄会", "price": 2400, "rate": 0.38 },
-    { "name": "大井競馬場 トゥインクルレース", "price": 6200, "rate": 0.32 }
-  ]},
-  { "id": "omori_kaigan", "name": "大森海岸", "x": 5.8, "z": 14.6, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["tachiaigawa", "heiwajima"], "props": [
-    { "name": "しながわ水族館", "price": 5400, "rate": 0.32 },
-    { "name": "しながわ区民公園 イルカ広場", "price": 3200, "rate": 0.34 },
-    { "name": "イトーヨーカドー 大森店", "price": 4600, "rate": 0.30 }
-  ]},
-  { "id": "heiwajima", "name": "平和島", "x": 5.8, "z": 15.4, "rank": "A", "lines": ["keikyu_main"], "neighbors": ["omori_kaigan", "omoromachi"], "props": [
-    { "name": "ボートレース平和島", "price": 6200, "rate": 0.32 },
-    { "name": "天然温泉平和島", "price": 3800, "rate": 0.36 },
-    { "name": "ビッグファン平和島", "price": 5200, "rate": 0.30 }
-  ]},
-  { "id": "omoromachi", "name": "大森町", "x": 5.6, "z": 16.0, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["heiwajima", "umeyashiki"], "props": [
-    { "name": "大森町共栄会商店街", "price": 2200, "rate": 0.38 },
-    { "name": "大森ふるさとの浜辺公園", "price": 3000, "rate": 0.35 },
-    { "name": "大森海苔のふるさと館", "price": 2600, "rate": 0.36 }
-  ]},
-  { "id": "umeyashiki", "name": "梅屋敷", "x": 5.4, "z": 16.5, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["omoromachi", "keikyu_kamata"], "props": [
-    { "name": "ぷらもーる梅屋敷商店街", "price": 2600, "rate": 0.38 },
-    { "name": "聖跡蒲田梅屋敷公園", "price": 2400, "rate": 0.34 },
-    { "name": "東邦大学医療センター 大森病院前カフェ", "price": 2200, "rate": 0.36 }
-  ]},
-  { "id": "keikyu_kamata", "name": "京急蒲田", "x": 5.2, "z": 17.2, "rank": "S", "lines": ["keikyu_main", "keikyu_airport"], "neighbors": ["umeyashiki", "zoshiki", "kamata", "kojiya"], "props": [
-    { "name": "ウィングキッチン京急蒲田", "price": 5200, "rate": 0.30 },
-    { "name": "歓迎（ホアンヨン）本店 羽根つき餃子", "price": 2600, "rate": 0.42 },
-    { "name": "あすとウィズ 京急蒲田", "price": 4600, "rate": 0.30 }
-  ]},
-  { "id": "zoshiki", "name": "雑色", "x": 4.8, "z": 18.4, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["keikyu_kamata", "rokugodote"], "props": [
-    { "name": "雑色商店街アーケード 焼き鳥惣菜", "price": 2600, "rate": 0.40 },
-    { "name": "オーケー 仲六郷店", "price": 3600, "rate": 0.32 },
-    { "name": "タイヤ公園（西六郷公園）", "price": 2400, "rate": 0.36 }
-  ]},
-  { "id": "rokugodote", "name": "六郷土手", "x": 4.4, "z": 19.6, "rank": "B", "lines": ["keikyu_main"], "neighbors": ["zoshiki"], "props": [
-    { "name": "多摩川六郷橋緑地 ゴルフ練習場", "price": 3000, "rate": 0.34 },
-    { "name": "六郷神社 参道和菓子店", "price": 2200, "rate": 0.38 },
-    { "name": "六郷の渡し跡 河川敷広場", "price": 2000, "rate": 0.36 }
-  ]},
-
-  { "id": "kojiya", "name": "糀谷", "x": 7.2, "z": 17.6, "rank": "B", "lines": ["keikyu_airport"], "neighbors": ["keikyu_kamata", "otorii"], "props": [
-    { "name": "おいで通りこうじや商店街", "price": 2400, "rate": 0.38 },
-    { "name": "萩中公園 プール・がらくた公園", "price": 2800, "rate": 0.35 },
-    { "name": "マルエツ 糀谷駅前店", "price": 3400, "rate": 0.32 }
-  ]},
-  { "id": "otorii", "name": "大鳥居", "x": 9.2, "z": 18.0, "rank": "B", "lines": ["keikyu_airport"], "neighbors": ["kojiya", "anamori_inari"], "props": [
-    { "name": "セガサミーグループ 本社ビル周辺", "price": 5200, "rate": 0.30 },
-    { "name": "萩中商店街", "price": 2200, "rate": 0.38 },
-    { "name": "ホームズ 川崎大師・大鳥居エリア", "price": 4000, "rate": 0.30 }
-  ]},
-  { "id": "anamori_inari", "name": "穴守稲荷", "x": 11.2, "z": 18.4, "rank": "A", "lines": ["keikyu_airport"], "neighbors": ["otorii", "tenkubashi"], "props": [
-    { "name": "穴守稲荷神社 千本鳥居", "price": 3400, "rate": 0.36 },
-    { "name": "穴守ふれあい通り 狐面もなか店", "price": 2200, "rate": 0.40 },
-    { "name": "羽田旧一の大鳥居 弁天橋", "price": 2800, "rate": 0.34 }
-  ]},
-  { "id": "tenkubashi", "name": "天空橋", "x": 13.2, "z": 18.8, "rank": "A", "lines": ["keikyu_airport"], "neighbors": ["anamori_inari", "haneda_t3"], "props": [
-    { "name": "HANEDA INNOVATION CITY 足湯スカイデッキ", "price": 6800, "rate": 0.32 },
-    { "name": "Zepp Haneda（TOKYO）", "price": 5400, "rate": 0.32 },
-    { "name": "羽田みらい開発 テクノロジー拠点", "price": 5800, "rate": 0.30 }
-  ]},
-  { "id": "haneda_t3", "name": "羽田空港第3ターミナル", "x": 15.2, "z": 19.4, "rank": "S", "lines": ["keikyu_airport"], "neighbors": ["tenkubashi", "haneda_t1_t2"], "props": [
-    { "name": "羽田エアポートガーデン", "price": 7500, "rate": 0.32 },
-    { "name": "江戸小路 お土産処", "price": 3800, "rate": 0.38 },
-    { "name": "泉天空の湯 羽田空港", "price": 5600, "rate": 0.34 }
-  ]},
-  { "id": "haneda_t1_t2", "name": "羽田空港第1・第2ターミナル", "x": 17.5, "z": 20.0, "rank": "S", "lines": ["keikyu_airport"], "neighbors": ["haneda_t3"], "props": [
-    { "name": "羽田空港 第1ターミナル マーケットプレイス", "price": 9500, "rate": 0.32 },
-    { "name": "東京ばな奈 羽田空港限定ショップ", "price": 3200, "rate": 0.42 },
-    { "name": "JAL/ANA 機体整備工場見学施設", "price": 8000, "rate": 0.30 }
-  ]}
+  {
+    "id": "tokyo",
+    "name": "東京",
+    "x": 8.0,
+    "z": 0.5,
+    "rank": "S",
+    "lines": [
+      "jr_yamanote",
+      "jr_chuo",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "kanda",
+      "yurakucho",
+      "ochanomizu"
+    ],
+    "props": [
+      {
+        "name": "グランスタ東京",
+        "price": 6500,
+        "rate": 0.32
+      },
+      {
+        "name": "丸の内ビルディング",
+        "price": 9000,
+        "rate": 0.28
+      },
+      {
+        "name": "東京駅一番街 ラーメンストリート",
+        "price": 4000,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "kanda",
+    "name": "神田",
+    "x": 8.0,
+    "z": -1.5,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote",
+      "jr_chuo",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "tokyo",
+      "akihabara",
+      "ochanomizu"
+    ],
+    "props": [
+      {
+        "name": "神田まつや 本店 江戸そば",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "神田駅西口商店街 ガード下居酒屋",
+        "price": 2000,
+        "rate": 0.42
+      },
+      {
+        "name": "マーチエキュート神田万世橋",
+        "price": 4200,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "akihabara",
+    "name": "秋葉原",
+    "x": 8.0,
+    "z": -3.5,
+    "rank": "S",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "kanda",
+      "okachimachi",
+      "ochanomizu",
+      "asakusabashi"
+    ],
+    "props": [
+      {
+        "name": "ヨドバシAkiba",
+        "price": 7500,
+        "rate": 0.3
+      },
+      {
+        "name": "秋葉原ラジオ会館",
+        "price": 4500,
+        "rate": 0.35
+      },
+      {
+        "name": "神田明神 甘酒茶屋",
+        "price": 2500,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "okachimachi",
+    "name": "御徒町",
+    "x": 8.0,
+    "z": -5.5,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "akihabara",
+      "ueno"
+    ],
+    "props": [
+      {
+        "name": "多慶屋 御徒町本店",
+        "price": 4600,
+        "rate": 0.32
+      },
+      {
+        "name": "吉池 本店ビル",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "パルコヤ上野",
+        "price": 5400,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "ueno",
+    "name": "上野",
+    "x": 8.0,
+    "z": -7.5,
+    "rank": "S",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku",
+      "jr_joban"
+    ],
+    "neighbors": [
+      "okachimachi",
+      "uguisudani",
+      "nippori"
+    ],
+    "props": [
+      {
+        "name": "アメヤ横丁 鮮魚店",
+        "price": 3000,
+        "rate": 0.38
+      },
+      {
+        "name": "恩賜上野動物園 パンダショップ",
+        "price": 4500,
+        "rate": 0.34
+      },
+      {
+        "name": "国立西洋美術館",
+        "price": 5500,
+        "rate": 0.28
+      }
+    ]
+  },
+  {
+    "id": "uguisudani",
+    "name": "鶯谷",
+    "x": 7.2,
+    "z": -9.0,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "ueno",
+      "nippori"
+    ],
+    "props": [
+      {
+        "name": "羽二重団子 本店",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "東京キネマ倶楽部",
+        "price": 3600,
+        "rate": 0.34
+      },
+      {
+        "name": "書道博物館",
+        "price": 2800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "nippori",
+    "name": "日暮里",
+    "x": 6.2,
+    "z": -10.5,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku",
+      "jr_joban"
+    ],
+    "neighbors": [
+      "uguisudani",
+      "nishi_nippori",
+      "ueno",
+      "mikawashima"
+    ],
+    "props": [
+      {
+        "name": "谷中銀座 肉のすずき メンチカツ",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "日暮里繊維街 トマト本館",
+        "price": 3200,
+        "rate": 0.32
+      },
+      {
+        "name": "エキュート日暮里",
+        "price": 4400,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "nishi_nippori",
+    "name": "西日暮里",
+    "x": 4.8,
+    "z": -11.5,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "nippori",
+      "tabata"
+    ],
+    "props": [
+      {
+        "name": "開成学園 門前文具店",
+        "price": 2000,
+        "rate": 0.38
+      },
+      {
+        "name": "諏方神社 富士見坂茶屋",
+        "price": 2400,
+        "rate": 0.36
+      },
+      {
+        "name": "よみせ通り商店街",
+        "price": 2600,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "tabata",
+    "name": "田端",
+    "x": 3.2,
+    "z": -12.0,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "nishi_nippori",
+      "komagome",
+      "kaminakazato"
+    ],
+    "props": [
+      {
+        "name": "アトレヴィ田端",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "田端文士村記念館",
+        "price": 2600,
+        "rate": 0.34
+      },
+      {
+        "name": "田端銀座商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "komagome",
+    "name": "駒込",
+    "x": 1.4,
+    "z": -12.0,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "tabata",
+      "sugamo"
+    ],
+    "props": [
+      {
+        "name": "六義園 しだれ桜茶屋",
+        "price": 4200,
+        "rate": 0.34
+      },
+      {
+        "name": "霜降銀座商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "旧古河庭園 洋館カフェ",
+        "price": 3600,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "sugamo",
+    "name": "巣鴨",
+    "x": -0.4,
+    "z": -11.8,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "komagome",
+      "otsuka"
+    ],
+    "props": [
+      {
+        "name": "巣鴨地蔵通り商店街 みずの塩大福",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "とげぬき地蔵尊 高岩寺",
+        "price": 3200,
+        "rate": 0.35
+      },
+      {
+        "name": "マルジ 赤パンツ本店",
+        "price": 2500,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "otsuka",
+    "name": "大塚",
+    "x": -2.0,
+    "z": -11.2,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "sugamo",
+      "ikebukuro"
+    ],
+    "props": [
+      {
+        "name": "アトレヴィ大塚",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "おにぎりぼんご 大塚本店",
+        "price": 2400,
+        "rate": 0.42
+      },
+      {
+        "name": "星野リゾート OMO5東京大塚",
+        "price": 5200,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "ikebukuro",
+    "name": "池袋",
+    "x": -3.5,
+    "z": -10.0,
+    "rank": "S",
+    "lines": [
+      "jr_yamanote",
+      "jr_saikyo"
+    ],
+    "neighbors": [
+      "otsuka",
+      "mejiro",
+      "itabashi",
+      "shinjuku"
+    ],
+    "props": [
+      {
+        "name": "サンシャイン水族館",
+        "price": 7500,
+        "rate": 0.3
+      },
+      {
+        "name": "西武池袋本店 デパ地下",
+        "price": 8500,
+        "rate": 0.28
+      },
+      {
+        "name": "麺創房 無敵家 池袋ラーメン",
+        "price": 2600,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "mejiro",
+    "name": "目白",
+    "x": -4.2,
+    "z": -8.0,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "ikebukuro",
+      "takadanobaba"
+    ],
+    "props": [
+      {
+        "name": "トラッド目白",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "志むら 九十九餅本店",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "エーグルドゥース 洋菓子店",
+        "price": 2800,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "takadanobaba",
+    "name": "高田馬場",
+    "x": -4.5,
+    "z": -6.0,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "mejiro",
+      "shin_okubo"
+    ],
+    "props": [
+      {
+        "name": "BIGBOX 高田馬場",
+        "price": 4500,
+        "rate": 0.3
+      },
+      {
+        "name": "早稲田通り 学生街カレー店",
+        "price": 2000,
+        "rate": 0.4
+      },
+      {
+        "name": "さかえ通り商店街",
+        "price": 2600,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "shin_okubo",
+    "name": "新大久保",
+    "x": -4.5,
+    "z": -4.0,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "takadanobaba",
+      "shinjuku"
+    ],
+    "props": [
+      {
+        "name": "イケメン通り 韓国コスメ店",
+        "price": 2800,
+        "rate": 0.36
+      },
+      {
+        "name": "大久保通り サムギョプサル専門店",
+        "price": 2500,
+        "rate": 0.38
+      },
+      {
+        "name": "ソウル市場 韓国スーパー",
+        "price": 3200,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "shinjuku",
+    "name": "新宿",
+    "x": -4.5,
+    "z": -1.5,
+    "rank": "S",
+    "lines": [
+      "jr_yamanote",
+      "jr_chuo",
+      "jr_sobu",
+      "jr_saikyo",
+      "keio_main",
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "shin_okubo",
+      "yoyogi",
+      "nakano",
+      "okubo",
+      "ikebukuro",
+      "shibuya",
+      "sasazuka",
+      "hatsudai",
+      "minami_shinjuku",
+      "yotsuya"
+    ],
+    "props": [
+      {
+        "name": "伊勢丹 新宿店",
+        "price": 9500,
+        "rate": 0.28
+      },
+      {
+        "name": "ヨドバシカメラ 新宿西口本店",
+        "price": 7500,
+        "rate": 0.32
+      },
+      {
+        "name": "東急歌舞伎町タワー",
+        "price": 8500,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "yoyogi",
+    "name": "代々木",
+    "x": -4.2,
+    "z": 0.5,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "shinjuku",
+      "harajuku",
+      "sendagaya"
+    ],
+    "props": [
+      {
+        "name": "ほぼ新宿のれん街",
+        "price": 3200,
+        "rate": 0.38
+      },
+      {
+        "name": "代々木ゼミナール 本部校タワー",
+        "price": 5200,
+        "rate": 0.28
+      },
+      {
+        "name": "代々木VILLAGE 跡地商業エリア",
+        "price": 3800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "harajuku",
+    "name": "原宿",
+    "x": -4.0,
+    "z": 2.5,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "yoyogi",
+      "shibuya"
+    ],
+    "props": [
+      {
+        "name": "竹下通り クレープスタンド",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "ラフォーレ原宿",
+        "price": 6000,
+        "rate": 0.3
+      },
+      {
+        "name": "明治神宮 文化館",
+        "price": 4800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "shibuya",
+    "name": "渋谷",
+    "x": -3.5,
+    "z": 4.5,
+    "rank": "S",
+    "lines": [
+      "jr_yamanote",
+      "jr_saikyo",
+      "keio_ino"
+    ],
+    "neighbors": [
+      "harajuku",
+      "ebisu",
+      "shinjuku",
+      "shinsen"
+    ],
+    "props": [
+      {
+        "name": "SHIBUYA109",
+        "price": 6500,
+        "rate": 0.32
+      },
+      {
+        "name": "渋谷スクランブルスクエア",
+        "price": 9500,
+        "rate": 0.28
+      },
+      {
+        "name": "渋谷ヒカリエ",
+        "price": 7500,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "ebisu",
+    "name": "恵比寿",
+    "x": -2.2,
+    "z": 6.5,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote",
+      "jr_saikyo"
+    ],
+    "neighbors": [
+      "shibuya",
+      "meguro",
+      "osaki"
+    ],
+    "props": [
+      {
+        "name": "恵比寿ガーデンプレイス",
+        "price": 7000,
+        "rate": 0.28
+      },
+      {
+        "name": "YEBISU BREWERY TOKYO",
+        "price": 4200,
+        "rate": 0.35
+      },
+      {
+        "name": "アトレ恵比寿",
+        "price": 5600,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "meguro",
+    "name": "目黒",
+    "x": -0.5,
+    "z": 8.0,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "ebisu",
+      "gotanda"
+    ],
+    "props": [
+      {
+        "name": "アトレ目黒",
+        "price": 4800,
+        "rate": 0.3
+      },
+      {
+        "name": "ホテル雅叙園東京",
+        "price": 6800,
+        "rate": 0.28
+      },
+      {
+        "name": "権之助坂商店街 ラーメン店",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "gotanda",
+    "name": "五反田",
+    "x": 1.2,
+    "z": 9.0,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote"
+    ],
+    "neighbors": [
+      "meguro",
+      "osaki"
+    ],
+    "props": [
+      {
+        "name": "アトレ五反田",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "ミート矢澤 五反田本店",
+        "price": 3200,
+        "rate": 0.38
+      },
+      {
+        "name": "TOCビル 五反田",
+        "price": 5400,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "osaki",
+    "name": "大崎",
+    "x": 2.8,
+    "z": 9.5,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote",
+      "jr_saikyo"
+    ],
+    "neighbors": [
+      "gotanda",
+      "shinagawa",
+      "ebisu"
+    ],
+    "props": [
+      {
+        "name": "ゲートシティ大崎",
+        "price": 6000,
+        "rate": 0.28
+      },
+      {
+        "name": "大崎ニューシティ",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "六厘舎 大崎店 つけ麺",
+        "price": 2600,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "shinagawa",
+    "name": "品川",
+    "x": 4.8,
+    "z": 9.0,
+    "rank": "S",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku",
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "osaki",
+      "takanawa_gateway",
+      "oimachi",
+      "kitashinagawa",
+      "sengakuji"
+    ],
+    "props": [
+      {
+        "name": "エキュート品川 崎陽軒シウマイ",
+        "price": 3200,
+        "rate": 0.38
+      },
+      {
+        "name": "マクセル アクアパーク品川",
+        "price": 6500,
+        "rate": 0.3
+      },
+      {
+        "name": "品川プリンスホテル",
+        "price": 8000,
+        "rate": 0.28
+      }
+    ]
+  },
+  {
+    "id": "takanawa_gateway",
+    "name": "高輪ゲートウェイ",
+    "x": 5.8,
+    "z": 7.2,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "shinagawa",
+      "tamachi"
+    ],
+    "props": [
+      {
+        "name": "TAKANAWA GATEWAY CITY",
+        "price": 7800,
+        "rate": 0.28
+      },
+      {
+        "name": "高輪大木戸跡 記念碑",
+        "price": 2200,
+        "rate": 0.34
+      },
+      {
+        "name": "松島屋 高輪豆大福",
+        "price": 2400,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "tamachi",
+    "name": "田町",
+    "x": 6.5,
+    "z": 5.5,
+    "rank": "B",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "takanawa_gateway",
+      "hamamatsucho"
+    ],
+    "props": [
+      {
+        "name": "ムスブ田町 ステーションタワー",
+        "price": 5800,
+        "rate": 0.3
+      },
+      {
+        "name": "慶應仲通り商店街",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "森永プラザビル 跡地エリア",
+        "price": 4600,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "hamamatsucho",
+    "name": "浜松町",
+    "x": 7.2,
+    "z": 3.8,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "tamachi",
+      "shimbashi"
+    ],
+    "props": [
+      {
+        "name": "東京タワー フットタウン",
+        "price": 7500,
+        "rate": 0.32
+      },
+      {
+        "name": "竹芝客船ターミナル",
+        "price": 4500,
+        "rate": 0.3
+      },
+      {
+        "name": "旧芝離宮恩賜庭園",
+        "price": 3600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "shimbashi",
+    "name": "新橋",
+    "x": 7.6,
+    "z": 2.2,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "hamamatsucho",
+      "yurakucho"
+    ],
+    "props": [
+      {
+        "name": "ニュー新橋ビル 焼き鳥横丁",
+        "price": 2500,
+        "rate": 0.4
+      },
+      {
+        "name": "カレッタ汐留",
+        "price": 6500,
+        "rate": 0.28
+      },
+      {
+        "name": "烏森神社 参道おでん屋",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "yurakucho",
+    "name": "有楽町",
+    "x": 7.8,
+    "z": 1.3,
+    "rank": "A",
+    "lines": [
+      "jr_yamanote",
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "shimbashi",
+      "tokyo"
+    ],
+    "props": [
+      {
+        "name": "銀座三越",
+        "price": 9000,
+        "rate": 0.28
+      },
+      {
+        "name": "東京交通会館 アンテナショップ",
+        "price": 3500,
+        "rate": 0.35
+      },
+      {
+        "name": "東京国際フォーラム",
+        "price": 6800,
+        "rate": 0.28
+      }
+    ]
+  },
+  {
+    "id": "oimachi",
+    "name": "大井町",
+    "x": 4.2,
+    "z": 11.5,
+    "rank": "A",
+    "lines": [
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "shinagawa",
+      "omori"
+    ],
+    "props": [
+      {
+        "name": "アトレ大井町",
+        "price": 4800,
+        "rate": 0.3
+      },
+      {
+        "name": "東小路飲食店街 永楽ラーメン",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "おふろの王様 大井町店",
+        "price": 3400,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "omori",
+    "name": "大森",
+    "x": 3.8,
+    "z": 14.0,
+    "rank": "B",
+    "lines": [
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "oimachi",
+      "kamata"
+    ],
+    "props": [
+      {
+        "name": "アトレ大森",
+        "price": 4400,
+        "rate": 0.3
+      },
+      {
+        "name": "大森貝塚遺跡庭園",
+        "price": 2400,
+        "rate": 0.34
+      },
+      {
+        "name": "ミルパ 大森銀座商店街",
+        "price": 2600,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "kamata",
+    "name": "蒲田",
+    "x": 3.5,
+    "z": 16.5,
+    "rank": "S",
+    "lines": [
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "omori",
+      "keikyu_kamata"
+    ],
+    "props": [
+      {
+        "name": "你好（ニイハオ）本店 羽根つき餃子",
+        "price": 2600,
+        "rate": 0.42
+      },
+      {
+        "name": "グランデュオ蒲田",
+        "price": 5500,
+        "rate": 0.3
+      },
+      {
+        "name": "蒲田黒湯温泉 ゆ〜シティー",
+        "price": 3200,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "kaminakazato",
+    "name": "上中里",
+    "x": 2.5,
+    "z": -14.0,
+    "rank": "B",
+    "lines": [
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "tabata",
+      "oji"
+    ],
+    "props": [
+      {
+        "name": "平塚神社 門前和菓子処",
+        "price": 2000,
+        "rate": 0.38
+      },
+      {
+        "name": "滝野川公園 運動施設",
+        "price": 2600,
+        "rate": 0.34
+      },
+      {
+        "name": "上中里駅前 街中華",
+        "price": 1800,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "oji",
+    "name": "王子",
+    "x": 1.8,
+    "z": -16.0,
+    "rank": "B",
+    "lines": [
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "kaminakazato",
+      "higashi_jujo"
+    ],
+    "props": [
+      {
+        "name": "飛鳥山公園 モノレールアスカルゴ",
+        "price": 3200,
+        "rate": 0.36
+      },
+      {
+        "name": "扇屋 玉子焼き本店",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "北とぴあ 展望ロビー",
+        "price": 4400,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "higashi_jujo",
+    "name": "東十条",
+    "x": 1.0,
+    "z": -18.0,
+    "rank": "B",
+    "lines": [
+      "jr_keihintohoku"
+    ],
+    "neighbors": [
+      "oji",
+      "akabane"
+    ],
+    "props": [
+      {
+        "name": "黒松本舗 草月 どら焼き",
+        "price": 2400,
+        "rate": 0.42
+      },
+      {
+        "name": "東十条商店街 もつ焼き屋",
+        "price": 2000,
+        "rate": 0.4
+      },
+      {
+        "name": "篠原演芸場 大衆演劇",
+        "price": 2800,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "akabane",
+    "name": "赤羽",
+    "x": 0.2,
+    "z": -20.5,
+    "rank": "S",
+    "lines": [
+      "jr_keihintohoku",
+      "jr_saikyo"
+    ],
+    "neighbors": [
+      "higashi_jujo",
+      "jujo"
+    ],
+    "props": [
+      {
+        "name": "赤羽一番街 せんべろおでん屋",
+        "price": 2400,
+        "rate": 0.42
+      },
+      {
+        "name": "エキュート赤羽",
+        "price": 5000,
+        "rate": 0.32
+      },
+      {
+        "name": "赤羽スズラン通り商店街",
+        "price": 3000,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "asakusabashi",
+    "name": "浅草橋",
+    "x": 10.2,
+    "z": -3.5,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "akihabara",
+      "ryogoku"
+    ],
+    "props": [
+      {
+        "name": "吉徳大光 浅草橋本店 人形館",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "久月 総本店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "柳橋 隅田川屋形船乗り場",
+        "price": 4200,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "ryogoku",
+    "name": "両国",
+    "x": 12.2,
+    "z": -3.5,
+    "rank": "A",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "asakusabashi",
+      "kinshicho"
+    ],
+    "props": [
+      {
+        "name": "両国国技館 ちゃんこ霧島",
+        "price": 4500,
+        "rate": 0.35
+      },
+      {
+        "name": "江戸東京博物館",
+        "price": 4800,
+        "rate": 0.3
+      },
+      {
+        "name": "すみだ北斎美術館",
+        "price": 3600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "kinshicho",
+    "name": "錦糸町",
+    "x": 14.5,
+    "z": -3.5,
+    "rank": "A",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "ryogoku",
+      "kameido"
+    ],
+    "props": [
+      {
+        "name": "アルカキット錦糸町",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "オリナス錦糸町",
+        "price": 5500,
+        "rate": 0.3
+      },
+      {
+        "name": "錦糸町PARCO",
+        "price": 5000,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "kameido",
+    "name": "亀戸",
+    "x": 16.5,
+    "z": -3.5,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "kinshicho",
+      "hirai"
+    ],
+    "props": [
+      {
+        "name": "船橋屋 亀戸天神前本店 くず餅",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "亀戸餃子 本店",
+        "price": 2200,
+        "rate": 0.42
+      },
+      {
+        "name": "カメイドクロック",
+        "price": 4800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "hirai",
+    "name": "平井",
+    "x": 18.5,
+    "z": -3.5,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "kameido",
+      "shin_koiwa"
+    ],
+    "props": [
+      {
+        "name": "シャポーロコ平井",
+        "price": 3200,
+        "rate": 0.34
+      },
+      {
+        "name": "平井親和会商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "旧中川水辺公園 カヌー場",
+        "price": 2600,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "shin_koiwa",
+    "name": "新小岩",
+    "x": 20.5,
+    "z": -3.5,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "hirai",
+      "koiwa"
+    ],
+    "props": [
+      {
+        "name": "新小岩ルミエール商店街",
+        "price": 2800,
+        "rate": 0.38
+      },
+      {
+        "name": "麺屋一燈 新小岩本店",
+        "price": 2600,
+        "rate": 0.42
+      },
+      {
+        "name": "シャポー新小岩",
+        "price": 4000,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "koiwa",
+    "name": "小岩",
+    "x": 22.5,
+    "z": -3.5,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "shin_koiwa"
+    ],
+    "props": [
+      {
+        "name": "シャポー小岩",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "小岩フラワーロード商店街",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "小岩菖蒲園 江戸川河川敷",
+        "price": 2400,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "ochanomizu",
+    "name": "御茶ノ水",
+    "x": 5.5,
+    "z": -2.2,
+    "rank": "A",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "tokyo",
+      "kanda",
+      "akihabara",
+      "suidobashi",
+      "yotsuya"
+    ],
+    "props": [
+      {
+        "name": "神保町 三省堂書店・古書街",
+        "price": 3200,
+        "rate": 0.35
+      },
+      {
+        "name": "御茶ノ水 下倉楽器・楽器店街",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "神田明神 鳥居前甘酒茶屋",
+        "price": 2600,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "suidobashi",
+    "name": "水道橋",
+    "x": 3.5,
+    "z": -2.5,
+    "rank": "A",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "ochanomizu",
+      "iidabashi"
+    ],
+    "props": [
+      {
+        "name": "東京ドームシティ アトラクションズ",
+        "price": 8000,
+        "rate": 0.3
+      },
+      {
+        "name": "東京ドーム天然温泉 スパ ラクーア",
+        "price": 6200,
+        "rate": 0.32
+      },
+      {
+        "name": "後楽園ホール",
+        "price": 4500,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "iidabashi",
+    "name": "飯田橋",
+    "x": 1.8,
+    "z": -2.2,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "suidobashi",
+      "ichigaya"
+    ],
+    "props": [
+      {
+        "name": "飯田橋サクラテラス",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "神楽坂 紀の善 抹茶ババロア",
+        "price": 2600,
+        "rate": 0.4
+      },
+      {
+        "name": "東京大神宮 縁結びお守り処",
+        "price": 3400,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "ichigaya",
+    "name": "市ケ谷",
+    "x": 0.4,
+    "z": -1.8,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "iidabashi",
+      "yotsuya"
+    ],
+    "props": [
+      {
+        "name": "市ヶ谷フィッシュセンター 釣り堀",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "防衛省 市ヶ谷記念館",
+        "price": 4200,
+        "rate": 0.3
+      },
+      {
+        "name": "GEMS市ヶ谷 グルメビル",
+        "price": 4600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "yotsuya",
+    "name": "四ツ谷",
+    "x": -1.0,
+    "z": -1.5,
+    "rank": "A",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "ochanomizu",
+      "ichigaya",
+      "shinanomachi",
+      "shinjuku"
+    ],
+    "props": [
+      {
+        "name": "迎賓館赤坂離宮 庭園カフェ",
+        "price": 5000,
+        "rate": 0.28
+      },
+      {
+        "name": "しんみち通り かつれつ四谷たけだ",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "コモレ四谷",
+        "price": 5600,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "shinanomachi",
+    "name": "信濃町",
+    "x": -2.2,
+    "z": -1.2,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "yotsuya",
+      "sendagaya"
+    ],
+    "props": [
+      {
+        "name": "明治神宮外苑 いちょう並木カフェ",
+        "price": 4200,
+        "rate": 0.34
+      },
+      {
+        "name": "明治神宮野球場 売店",
+        "price": 6500,
+        "rate": 0.32
+      },
+      {
+        "name": "アトレ信濃町",
+        "price": 3600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "sendagaya",
+    "name": "千駄ケ谷",
+    "x": -3.2,
+    "z": -0.5,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "shinanomachi",
+      "yoyogi"
+    ],
+    "props": [
+      {
+        "name": "国立競技場 スタジアムショップ",
+        "price": 6800,
+        "rate": 0.3
+      },
+      {
+        "name": "東京体育館",
+        "price": 4800,
+        "rate": 0.3
+      },
+      {
+        "name": "鳩森八幡神社 将棋堂",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "okubo",
+    "name": "大久保",
+    "x": -6.2,
+    "z": -2.2,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "shinjuku",
+      "higashi_nakano"
+    ],
+    "props": [
+      {
+        "name": "大久保通り 魯珈 スパイスカレー",
+        "price": 2400,
+        "rate": 0.42
+      },
+      {
+        "name": "百人町 アジア食材スーパー",
+        "price": 2600,
+        "rate": 0.36
+      },
+      {
+        "name": "淀橋市場 青果仲卸",
+        "price": 3800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "higashi_nakano",
+    "name": "東中野",
+    "x": -7.8,
+    "z": -2.6,
+    "rank": "B",
+    "lines": [
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "okubo",
+      "nakano"
+    ],
+    "props": [
+      {
+        "name": "アトレヴィ東中野",
+        "price": 4000,
+        "rate": 0.32
+      },
+      {
+        "name": "ポレポレ東中野 ミニシアター",
+        "price": 2800,
+        "rate": 0.36
+      },
+      {
+        "name": "東中野ギンザ通り商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "nakano",
+    "name": "中野",
+    "x": -9.5,
+    "z": -3.0,
+    "rank": "A",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "shinjuku",
+      "higashi_nakano",
+      "koenji"
+    ],
+    "props": [
+      {
+        "name": "中野ブロードウェイ まんだらけ",
+        "price": 4800,
+        "rate": 0.35
+      },
+      {
+        "name": "中野サンモール商店街",
+        "price": 3200,
+        "rate": 0.38
+      },
+      {
+        "name": "中野四季の森公園 カフェ",
+        "price": 4000,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "koenji",
+    "name": "高円寺",
+    "x": -11.5,
+    "z": -3.2,
+    "rank": "B",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "nakano",
+      "asagaya"
+    ],
+    "props": [
+      {
+        "name": "高円寺純情商店街",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "パル商店街 古着屋街",
+        "price": 2800,
+        "rate": 0.38
+      },
+      {
+        "name": "高円寺氷川神社 気象神社",
+        "price": 2200,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "asagaya",
+    "name": "阿佐ケ谷",
+    "x": -13.5,
+    "z": -3.2,
+    "rank": "B",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "koenji",
+      "ogikubo"
+    ],
+    "props": [
+      {
+        "name": "阿佐谷パールセンター商店街",
+        "price": 2800,
+        "rate": 0.38
+      },
+      {
+        "name": "ビーンズ阿佐ヶ谷",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "阿佐ヶ谷神明宮 バリ舞踊殿",
+        "price": 2600,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "ogikubo",
+    "name": "荻窪",
+    "x": -15.5,
+    "z": -3.2,
+    "rank": "A",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "asagaya",
+      "nishi_ogikubo"
+    ],
+    "props": [
+      {
+        "name": "春木屋 荻窪中華そば本店",
+        "price": 2400,
+        "rate": 0.42
+      },
+      {
+        "name": "ルミネ荻窪",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "大田黒公園 日本庭園",
+        "price": 3000,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "nishi_ogikubo",
+    "name": "西荻窪",
+    "x": -17.5,
+    "z": -3.2,
+    "rank": "B",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "ogikubo",
+      "kichijoji"
+    ],
+    "props": [
+      {
+        "name": "西荻窪アンティーク通り 骨董店",
+        "price": 2800,
+        "rate": 0.36
+      },
+      {
+        "name": "こけし屋 西荻窪本店 洋菓子",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "西荻南口 仲通街アーケード",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "kichijoji",
+    "name": "吉祥寺",
+    "x": -19.5,
+    "z": -3.2,
+    "rank": "S",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu",
+      "keio_ino"
+    ],
+    "neighbors": [
+      "nishi_ogikubo",
+      "mitaka",
+      "inokashira_koen"
+    ],
+    "props": [
+      {
+        "name": "吉祥寺さとう 元祖丸メンチカツ",
+        "price": 2500,
+        "rate": 0.42
+      },
+      {
+        "name": "ハモニカ横丁 やきとりてっちゃん",
+        "price": 2800,
+        "rate": 0.38
+      },
+      {
+        "name": "井の頭恩賜公園 スワンボート乗り場",
+        "price": 4500,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "mitaka",
+    "name": "三鷹",
+    "x": -22.0,
+    "z": -3.2,
+    "rank": "A",
+    "lines": [
+      "jr_chuo",
+      "jr_sobu"
+    ],
+    "neighbors": [
+      "kichijoji",
+      "musashisakai"
+    ],
+    "props": [
+      {
+        "name": "三鷹の森ジブリ美術館",
+        "price": 6800,
+        "rate": 0.34
+      },
+      {
+        "name": "アトレヴィ三鷹",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "太宰治 玉鹿石・禅林寺",
+        "price": 2400,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "musashisakai",
+    "name": "武蔵境",
+    "x": -24.5,
+    "z": -3.2,
+    "rank": "B",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "mitaka",
+      "higashi_koganei"
+    ],
+    "props": [
+      {
+        "name": "武蔵野プレイス 図書館カフェ",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "イトーヨーカドー 武蔵境店",
+        "price": 4800,
+        "rate": 0.3
+      },
+      {
+        "name": "すきっぷ通り商店街",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "higashi_koganei",
+    "name": "東小金井",
+    "x": -27.0,
+    "z": -3.2,
+    "rank": "B",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "musashisakai",
+      "musashikoganei"
+    ],
+    "props": [
+      {
+        "name": "nonowa東小金井",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "スタジオジブリ 小金井スタジオ前",
+        "price": 5500,
+        "rate": 0.32
+      },
+      {
+        "name": "宝華 東小金井 宝そば",
+        "price": 2200,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "musashikoganei",
+    "name": "武蔵小金井",
+    "x": -29.5,
+    "z": -3.2,
+    "rank": "B",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "higashi_koganei",
+      "kokubunji"
+    ],
+    "props": [
+      {
+        "name": "江戸東京たてもの園",
+        "price": 4200,
+        "rate": 0.34
+      },
+      {
+        "name": "SOCOLA武蔵小金井クロス",
+        "price": 4800,
+        "rate": 0.3
+      },
+      {
+        "name": "小金井公園 桜まつり広場",
+        "price": 3400,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "kokubunji",
+    "name": "国分寺",
+    "x": -32.0,
+    "z": -3.2,
+    "rank": "A",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "musashikoganei",
+      "nishikokubunji"
+    ],
+    "props": [
+      {
+        "name": "セレオ国分寺",
+        "price": 5000,
+        "rate": 0.3
+      },
+      {
+        "name": "殿ヶ谷戸庭園 紅葉亭",
+        "price": 3200,
+        "rate": 0.35
+      },
+      {
+        "name": "ムタヒロ 国分寺本店 中華そば",
+        "price": 2400,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "nishikokubunji",
+    "name": "西国分寺",
+    "x": -34.2,
+    "z": -3.2,
+    "rank": "B",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "kokubunji",
+      "kunitachi"
+    ],
+    "props": [
+      {
+        "name": "nonowa西国分寺",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "武蔵国分寺公園 泉エリア",
+        "price": 2800,
+        "rate": 0.34
+      },
+      {
+        "name": "クルミドコーヒー",
+        "price": 2400,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "kunitachi",
+    "name": "国立",
+    "x": -36.4,
+    "z": -3.2,
+    "rank": "B",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "nishikokubunji",
+      "tachikawa"
+    ],
+    "props": [
+      {
+        "name": "一橋大学 兼松講堂",
+        "price": 4500,
+        "rate": 0.3
+      },
+      {
+        "name": "大学通り 桜並木カフェ",
+        "price": 2800,
+        "rate": 0.36
+      },
+      {
+        "name": "白十字 国立南口本店 洋菓子",
+        "price": 2200,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "tachikawa",
+    "name": "立川",
+    "x": -39.0,
+    "z": -3.2,
+    "rank": "S",
+    "lines": [
+      "jr_chuo",
+      "jr_nambu",
+      "jr_ome"
+    ],
+    "neighbors": [
+      "kunitachi",
+      "hino",
+      "nishi_kunitachi",
+      "nishi_tachikawa"
+    ],
+    "props": [
+      {
+        "name": "国営昭和記念公園",
+        "price": 5500,
+        "rate": 0.32
+      },
+      {
+        "name": "GREEN SPRINGS 立川",
+        "price": 6800,
+        "rate": 0.3
+      },
+      {
+        "name": "伊勢丹 立川店",
+        "price": 6200,
+        "rate": 0.28
+      }
+    ]
+  },
+  {
+    "id": "hino",
+    "name": "日野",
+    "x": -42.0,
+    "z": -2.8,
+    "rank": "B",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "tachikawa",
+      "toyoda"
+    ],
+    "props": [
+      {
+        "name": "日野宿本陣 新選組資料館",
+        "price": 3200,
+        "rate": 0.36
+      },
+      {
+        "name": "八坂神社 門前和菓子店",
+        "price": 2000,
+        "rate": 0.38
+      },
+      {
+        "name": "日野駅前 甲州街道商店街",
+        "price": 2400,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "toyoda",
+    "name": "豊田",
+    "x": -45.0,
+    "z": -2.4,
+    "rank": "B",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "hino",
+      "hachioji"
+    ],
+    "props": [
+      {
+        "name": "イオンモール多摩平の森",
+        "price": 5400,
+        "rate": 0.3
+      },
+      {
+        "name": "JR豊田車両センター 展望デッキ",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "黒川清流公園 湧水茶屋",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "hachioji",
+    "name": "八王子",
+    "x": -48.0,
+    "z": -2.0,
+    "rank": "S",
+    "lines": [
+      "jr_chuo",
+      "jr_yokohama"
+    ],
+    "neighbors": [
+      "toyoda",
+      "nishi_hachioji",
+      "katakura"
+    ],
+    "props": [
+      {
+        "name": "みんみんラーメン 八王子本店",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "セレオ八王子",
+        "price": 5800,
+        "rate": 0.3
+      },
+      {
+        "name": "都まんじゅう つるや製菓",
+        "price": 1800,
+        "rate": 0.42
+      }
+    ]
+  },
+  {
+    "id": "nishi_hachioji",
+    "name": "西八王子",
+    "x": -50.5,
+    "z": -1.5,
+    "rank": "B",
+    "lines": [
+      "jr_chuo"
+    ],
+    "neighbors": [
+      "hachioji",
+      "takao"
+    ],
+    "props": [
+      {
+        "name": "吾衛門 西八王子 八王子ラーメン",
+        "price": 2200,
+        "rate": 0.42
+      },
+      {
+        "name": "セレオ西八王子",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "富士森公園 陸上競技場",
+        "price": 3000,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "takao",
+    "name": "高尾",
+    "x": -53.0,
+    "z": -0.8,
+    "rank": "A",
+    "lines": [
+      "jr_chuo",
+      "keio_takao"
+    ],
+    "neighbors": [
+      "nishi_hachioji",
+      "takaosanguchi",
+      "hazama"
+    ],
+    "props": [
+      {
+        "name": "高尾駅 天狗像前そば処",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "イーアス高尾",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "多摩森林科学園 サクラ保存林",
+        "price": 3000,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "itabashi",
+    "name": "板橋",
+    "x": -2.5,
+    "z": -13.5,
+    "rank": "B",
+    "lines": [
+      "jr_saikyo"
+    ],
+    "neighbors": [
+      "ikebukuro",
+      "jujo"
+    ],
+    "props": [
+      {
+        "name": "新選組 近藤勇・土方歳三供養塔",
+        "price": 2400,
+        "rate": 0.36
+      },
+      {
+        "name": "滝野川銀座商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "旧中山道 板橋宿本陣跡",
+        "price": 2600,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "jujo",
+    "name": "十条",
+    "x": -1.2,
+    "z": -17.0,
+    "rank": "B",
+    "lines": [
+      "jr_saikyo"
+    ],
+    "neighbors": [
+      "itabashi",
+      "akabane"
+    ],
+    "props": [
+      {
+        "name": "十条銀座商店街 鳥大チキンボール",
+        "price": 2200,
+        "rate": 0.42
+      },
+      {
+        "name": "篠原演芸場",
+        "price": 2800,
+        "rate": 0.35
+      },
+      {
+        "name": "ジェイトエル 十条駅ビル",
+        "price": 4200,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "mikawashima",
+    "name": "三河島",
+    "x": 8.5,
+    "z": -12.5,
+    "rank": "B",
+    "lines": [
+      "jr_joban"
+    ],
+    "neighbors": [
+      "nippori",
+      "minami_senju"
+    ],
+    "props": [
+      {
+        "name": "三河島コリアンタウン キムチ専門店",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "荒川公園 遊具広場",
+        "price": 2400,
+        "rate": 0.34
+      },
+      {
+        "name": "三河島駅前 餃子会館",
+        "price": 2000,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "minami_senju",
+    "name": "南千住",
+    "x": 11.0,
+    "z": -14.0,
+    "rank": "B",
+    "lines": [
+      "jr_joban"
+    ],
+    "neighbors": [
+      "mikawashima",
+      "kita_senju"
+    ],
+    "props": [
+      {
+        "name": "LaLaテラス南千住",
+        "price": 4400,
+        "rate": 0.3
+      },
+      {
+        "name": "尾花 南千住 うなぎ老舗",
+        "price": 3200,
+        "rate": 0.4
+      },
+      {
+        "name": "素盞雄神社 桃まつり",
+        "price": 2400,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "kita_senju",
+    "name": "北千住",
+    "x": 13.5,
+    "z": -16.0,
+    "rank": "S",
+    "lines": [
+      "jr_joban"
+    ],
+    "neighbors": [
+      "minami_senju",
+      "ayase"
+    ],
+    "props": [
+      {
+        "name": "ルミネ北千住",
+        "price": 6200,
+        "rate": 0.3
+      },
+      {
+        "name": "北千住 宿場町通り かどや槍かけだんご",
+        "price": 2200,
+        "rate": 0.42
+      },
+      {
+        "name": "北千住マルイ",
+        "price": 5800,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "ayase",
+    "name": "綾瀬",
+    "x": 16.0,
+    "z": -17.5,
+    "rank": "B",
+    "lines": [
+      "jr_joban"
+    ],
+    "neighbors": [
+      "kita_senju",
+      "kanamachi"
+    ],
+    "props": [
+      {
+        "name": "東京武道館",
+        "price": 4500,
+        "rate": 0.3
+      },
+      {
+        "name": "東綾瀬公園 ハト広場",
+        "price": 2600,
+        "rate": 0.34
+      },
+      {
+        "name": "イトーヨーカドー 綾瀬店",
+        "price": 4200,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "kanamachi",
+    "name": "金町",
+    "x": 19.5,
+    "z": -18.5,
+    "rank": "B",
+    "lines": [
+      "jr_joban"
+    ],
+    "neighbors": [
+      "ayase"
+    ],
+    "props": [
+      {
+        "name": "柴又帝釈天 参道高木屋老舗 草だんご",
+        "price": 2600,
+        "rate": 0.4
+      },
+      {
+        "name": "水元公園 メタセコイアの森",
+        "price": 3600,
+        "rate": 0.34
+      },
+      {
+        "name": "ヴィナシス金町ブライトコート",
+        "price": 4600,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "yanokuchi",
+    "name": "矢野口",
+    "x": -27.5,
+    "z": 8.5,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "inaginaganuma",
+      "keio_inadazutsumi"
+    ],
+    "props": [
+      {
+        "name": "穴澤天神社 弁天洞窟",
+        "price": 2400,
+        "rate": 0.36
+      },
+      {
+        "name": "いなぎ発信基地ペアテラス 装甲騎兵ボトムズ像",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "多摩川原橋 サイクリングステーション",
+        "price": 2600,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "inaginaganuma",
+    "name": "稲城長沼",
+    "x": -30.0,
+    "z": 6.5,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "yanokuchi",
+      "minamitama"
+    ],
+    "props": [
+      {
+        "name": "いなぎペアパーク ガンダム・シャアザク像",
+        "price": 3000,
+        "rate": 0.38
+      },
+      {
+        "name": "稲城の梨 直売所",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "グルメシティ 稲城店",
+        "price": 3200,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "minamitama",
+    "name": "南多摩",
+    "x": -32.5,
+    "z": 4.5,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "inaginaganuma",
+      "fuchuhommachi"
+    ],
+    "props": [
+      {
+        "name": "城山公園 ファインダー展望台",
+        "price": 2400,
+        "rate": 0.35
+      },
+      {
+        "name": "稲城天然温泉 季乃彩",
+        "price": 3600,
+        "rate": 0.36
+      },
+      {
+        "name": "ヤオコー 稲城南山店",
+        "price": 3800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "fuchuhommachi",
+    "name": "府中本町",
+    "x": -34.5,
+    "z": 2.5,
+    "rank": "A",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "minamitama",
+      "bubaigawara",
+      "fuchu"
+    ],
+    "props": [
+      {
+        "name": "大國魂神社 くらやみ祭参道",
+        "price": 3600,
+        "rate": 0.35
+      },
+      {
+        "name": "サントリー武蔵野ビール工場 見学施設",
+        "price": 5500,
+        "rate": 0.34
+      },
+      {
+        "name": "府中市郷土の森博物館",
+        "price": 3800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "bubaigawara",
+    "name": "分倍河原",
+    "x": -36.5,
+    "z": 1.2,
+    "rank": "A",
+    "lines": [
+      "jr_nambu",
+      "keio_main"
+    ],
+    "neighbors": [
+      "fuchuhommachi",
+      "nishi_kunitachi",
+      "fuchu",
+      "nakagawara"
+    ],
+    "props": [
+      {
+        "name": "MINANO（ミナノ）分倍河原",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "新田義貞公之像 駅前ロータリー",
+        "price": 2200,
+        "rate": 0.36
+      },
+      {
+        "name": "分倍河原商店街 居酒屋横丁",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "nishi_kunitachi",
+    "name": "西国立",
+    "x": -38.0,
+    "z": -1.0,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "bubaigawara",
+      "tachikawa"
+    ],
+    "props": [
+      {
+        "name": "羽衣いちょう通り商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "立川病院 医療モール",
+        "price": 3800,
+        "rate": 0.3
+      },
+      {
+        "name": "錦中央公園 野球場",
+        "price": 2400,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "nishi_tachikawa",
+    "name": "西立川",
+    "x": -41.5,
+    "z": -5.5,
+    "rank": "B",
+    "lines": [
+      "jr_ome"
+    ],
+    "neighbors": [
+      "tachikawa",
+      "haijima"
+    ],
+    "props": [
+      {
+        "name": "昭和記念公園 西立川口 レインボープール",
+        "price": 4500,
+        "rate": 0.34
+      },
+      {
+        "name": "西立川駅前 そば処",
+        "price": 2000,
+        "rate": 0.38
+      },
+      {
+        "name": "残堀川 桜並木遊歩道",
+        "price": 2200,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "haijima",
+    "name": "拝島",
+    "x": -45.5,
+    "z": -8.0,
+    "rank": "A",
+    "lines": [
+      "jr_ome"
+    ],
+    "neighbors": [
+      "nishi_tachikawa",
+      "fussa"
+    ],
+    "props": [
+      {
+        "name": "横田基地前 アメリカンダイナー",
+        "price": 3200,
+        "rate": 0.36
+      },
+      {
+        "name": "拝島大師 本覚院 だるま市",
+        "price": 3400,
+        "rate": 0.36
+      },
+      {
+        "name": "モリタウン 昭島アウトドアヴィレッジ",
+        "price": 5600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "fussa",
+    "name": "福生",
+    "x": -48.0,
+    "z": -10.5,
+    "rank": "B",
+    "lines": [
+      "jr_ome"
+    ],
+    "neighbors": [
+      "haijima",
+      "ome"
+    ],
+    "props": [
+      {
+        "name": "福生ベースサイドストリート 古着屋",
+        "price": 3200,
+        "rate": 0.38
+      },
+      {
+        "name": "石川酒造 多摩自慢 酒蔵レストラン",
+        "price": 3800,
+        "rate": 0.36
+      },
+      {
+        "name": "西友 福生店",
+        "price": 4000,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "ome",
+    "name": "青梅",
+    "x": -52.0,
+    "z": -13.5,
+    "rank": "A",
+    "lines": [
+      "jr_ome"
+    ],
+    "neighbors": [
+      "fussa"
+    ],
+    "props": [
+      {
+        "name": "御岳山 ケーブルカー売店",
+        "price": 4200,
+        "rate": 0.35
+      },
+      {
+        "name": "青梅 昭和レトロ商品博物館",
+        "price": 2600,
+        "rate": 0.36
+      },
+      {
+        "name": "青梅せんべい 手焼き処",
+        "price": 2000,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "naruse",
+    "name": "成瀬",
+    "x": -35.5,
+    "z": 16.5,
+    "rank": "B",
+    "lines": [
+      "jr_yokohama"
+    ],
+    "neighbors": [
+      "machida"
+    ],
+    "props": [
+      {
+        "name": "そうてつローゼン 成瀬店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "恩田川 桜並木プロムナード",
+        "price": 2400,
+        "rate": 0.36
+      },
+      {
+        "name": "成瀬駅前 麺処",
+        "price": 2000,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "machida",
+    "name": "町田",
+    "x": -38.5,
+    "z": 15.0,
+    "rank": "S",
+    "lines": [
+      "jr_yokohama",
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "naruse",
+      "kobuchi",
+      "tamagawagakuen_mae"
+    ],
+    "props": [
+      {
+        "name": "町田仲見世商店街 小陽生煎饅頭屋",
+        "price": 2800,
+        "rate": 0.42
+      },
+      {
+        "name": "小田急百貨店 町田店",
+        "price": 6800,
+        "rate": 0.3
+      },
+      {
+        "name": "町田リス園",
+        "price": 3500,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "kobuchi",
+    "name": "古淵",
+    "x": -41.5,
+    "z": 12.0,
+    "rank": "B",
+    "lines": [
+      "jr_yokohama"
+    ],
+    "neighbors": [
+      "machida",
+      "hashimoto"
+    ],
+    "props": [
+      {
+        "name": "イオン相模原ショッピングセンター",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "イトーヨーカドー 古淵店",
+        "price": 4800,
+        "rate": 0.3
+      },
+      {
+        "name": "境川 遊歩道公園",
+        "price": 2200,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "hashimoto",
+    "name": "橋本",
+    "x": -44.5,
+    "z": 9.0,
+    "rank": "A",
+    "lines": [
+      "jr_yokohama",
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "kobuchi",
+      "katakura",
+      "tamasakai"
+    ],
+    "props": [
+      {
+        "name": "アリオ橋本",
+        "price": 5800,
+        "rate": 0.3
+      },
+      {
+        "name": "ミウィ橋本",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "リニア神奈川県駅 工事見学エリア",
+        "price": 4500,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "katakura",
+    "name": "片倉",
+    "x": -46.8,
+    "z": 3.5,
+    "rank": "B",
+    "lines": [
+      "jr_yokohama"
+    ],
+    "neighbors": [
+      "hashimoto",
+      "hachioji"
+    ],
+    "props": [
+      {
+        "name": "片倉城跡公園 カタクリ群生地",
+        "price": 2400,
+        "rate": 0.36
+      },
+      {
+        "name": "八王子みなみ野 三和スーパー",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "片倉駅前 八王子ラーメン店",
+        "price": 2200,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "hatsudai",
+    "name": "初台",
+    "x": -6.5,
+    "z": -1.2,
+    "rank": "A",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "shinjuku",
+      "hatagaya"
+    ],
+    "props": [
+      {
+        "name": "東京オペラシティ",
+        "price": 6200,
+        "rate": 0.3
+      },
+      {
+        "name": "新国立劇場",
+        "price": 5500,
+        "rate": 0.28
+      },
+      {
+        "name": "初台商盛会商店街",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "hatagaya",
+    "name": "幡ヶ谷",
+    "x": -8.2,
+    "z": -1.0,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "hatsudai",
+      "sasazuka"
+    ],
+    "props": [
+      {
+        "name": "幡ヶ谷六号通り商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "金色不如帰 幡ヶ谷本店",
+        "price": 2600,
+        "rate": 0.42
+      },
+      {
+        "name": "ライフ 幡ヶ谷店",
+        "price": 3600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "sasazuka",
+    "name": "笹塚",
+    "x": -9.8,
+    "z": -0.8,
+    "rank": "A",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "shinjuku",
+      "hatagaya",
+      "daitabashi"
+    ],
+    "props": [
+      {
+        "name": "フレンテ笹塚",
+        "price": 4600,
+        "rate": 0.32
+      },
+      {
+        "name": "十号通り商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "京王クラウン街笹塚",
+        "price": 4000,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "daitabashi",
+    "name": "代田橋",
+    "x": -11.4,
+    "z": -0.6,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "sasazuka",
+      "meidaimae"
+    ],
+    "props": [
+      {
+        "name": "沖縄タウン 杉並和泉明店街",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "和田堀給水所 歴史建造物",
+        "price": 2800,
+        "rate": 0.32
+      },
+      {
+        "name": "大原稲荷神社 参道和菓子処",
+        "price": 2000,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "meidaimae",
+    "name": "明大前",
+    "x": -13.0,
+    "z": -0.4,
+    "rank": "S",
+    "lines": [
+      "keio_main",
+      "keio_ino"
+    ],
+    "neighbors": [
+      "daitabashi",
+      "shimotakaido",
+      "higashi_matsubara",
+      "eifukucho"
+    ],
+    "props": [
+      {
+        "name": "フレンテ明大前",
+        "price": 4400,
+        "rate": 0.32
+      },
+      {
+        "name": "明大前すずらん通り商店街",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "明治大学 和泉キャンパス前書店",
+        "price": 3400,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "shimotakaido",
+    "name": "下高井戸",
+    "x": -14.6,
+    "z": -0.2,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "meidaimae",
+      "sakurajosui"
+    ],
+    "props": [
+      {
+        "name": "下高井戸駅前市場",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "下高井戸シネマ",
+        "price": 2800,
+        "rate": 0.36
+      },
+      {
+        "name": "たつみ本店 たい焼き",
+        "price": 1800,
+        "rate": 0.42
+      }
+    ]
+  },
+  {
+    "id": "sakurajosui",
+    "name": "桜上水",
+    "x": -16.2,
+    "z": 0.0,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "shimotakaido",
+      "kamikitazawa"
+    ],
+    "props": [
+      {
+        "name": "桜上水商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "キッチンコート 桜上水店",
+        "price": 3400,
+        "rate": 0.32
+      },
+      {
+        "name": "日本大学 文理学部前カフェ",
+        "price": 2400,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "kamikitazawa",
+    "name": "上北沢",
+    "x": -17.8,
+    "z": 0.2,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "sakurajosui",
+      "hachimanyama"
+    ],
+    "props": [
+      {
+        "name": "上北沢桜並木通り",
+        "price": 2400,
+        "rate": 0.36
+      },
+      {
+        "name": "サミットストア 上北沢店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "将軍池公園 緑地",
+        "price": 2200,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "hachimanyama",
+    "name": "八幡山",
+    "x": -19.4,
+    "z": 0.4,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "kamikitazawa",
+      "rokakoen"
+    ],
+    "props": [
+      {
+        "name": "京王リトナード八幡山",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "大宅壮一文庫",
+        "price": 2600,
+        "rate": 0.34
+      },
+      {
+        "name": "八幡山駅前 赤堤通り商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "rokakoen",
+    "name": "芦花公園",
+    "x": -21.0,
+    "z": 0.6,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "hachimanyama",
+      "chitose_karasuyama"
+    ],
+    "props": [
+      {
+        "name": "蘆花恒春園 徳冨蘆花記念館",
+        "price": 3200,
+        "rate": 0.34
+      },
+      {
+        "name": "成城石井 芦花公園店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "世田谷文学館",
+        "price": 3400,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "chitose_karasuyama",
+    "name": "千歳烏山",
+    "x": -22.6,
+    "z": 0.8,
+    "rank": "A",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "rokakoen",
+      "sengawa"
+    ],
+    "props": [
+      {
+        "name": "えるもーる烏山 商店街",
+        "price": 3000,
+        "rate": 0.38
+      },
+      {
+        "name": "シミズヤ 烏山店",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "烏山寺町 寺院巡り茶屋",
+        "price": 2400,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "sengawa",
+    "name": "仙川",
+    "x": -24.4,
+    "z": 1.0,
+    "rank": "A",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "chitose_karasuyama",
+      "tsutsujigaoka"
+    ],
+    "props": [
+      {
+        "name": "島忠ホームズ 仙川店",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "猿田彦珈琲 アトリエ仙川",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "仙川商店街 ハーモニータウン",
+        "price": 2800,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "tsutsujigaoka",
+    "name": "つつじヶ丘",
+    "x": -26.2,
+    "z": 1.2,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "sengawa",
+      "shibasaki"
+    ],
+    "props": [
+      {
+        "name": "京王リトナードつつじヶ丘",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "柴崎亭 つつじヶ丘 中華そば",
+        "price": 2400,
+        "rate": 0.42
+      },
+      {
+        "name": "神代団地 商店街",
+        "price": 2200,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "shibasaki",
+    "name": "柴崎",
+    "x": -27.8,
+    "z": 1.4,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "tsutsujigaoka",
+      "kokuryo"
+    ],
+    "props": [
+      {
+        "name": "野川 桜並木遊歩道",
+        "price": 2200,
+        "rate": 0.35
+      },
+      {
+        "name": "柴崎駅前 甲州街道商店街",
+        "price": 2000,
+        "rate": 0.38
+      },
+      {
+        "name": "ビッグ・エー 調布柴崎店",
+        "price": 3000,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "kokuryo",
+    "name": "国領",
+    "x": -29.4,
+    "z": 1.6,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "shibasaki",
+      "fuda"
+    ],
+    "props": [
+      {
+        "name": "ココスクエア調布",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "熊王ラーメン 国領本店",
+        "price": 2200,
+        "rate": 0.42
+      },
+      {
+        "name": "國領神社 千年乃藤",
+        "price": 2600,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "fuda",
+    "name": "布田",
+    "x": -31.0,
+    "z": 1.8,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "kokuryo",
+      "chofu"
+    ],
+    "props": [
+      {
+        "name": "布多天神社 鬼太郎おみくじ",
+        "price": 2800,
+        "rate": 0.38
+      },
+      {
+        "name": "布田駅前 商店街",
+        "price": 2000,
+        "rate": 0.38
+      },
+      {
+        "name": "調布市文化会館たづくり",
+        "price": 3600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "chofu",
+    "name": "調布",
+    "x": -32.8,
+    "z": 2.0,
+    "rank": "S",
+    "lines": [
+      "keio_main",
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "fuda",
+      "nishi_chofu",
+      "keio_tamagawa"
+    ],
+    "props": [
+      {
+        "name": "トリエ京王調布",
+        "price": 6200,
+        "rate": 0.3
+      },
+      {
+        "name": "深大寺門前そば 湧水",
+        "price": 2800,
+        "rate": 0.4
+      },
+      {
+        "name": "鬼太郎茶屋 深大寺店",
+        "price": 2500,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "nishi_chofu",
+    "name": "西調布",
+    "x": -34.4,
+    "z": 1.6,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "chofu",
+      "tobitakyu"
+    ],
+    "props": [
+      {
+        "name": "西調布一番街商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "キッチンコート 西調布店",
+        "price": 3200,
+        "rate": 0.32
+      },
+      {
+        "name": "調布飛行場 プロペラカフェ",
+        "price": 3600,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "tobitakyu",
+    "name": "飛田給",
+    "x": -36.0,
+    "z": 1.2,
+    "rank": "A",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "nishi_chofu",
+      "musashinodai"
+    ],
+    "props": [
+      {
+        "name": "味の素スタジアム",
+        "price": 7500,
+        "rate": 0.3
+      },
+      {
+        "name": "武蔵野の森総合スポーツプラザ",
+        "price": 5600,
+        "rate": 0.3
+      },
+      {
+        "name": "スタジアム通り グルメ横丁",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "musashinodai",
+    "name": "武蔵野台",
+    "x": -37.6,
+    "z": 0.8,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "tobitakyu",
+      "tama_reien"
+    ],
+    "props": [
+      {
+        "name": "京王リトナード武蔵野台",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "武蔵野の森公園 展望の丘",
+        "price": 2800,
+        "rate": 0.34
+      },
+      {
+        "name": "丸正食品 武蔵野台店",
+        "price": 3000,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "tama_reien",
+    "name": "多磨霊園",
+    "x": -39.2,
+    "z": 0.4,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "musashinodai",
+      "higashi_fuchu"
+    ],
+    "props": [
+      {
+        "name": "都立多磨霊園 参道花屋・茶屋",
+        "price": 2600,
+        "rate": 0.36
+      },
+      {
+        "name": "府中の森公園 芸術劇場",
+        "price": 4000,
+        "rate": 0.32
+      },
+      {
+        "name": "東郷寺 しだれ桜参道",
+        "price": 2400,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "higashi_fuchu",
+    "name": "東府中",
+    "x": -40.8,
+    "z": 0.2,
+    "rank": "A",
+    "lines": [
+      "keio_main",
+      "keio_keibajo"
+    ],
+    "neighbors": [
+      "tama_reien",
+      "fuchu",
+      "fuchukeiba_seimonmae"
+    ],
+    "props": [
+      {
+        "name": "京王リトナード東府中",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "府中の森芸術劇場",
+        "price": 4400,
+        "rate": 0.3
+      },
+      {
+        "name": "ライフ 東府中店",
+        "price": 3400,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "fuchukeiba_seimonmae",
+    "name": "府中競馬正門前",
+    "x": -40.8,
+    "z": 2.2,
+    "rank": "A",
+    "lines": [
+      "keio_keibajo"
+    ],
+    "neighbors": [
+      "higashi_fuchu"
+    ],
+    "props": [
+      {
+        "name": "東京競馬場 ターフィーショップ",
+        "price": 8000,
+        "rate": 0.32
+      },
+      {
+        "name": "JRA競馬博物館",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "府中競馬場内 モツ煮込み売店",
+        "price": 2400,
+        "rate": 0.42
+      }
+    ]
+  },
+  {
+    "id": "fuchu",
+    "name": "府中",
+    "x": -42.4,
+    "z": 0.2,
+    "rank": "A",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "higashi_fuchu",
+      "bubaigawara",
+      "fuchuhommachi"
+    ],
+    "props": [
+      {
+        "name": "くるる府中",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "ミッテン府中・専門店街フォーリス",
+        "price": 5600,
+        "rate": 0.3
+      },
+      {
+        "name": "馬場大門のケヤキ並木 カフェ",
+        "price": 2800,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "nakagawara",
+    "name": "中河原",
+    "x": -38.8,
+    "z": 2.4,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "bubaigawara",
+      "seiseki_sakuragaoka"
+    ],
+    "props": [
+      {
+        "name": "ライフ 中河原店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "郷土の森公園 バーベキュー場",
+        "price": 3000,
+        "rate": 0.36
+      },
+      {
+        "name": "中河原駅前 鎌倉街道商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "seiseki_sakuragaoka",
+    "name": "聖蹟桜ヶ丘",
+    "x": -41.0,
+    "z": 3.4,
+    "rank": "A",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "nakagawara",
+      "mogusaen"
+    ],
+    "props": [
+      {
+        "name": "京王聖蹟桜ヶ丘ショッピングセンター",
+        "price": 5800,
+        "rate": 0.3
+      },
+      {
+        "name": "いろは坂 展望の丘・耳すまポスト",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "ザ・スクエア聖蹟桜ヶ丘",
+        "price": 4600,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "mogusaen",
+    "name": "百草園",
+    "x": -43.0,
+    "z": 3.8,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "seiseki_sakuragaoka",
+      "takahatafudo"
+    ],
+    "props": [
+      {
+        "name": "京王百草園 梅まつり茶屋",
+        "price": 3200,
+        "rate": 0.36
+      },
+      {
+        "name": "百草ファーム ジェラート売店",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "川崎街道 百草園駅前商店会",
+        "price": 2000,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "takahatafudo",
+    "name": "高幡不動",
+    "x": -45.0,
+    "z": 3.8,
+    "rank": "A",
+    "lines": [
+      "keio_main",
+      "keio_dobutsuen"
+    ],
+    "neighbors": [
+      "mogusaen",
+      "minamidaira",
+      "tama_dobutsukoen"
+    ],
+    "props": [
+      {
+        "name": "高幡不動尊金剛寺 門前そば処",
+        "price": 3200,
+        "rate": 0.38
+      },
+      {
+        "name": "京王高幡ショッピングセンター",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "土方歳三資料館",
+        "price": 3000,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "tama_dobutsukoen",
+    "name": "多摩動物公園",
+    "x": -45.0,
+    "z": 5.8,
+    "rank": "A",
+    "lines": [
+      "keio_dobutsuen"
+    ],
+    "neighbors": [
+      "takahatafudo"
+    ],
+    "props": [
+      {
+        "name": "多摩動物公園 ライオンバス",
+        "price": 5500,
+        "rate": 0.34
+      },
+      {
+        "name": "京王れーるランド",
+        "price": 4200,
+        "rate": 0.35
+      },
+      {
+        "name": "京王あそびの森 HUGHUG",
+        "price": 4000,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "minamidaira",
+    "name": "南平",
+    "x": -47.0,
+    "z": 3.2,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "takahatafudo",
+      "hirayamajoshi_koen"
+    ],
+    "props": [
+      {
+        "name": "南平丘陵公園 展望広場",
+        "price": 2400,
+        "rate": 0.34
+      },
+      {
+        "name": "スーパーアルプス 南平店",
+        "price": 3400,
+        "rate": 0.32
+      },
+      {
+        "name": "浅川河川敷 サイクリング茶屋",
+        "price": 2000,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "hirayamajoshi_koen",
+    "name": "平山城址公園",
+    "x": -48.6,
+    "z": 2.4,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "minamidaira",
+      "naganuma"
+    ],
+    "props": [
+      {
+        "name": "都立平山城址公園 雑木林",
+        "price": 2600,
+        "rate": 0.34
+      },
+      {
+        "name": "東京薬科大学 植物園",
+        "price": 3200,
+        "rate": 0.32
+      },
+      {
+        "name": "平山季重 史跡案内所",
+        "price": 2000,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "naganuma",
+    "name": "長沼",
+    "x": -50.2,
+    "z": 1.6,
+    "rank": "B",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "hirayamajoshi_koen",
+      "kitano"
+    ],
+    "props": [
+      {
+        "name": "都立長沼公園 霧降の道",
+        "price": 2400,
+        "rate": 0.34
+      },
+      {
+        "name": "八王子長沼 農産物直売所",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "湯殿川 桜並木プロムナード",
+        "price": 2000,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "kitano",
+    "name": "北野",
+    "x": -51.6,
+    "z": 0.8,
+    "rank": "A",
+    "lines": [
+      "keio_main",
+      "keio_takao"
+    ],
+    "neighbors": [
+      "naganuma",
+      "keio_hachioji",
+      "keio_katakura"
+    ],
+    "props": [
+      {
+        "name": "京王リトナード北野",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "コピオ北野 スーパーアルプス",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "八王子総合卸売センター 市場食堂",
+        "price": 2800,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "keio_hachioji",
+    "name": "京王八王子",
+    "x": -50.0,
+    "z": -0.6,
+    "rank": "A",
+    "lines": [
+      "keio_main"
+    ],
+    "neighbors": [
+      "kitano"
+    ],
+    "props": [
+      {
+        "name": "京王八王子ショッピングセンター",
+        "price": 5400,
+        "rate": 0.3
+      },
+      {
+        "name": "子安神社 参道和菓子店",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "ユーロード 八王子放射線通り商店街",
+        "price": 3000,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "keio_katakura",
+    "name": "京王片倉",
+    "x": -52.4,
+    "z": 2.4,
+    "rank": "B",
+    "lines": [
+      "keio_takao"
+    ],
+    "neighbors": [
+      "kitano",
+      "yamada"
+    ],
+    "props": [
+      {
+        "name": "子安公園 湧水池",
+        "price": 2200,
+        "rate": 0.35
+      },
+      {
+        "name": "フードワン 片倉店",
+        "price": 3200,
+        "rate": 0.32
+      },
+      {
+        "name": "北野街道 ラーメン店",
+        "price": 2000,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "yamada",
+    "name": "山田",
+    "x": -53.2,
+    "z": 3.8,
+    "rank": "B",
+    "lines": [
+      "keio_takao"
+    ],
+    "neighbors": [
+      "keio_katakura",
+      "mejirodai"
+    ],
+    "props": [
+      {
+        "name": "雲龍寺 曹洞宗寺院",
+        "price": 2400,
+        "rate": 0.34
+      },
+      {
+        "name": "広園寺 紅葉庭園",
+        "price": 2800,
+        "rate": 0.36
+      },
+      {
+        "name": "山田駅前 パン工房",
+        "price": 1800,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "mejirodai",
+    "name": "めじろ台",
+    "x": -54.0,
+    "z": 5.2,
+    "rank": "B",
+    "lines": [
+      "keio_takao"
+    ],
+    "neighbors": [
+      "yamada",
+      "hazama"
+    ],
+    "props": [
+      {
+        "name": "京王ストア めじろ台店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "めじろ台グリーンヒル商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "万葉公園 散策路",
+        "price": 2200,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "hazama",
+    "name": "狭間",
+    "x": -54.6,
+    "z": 3.6,
+    "rank": "B",
+    "lines": [
+      "keio_takao"
+    ],
+    "neighbors": [
+      "mejirodai",
+      "takao"
+    ],
+    "props": [
+      {
+        "name": "イトーヨーカドー 八王子店",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "エスフォルタアリーナ八王子",
+        "price": 4400,
+        "rate": 0.3
+      },
+      {
+        "name": "椚田遺跡公園 縄文広場",
+        "price": 2400,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "takaosanguchi",
+    "name": "高尾山口",
+    "x": -55.2,
+    "z": 1.2,
+    "rank": "S",
+    "lines": [
+      "keio_takao"
+    ],
+    "neighbors": [
+      "takao"
+    ],
+    "props": [
+      {
+        "name": "高尾登山電鉄 ケーブルカー",
+        "price": 5500,
+        "rate": 0.35
+      },
+      {
+        "name": "高橋家 高尾山とろろそば",
+        "price": 2800,
+        "rate": 0.42
+      },
+      {
+        "name": "高尾山スミカ 天狗焼",
+        "price": 2200,
+        "rate": 0.42
+      }
+    ]
+  },
+  {
+    "id": "keio_tamagawa",
+    "name": "京王多摩川",
+    "x": -32.8,
+    "z": 4.2,
+    "rank": "B",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "chofu",
+      "keio_inadazutsumi"
+    ],
+    "props": [
+      {
+        "name": "東京オーヴァル京王閣 競輪場",
+        "price": 5200,
+        "rate": 0.32
+      },
+      {
+        "name": "京王フローラルガーデン アンジェ跡地緑地",
+        "price": 3000,
+        "rate": 0.34
+      },
+      {
+        "name": "多摩川河川敷 バーベキュー広場",
+        "price": 2600,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "keio_inadazutsumi",
+    "name": "京王稲田堤",
+    "x": -32.8,
+    "z": 6.4,
+    "rank": "B",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "keio_tamagawa",
+      "keio_yomiuriland",
+      "yanokuchi"
+    ],
+    "props": [
+      {
+        "name": "京王リトナード京王稲田堤",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "稲田堤駅前 商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "菅薬師堂 参道和菓子店",
+        "price": 2000,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "keio_yomiuriland",
+    "name": "京王よみうりランド",
+    "x": -34.6,
+    "z": 7.8,
+    "rank": "A",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "keio_inadazutsumi",
+      "inagi"
+    ],
+    "props": [
+      {
+        "name": "よみうりランド ジュエルミネーション",
+        "price": 7200,
+        "rate": 0.32
+      },
+      {
+        "name": "HANA・BIYORI スターバックス",
+        "price": 3400,
+        "rate": 0.36
+      },
+      {
+        "name": "読売ジャイアンツ球場 売店",
+        "price": 4500,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "inagi",
+    "name": "稲城",
+    "x": -36.6,
+    "z": 8.6,
+    "rank": "B",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "keio_yomiuriland",
+      "wakabadai"
+    ],
+    "props": [
+      {
+        "name": "京王リトナード稲城",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "稲城中央公園 総合体育館",
+        "price": 3000,
+        "rate": 0.32
+      },
+      {
+        "name": "三和 稲城店",
+        "price": 3200,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "wakabadai",
+    "name": "若葉台",
+    "x": -38.6,
+    "z": 9.2,
+    "rank": "B",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "inagi",
+      "keio_nagayama"
+    ],
+    "props": [
+      {
+        "name": "フレスポ若葉台",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "コーチャンフォー 若葉台店",
+        "price": 4400,
+        "rate": 0.32
+      },
+      {
+        "name": "テレビ朝日 若葉台メディアセンター",
+        "price": 5000,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "keio_nagayama",
+    "name": "京王永山",
+    "x": -40.4,
+    "z": 9.6,
+    "rank": "A",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "wakabadai",
+      "keio_tamacenter",
+      "odakyu_nagayama"
+    ],
+    "props": [
+      {
+        "name": "グリナード永山",
+        "price": 4800,
+        "rate": 0.3
+      },
+      {
+        "name": "竹取の湯 永山健康ランド",
+        "price": 3600,
+        "rate": 0.36
+      },
+      {
+        "name": "京王リトナード永山",
+        "price": 3800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "keio_tamacenter",
+    "name": "京王多摩センター",
+    "x": -42.2,
+    "z": 9.8,
+    "rank": "S",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "keio_nagayama",
+      "keio_horinouchi",
+      "odakyu_tamacenter"
+    ],
+    "props": [
+      {
+        "name": "サンリオピューロランド",
+        "price": 8000,
+        "rate": 0.34
+      },
+      {
+        "name": "ココリア多摩センター",
+        "price": 5400,
+        "rate": 0.3
+      },
+      {
+        "name": "パルテノン多摩・多摩中央公園",
+        "price": 4200,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "keio_horinouchi",
+    "name": "京王堀之内",
+    "x": -43.8,
+    "z": 10.2,
+    "rank": "B",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "keio_tamacenter",
+      "minami_osawa"
+    ],
+    "props": [
+      {
+        "name": "ビア長池 商業施設",
+        "price": 4200,
+        "rate": 0.3
+      },
+      {
+        "name": "長池公園 姿池・築池",
+        "price": 2600,
+        "rate": 0.34
+      },
+      {
+        "name": "東京あそびマーレ",
+        "price": 3600,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "minami_osawa",
+    "name": "南大沢",
+    "x": -45.4,
+    "z": 10.6,
+    "rank": "A",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "keio_horinouchi",
+      "tamasakai"
+    ],
+    "props": [
+      {
+        "name": "三井アウトレットパーク 多摩南大沢",
+        "price": 6800,
+        "rate": 0.32
+      },
+      {
+        "name": "フレンテ南大沢",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "東京都立大学 南大沢キャンパス前カフェ",
+        "price": 2800,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "tamasakai",
+    "name": "多摩境",
+    "x": -46.4,
+    "z": 9.8,
+    "rank": "B",
+    "lines": [
+      "keio_sagamihara"
+    ],
+    "neighbors": [
+      "minami_osawa",
+      "hashimoto"
+    ],
+    "props": [
+      {
+        "name": "コストコホールセール 多摩境倉庫店",
+        "price": 6200,
+        "rate": 0.34
+      },
+      {
+        "name": "京王多摩境駅前ビル",
+        "price": 3400,
+        "rate": 0.32
+      },
+      {
+        "name": "小山内裏公園 戦車道路",
+        "price": 2600,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "shinsen",
+    "name": "神泉",
+    "x": -5.2,
+    "z": 4.2,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "shibuya",
+      "komaba_todaimae"
+    ],
+    "props": [
+      {
+        "name": "円山町 ライブハウス街",
+        "price": 3600,
+        "rate": 0.35
+      },
+      {
+        "name": "松濤美術館",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "裏渋谷通り ビストロ横丁",
+        "price": 2800,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "komaba_todaimae",
+    "name": "駒場東大前",
+    "x": -6.8,
+    "z": 3.8,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "shinsen",
+      "ikenoue"
+    ],
+    "props": [
+      {
+        "name": "東京大学駒場キャンパス 銀杏並木",
+        "price": 4500,
+        "rate": 0.3
+      },
+      {
+        "name": "駒場公園 旧前田家本邸",
+        "price": 3400,
+        "rate": 0.34
+      },
+      {
+        "name": "日本民藝館",
+        "price": 3000,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "ikenoue",
+    "name": "池ノ上",
+    "x": -8.2,
+    "z": 3.4,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "komaba_todaimae",
+      "shimokitazawa"
+    ],
+    "props": [
+      {
+        "name": "池ノ上商栄会商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "千里眼 池ノ上 ラーメン",
+        "price": 2400,
+        "rate": 0.42
+      },
+      {
+        "name": "北沢川緑道 桜並木",
+        "price": 2000,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "shimokitazawa",
+    "name": "下北沢",
+    "x": -9.6,
+    "z": 3.0,
+    "rank": "S",
+    "lines": [
+      "keio_ino",
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "ikenoue",
+      "shindaita",
+      "higashi_kitazawa",
+      "setagaya_daita"
+    ],
+    "props": [
+      {
+        "name": "本多劇場",
+        "price": 5000,
+        "rate": 0.34
+      },
+      {
+        "name": "ヴィレッジヴァンガード 下北沢店",
+        "price": 3600,
+        "rate": 0.36
+      },
+      {
+        "name": "下北線路街 ミカン下北",
+        "price": 5800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "shindaita",
+    "name": "新代田",
+    "x": -11.0,
+    "z": 2.0,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "shimokitazawa",
+      "higashi_matsubara"
+    ],
+    "props": [
+      {
+        "name": "ラーメン二郎 環七新新代田店",
+        "price": 2400,
+        "rate": 0.42
+      },
+      {
+        "name": "新代田FEVER ライブハウス",
+        "price": 3000,
+        "rate": 0.36
+      },
+      {
+        "name": "代田富士見橋 展望スポット",
+        "price": 2000,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "higashi_matsubara",
+    "name": "東松原",
+    "x": -12.0,
+    "z": 0.8,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "shindaita",
+      "meidaimae"
+    ],
+    "props": [
+      {
+        "name": "羽根木公園 せたがや梅まつり",
+        "price": 3200,
+        "rate": 0.36
+      },
+      {
+        "name": "東松原商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "トップパルケ 松原店",
+        "price": 3000,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "eifukucho",
+    "name": "永福町",
+    "x": -14.2,
+    "z": -1.4,
+    "rank": "A",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "meidaimae",
+      "nishi_eifuku"
+    ],
+    "props": [
+      {
+        "name": "永福町大勝軒 中華そば本店",
+        "price": 2600,
+        "rate": 0.42
+      },
+      {
+        "name": "京王リトナード永福町",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "大宮八幡宮 東京のへそ",
+        "price": 3400,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "nishi_eifuku",
+    "name": "西永福",
+    "x": -15.4,
+    "z": -1.8,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "eifukucho",
+      "hamadayama"
+    ],
+    "props": [
+      {
+        "name": "西永福商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "和田堀公園 善福寺川緑地",
+        "price": 2800,
+        "rate": 0.34
+      },
+      {
+        "name": "スペリオール 西永福 ピッツェリア",
+        "price": 2400,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "hamadayama",
+    "name": "浜田山",
+    "x": -16.6,
+    "z": -2.1,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "nishi_eifuku",
+      "takaido"
+    ],
+    "props": [
+      {
+        "name": "浜田山メインロード商店街",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "柏の宮公園 日本庭園",
+        "price": 2800,
+        "rate": 0.34
+      },
+      {
+        "name": "成城石井 浜田山店",
+        "price": 3600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "takaido",
+    "name": "高井戸",
+    "x": -17.6,
+    "z": -2.4,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "hamadayama",
+      "fujimigaoka"
+    ],
+    "props": [
+      {
+        "name": "高井戸天然温泉 美しの湯",
+        "price": 3600,
+        "rate": 0.36
+      },
+      {
+        "name": "京王リトナード高井戸",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "神田川 桜並木プロムナード",
+        "price": 2200,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "fujimigaoka",
+    "name": "富士見ヶ丘",
+    "x": -18.4,
+    "z": -2.6,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "takaido",
+      "kugayama"
+    ],
+    "props": [
+      {
+        "name": "富士見ヶ丘商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "京王電鉄 富士見ヶ丘検車区",
+        "price": 4000,
+        "rate": 0.3
+      },
+      {
+        "name": "高井戸公園 芝生広場",
+        "price": 2600,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "kugayama",
+    "name": "久我山",
+    "x": -19.0,
+    "z": -2.8,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "fujimigaoka",
+      "mitakadai"
+    ],
+    "props": [
+      {
+        "name": "久我山ホタル祭り 商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "サミットストア 久我山店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "玉川上水 岩崎橋緑地",
+        "price": 2200,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "mitakadai",
+    "name": "三鷹台",
+    "x": -19.3,
+    "z": -3.0,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "kugayama",
+      "inokashira_koen"
+    ],
+    "props": [
+      {
+        "name": "三鷹台駅前 商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "オダキューOX 三鷹台店",
+        "price": 3400,
+        "rate": 0.32
+      },
+      {
+        "name": "神田川 牟礼の里公園",
+        "price": 2400,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "inokashira_koen",
+    "name": "井の頭公園",
+    "x": -19.5,
+    "z": -3.1,
+    "rank": "B",
+    "lines": [
+      "keio_ino"
+    ],
+    "neighbors": [
+      "mitakadai",
+      "kichijoji"
+    ],
+    "props": [
+      {
+        "name": "井の頭弁財天 参道茶屋",
+        "price": 2800,
+        "rate": 0.38
+      },
+      {
+        "name": "井の頭自然文化園",
+        "price": 4200,
+        "rate": 0.34
+      },
+      {
+        "name": "いせや総本店 公園店 やきとり",
+        "price": 2600,
+        "rate": 0.42
+      }
+    ]
+  },
+  {
+    "id": "minami_shinjuku",
+    "name": "南新宿",
+    "x": -5.6,
+    "z": 0.2,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "shinjuku",
+      "sangubashi"
+    ],
+    "props": [
+      {
+        "name": "小田急サザンタワー",
+        "price": 6200,
+        "rate": 0.3
+      },
+      {
+        "name": "代々木ゼミナール 造形学校アトリエ",
+        "price": 3200,
+        "rate": 0.32
+      },
+      {
+        "name": "金王八幡宮 境外末社・豊栄稲荷",
+        "price": 2200,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "sangubashi",
+    "name": "参宮橋",
+    "x": -6.8,
+    "z": 1.2,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "minami_shinjuku",
+      "yoyogi_hachiman"
+    ],
+    "props": [
+      {
+        "name": "明治神宮 西参道口",
+        "price": 4500,
+        "rate": 0.32
+      },
+      {
+        "name": "国立オリンピック記念青少年総合センター",
+        "price": 4200,
+        "rate": 0.3
+      },
+      {
+        "name": "参宮橋商店会 ベーカリーカフェ",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "yoyogi_hachiman",
+    "name": "代々木八幡",
+    "x": -7.8,
+    "z": 2.0,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "sangubashi",
+      "yoyogi_uehara"
+    ],
+    "props": [
+      {
+        "name": "代々木八幡宮 出世稲荷",
+        "price": 3400,
+        "rate": 0.36
+      },
+      {
+        "name": "奥渋谷 富ヶ谷パティスリー",
+        "price": 2800,
+        "rate": 0.38
+      },
+      {
+        "name": "八幡通り 商店街",
+        "price": 2400,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "yoyogi_uehara",
+    "name": "代々木上原",
+    "x": -8.6,
+    "z": 2.5,
+    "rank": "A",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "yoyogi_hachiman",
+      "higashi_kitazawa"
+    ],
+    "props": [
+      {
+        "name": "東京ジャーミイ・トルコ文化センター",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "アコルデ代々木上原",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "上原銀座商店街 ビストロ",
+        "price": 2800,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "higashi_kitazawa",
+    "name": "東北沢",
+    "x": -9.1,
+    "z": 2.8,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "yoyogi_uehara",
+      "shimokitazawa"
+    ],
+    "props": [
+      {
+        "name": "下北線路街 リロード（reload）",
+        "price": 4400,
+        "rate": 0.34
+      },
+      {
+        "name": "北沢八幡神社 参道",
+        "price": 2400,
+        "rate": 0.36
+      },
+      {
+        "name": "東北沢駅前 コーヒースタンド",
+        "price": 2000,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "setagaya_daita",
+    "name": "世田谷代田",
+    "x": -10.8,
+    "z": 3.8,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "shimokitazawa",
+      "umegaoka"
+    ],
+    "props": [
+      {
+        "name": "下北線路街 BONUS TRACK",
+        "price": 4200,
+        "rate": 0.35
+      },
+      {
+        "name": "由縁別邸 代田 温泉旅館",
+        "price": 5400,
+        "rate": 0.32
+      },
+      {
+        "name": "白髭のシュークリーム工房 トトロシュー",
+        "price": 2600,
+        "rate": 0.42
+      }
+    ]
+  },
+  {
+    "id": "umegaoka",
+    "name": "梅ヶ丘",
+    "x": -12.2,
+    "z": 4.4,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "setagaya_daita",
+      "gotokuji"
+    ],
+    "props": [
+      {
+        "name": "梅丘寿司の美登利 総本店",
+        "price": 3400,
+        "rate": 0.4
+      },
+      {
+        "name": "羽根木公園 プレーパーク",
+        "price": 2800,
+        "rate": 0.34
+      },
+      {
+        "name": "梅丘商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "gotokuji",
+    "name": "豪徳寺",
+    "x": -13.6,
+    "z": 5.0,
+    "rank": "A",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "umegaoka",
+      "kyodo"
+    ],
+    "props": [
+      {
+        "name": "豪徳寺 招き猫奉納所",
+        "price": 3800,
+        "rate": 0.36
+      },
+      {
+        "name": "豪徳寺商店街 たまにゃんグッズ店",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "世田谷城阯公園 歴史広場",
+        "price": 2600,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "kyodo",
+    "name": "経堂",
+    "x": -15.2,
+    "z": 5.6,
+    "rank": "A",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "gotokuji",
+      "chitose_funabashi"
+    ],
+    "props": [
+      {
+        "name": "経堂コルティ",
+        "price": 5000,
+        "rate": 0.3
+      },
+      {
+        "name": "経堂すずらん通り商店街",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "経堂農大通り商店街",
+        "price": 2800,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "chitose_funabashi",
+    "name": "千歳船橋",
+    "x": -16.8,
+    "z": 6.2,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "kyodo",
+      "soshigaya_okura"
+    ],
+    "props": [
+      {
+        "name": "ちとふな商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "森繁通り 記念碑カフェ",
+        "price": 2200,
+        "rate": 0.36
+      },
+      {
+        "name": "オオゼキ 千歳船橋店",
+        "price": 3600,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "soshigaya_okura",
+    "name": "祖師ヶ谷大蔵",
+    "x": -18.4,
+    "z": 6.8,
+    "rank": "A",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "chitose_funabashi",
+      "seijogakuen_mae"
+    ],
+    "props": [
+      {
+        "name": "ウルトラマン商店街 ゾフィー像",
+        "price": 3400,
+        "rate": 0.38
+      },
+      {
+        "name": "砧公園 世田谷美術館",
+        "price": 4400,
+        "rate": 0.32
+      },
+      {
+        "name": "Odakyu OX 祖師谷店",
+        "price": 3800,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "seijogakuen_mae",
+    "name": "成城学園前",
+    "x": -20.2,
+    "z": 7.4,
+    "rank": "S",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "soshigaya_okura",
+      "kitami"
+    ],
+    "props": [
+      {
+        "name": "成城石井 成城店",
+        "price": 4800,
+        "rate": 0.34
+      },
+      {
+        "name": "成城コルティ",
+        "price": 5600,
+        "rate": 0.3
+      },
+      {
+        "name": "成城アルプス 洋菓子店",
+        "price": 2800,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "kitami",
+    "name": "喜多見",
+    "x": -21.8,
+    "z": 8.0,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "seijogakuen_mae",
+      "komae"
+    ],
+    "props": [
+      {
+        "name": "小田急線 喜多見電車基地 展望広場",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "次大夫堀公園 民家園",
+        "price": 2600,
+        "rate": 0.35
+      },
+      {
+        "name": "喜多見駅前 商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "komae",
+    "name": "狛江",
+    "x": -23.4,
+    "z": 8.6,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "kitami",
+      "izumi_tamagawa"
+    ],
+    "props": [
+      {
+        "name": "小田急マルシェ狛江",
+        "price": 3800,
+        "rate": 0.32
+      },
+      {
+        "name": "狛江エコルマホール",
+        "price": 3600,
+        "rate": 0.3
+      },
+      {
+        "name": "籠屋 秋元商店 地ビール醸造所",
+        "price": 2800,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "izumi_tamagawa",
+    "name": "和泉多摩川",
+    "x": -25.0,
+    "z": 9.2,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "komae",
+      "noborito"
+    ],
+    "props": [
+      {
+        "name": "多摩川緑地 狛江水辺の楽校",
+        "price": 2600,
+        "rate": 0.35
+      },
+      {
+        "name": "和泉多摩川商店街 リバーサイド",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "玉泉寺 参道和菓子処",
+        "price": 2000,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "noborito",
+    "name": "登戸",
+    "x": -26.8,
+    "z": 9.8,
+    "rank": "A",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "izumi_tamagawa",
+      "mukogaoka_yuen"
+    ],
+    "props": [
+      {
+        "name": "川崎市 藤子・F・不二雄ミュージアム",
+        "price": 6800,
+        "rate": 0.34
+      },
+      {
+        "name": "登戸駅前 ドラえもん装飾フロア",
+        "price": 3600,
+        "rate": 0.34
+      },
+      {
+        "name": "多摩川河川敷 登戸の渡し跡",
+        "price": 2400,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "mukogaoka_yuen",
+    "name": "向ヶ丘遊園",
+    "x": -28.4,
+    "z": 10.4,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "noborito",
+      "ikuta"
+    ],
+    "props": [
+      {
+        "name": "生田緑地 ばら苑",
+        "price": 3600,
+        "rate": 0.36
+      },
+      {
+        "name": "川崎市立日本民家園",
+        "price": 3400,
+        "rate": 0.34
+      },
+      {
+        "name": "岡本太郎美術館 カフェテリア",
+        "price": 4000,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "ikuta",
+    "name": "生田",
+    "x": -30.0,
+    "z": 11.0,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "mukogaoka_yuen",
+      "yomiuriland_mae"
+    ],
+    "props": [
+      {
+        "name": "明治大学 生田キャンパス前食堂",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "専修大学 生田キャンパス 展望食堂",
+        "price": 2600,
+        "rate": 0.36
+      },
+      {
+        "name": "生田駅前 商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "yomiuriland_mae",
+    "name": "読売ランド前",
+    "x": -31.6,
+    "z": 11.6,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "ikuta",
+      "yurigaoka"
+    ],
+    "props": [
+      {
+        "name": "日本女子大学 西生田キャンパス緑地",
+        "price": 3000,
+        "rate": 0.32
+      },
+      {
+        "name": "読売ランド前 津久井道商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "Odakyu OX 読売ランド店",
+        "price": 3400,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "yurigaoka",
+    "name": "百合ヶ丘",
+    "x": -33.2,
+    "z": 12.2,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "yomiuriland_mae",
+      "shinyurigaoka"
+    ],
+    "props": [
+      {
+        "name": "百合ヶ丘駅南口 商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "三和 百合ヶ丘店",
+        "price": 3200,
+        "rate": 0.32
+      },
+      {
+        "name": "弘法松公園 展望台",
+        "price": 2400,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "shinyurigaoka",
+    "name": "新百合ヶ丘",
+    "x": -34.8,
+    "z": 12.8,
+    "rank": "S",
+    "lines": [
+      "odakyu_odawara",
+      "odakyu_tama"
+    ],
+    "neighbors": [
+      "yurigaoka",
+      "kakio",
+      "satsukidai"
+    ],
+    "props": [
+      {
+        "name": "新百合ヶ丘エルミロード",
+        "price": 5600,
+        "rate": 0.3
+      },
+      {
+        "name": "イオンスタイル新百合ヶ丘",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "新百合ヶ丘オーパ",
+        "price": 4800,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "kakio",
+    "name": "柿生",
+    "x": -36.0,
+    "z": 13.6,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "shinyurigaoka",
+      "tsurukawa"
+    ],
+    "props": [
+      {
+        "name": "王禅寺 禅寺丸柿の原木",
+        "price": 2800,
+        "rate": 0.38
+      },
+      {
+        "name": "柿生駅前 商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "マルエツ 柿生店",
+        "price": 3400,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "tsurukawa",
+    "name": "鶴川",
+    "x": -37.0,
+    "z": 14.2,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "kakio",
+      "tamagawagakuen_mae"
+    ],
+    "props": [
+      {
+        "name": "武相荘 白洲次郎・正子記念館",
+        "price": 3800,
+        "rate": 0.36
+      },
+      {
+        "name": "小田急マルシェ鶴川",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "鶴見川 桜並木遊歩道",
+        "price": 2200,
+        "rate": 0.35
+      }
+    ]
+  },
+  {
+    "id": "tamagawagakuen_mae",
+    "name": "玉川学園前",
+    "x": -37.8,
+    "z": 14.6,
+    "rank": "B",
+    "lines": [
+      "odakyu_odawara"
+    ],
+    "neighbors": [
+      "tsurukawa",
+      "machida"
+    ],
+    "props": [
+      {
+        "name": "玉川学園 購買部 玉川アイスクリーム",
+        "price": 2600,
+        "rate": 0.4
+      },
+      {
+        "name": "Odakyu OX 玉川学園店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "玉川学園 商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "satsukidai",
+    "name": "五月台",
+    "x": -36.6,
+    "z": 11.8,
+    "rank": "B",
+    "lines": [
+      "odakyu_tama"
+    ],
+    "neighbors": [
+      "shinyurigaoka",
+      "kurihira"
+    ],
+    "props": [
+      {
+        "name": "ツルハドラッグ・ビーバープロ 五月台",
+        "price": 3200,
+        "rate": 0.32
+      },
+      {
+        "name": "片平川 緑道公園",
+        "price": 2200,
+        "rate": 0.34
+      },
+      {
+        "name": "五月台駅前 ベーカリー",
+        "price": 2000,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "kurihira",
+    "name": "栗平",
+    "x": -38.0,
+    "z": 11.2,
+    "rank": "B",
+    "lines": [
+      "odakyu_tama"
+    ],
+    "neighbors": [
+      "satsukidai",
+      "kurokawa"
+    ],
+    "props": [
+      {
+        "name": "Odakyu OX 栗平店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "栗木御嶽神社 参道",
+        "price": 2200,
+        "rate": 0.36
+      },
+      {
+        "name": "栗平駅前 商店街",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "kurokawa",
+    "name": "黒川",
+    "x": -39.2,
+    "z": 10.6,
+    "rank": "B",
+    "lines": [
+      "odakyu_tama"
+    ],
+    "neighbors": [
+      "kurihira",
+      "haruhino"
+    ],
+    "props": [
+      {
+        "name": "黒川よこみね緑地 里山体験場",
+        "price": 2600,
+        "rate": 0.35
+      },
+      {
+        "name": "セレサモス麻生 農産物直売所",
+        "price": 3000,
+        "rate": 0.38
+      },
+      {
+        "name": "ネスカフェ スタンド 小田急黒川店",
+        "price": 2000,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "haruhino",
+    "name": "はるひ野",
+    "x": -40.0,
+    "z": 10.1,
+    "rank": "B",
+    "lines": [
+      "odakyu_tama"
+    ],
+    "neighbors": [
+      "kurokawa",
+      "odakyu_nagayama"
+    ],
+    "props": [
+      {
+        "name": "はるひ野ショッピングセンター",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "黒川海道特別緑地保全地区",
+        "price": 2400,
+        "rate": 0.34
+      },
+      {
+        "name": "はるひ野駅前 カフェレストラン",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "odakyu_nagayama",
+    "name": "小田急永山",
+    "x": -40.8,
+    "z": 9.8,
+    "rank": "A",
+    "lines": [
+      "odakyu_tama"
+    ],
+    "neighbors": [
+      "haruhino",
+      "odakyu_tamacenter",
+      "keio_nagayama"
+    ],
+    "props": [
+      {
+        "name": "小田急マルシェ永山",
+        "price": 4200,
+        "rate": 0.32
+      },
+      {
+        "name": "永山北公園 テニスコート",
+        "price": 2600,
+        "rate": 0.34
+      },
+      {
+        "name": "ベルブ永山 図書館カフェ",
+        "price": 3200,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "odakyu_tamacenter",
+    "name": "小田急多摩センター",
+    "x": -42.6,
+    "z": 10.2,
+    "rank": "A",
+    "lines": [
+      "odakyu_tama"
+    ],
+    "neighbors": [
+      "odakyu_nagayama",
+      "karakida",
+      "keio_tamacenter"
+    ],
+    "props": [
+      {
+        "name": "小田急マルシェ多摩センター",
+        "price": 4600,
+        "rate": 0.3
+      },
+      {
+        "name": "クロスガーデン多摩",
+        "price": 5000,
+        "rate": 0.3
+      },
+      {
+        "name": "ベネッセスタードーム プラネタリウム",
+        "price": 4200,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "karakida",
+    "name": "唐木田",
+    "x": -44.4,
+    "z": 11.4,
+    "rank": "A",
+    "lines": [
+      "odakyu_tama"
+    ],
+    "neighbors": [
+      "odakyu_tamacenter"
+    ],
+    "props": [
+      {
+        "name": "小田急線 喜多見検車区唐木田出張所",
+        "price": 4500,
+        "rate": 0.3
+      },
+      {
+        "name": "ぐりーんうぉーく多摩",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "極楽湯 多摩センター店",
+        "price": 3600,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "sengakuji",
+    "name": "泉岳寺",
+    "x": 5.6,
+    "z": 8.2,
+    "rank": "A",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "shinagawa"
+    ],
+    "props": [
+      {
+        "name": "泉岳寺 赤穂義士記念館",
+        "price": 3400,
+        "rate": 0.35
+      },
+      {
+        "name": "泉岳寺門前 切腹最中・和菓子処",
+        "price": 2400,
+        "rate": 0.4
+      },
+      {
+        "name": "高輪プリンセスガルテン",
+        "price": 4400,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "kitashinagawa",
+    "name": "北品川",
+    "x": 5.4,
+    "z": 10.2,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "shinagawa",
+      "shimbamba"
+    ],
+    "props": [
+      {
+        "name": "旧東海道 品川宿商店街",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "品川浦 舟だまり 屋形船乗り場",
+        "price": 3600,
+        "rate": 0.35
+      },
+      {
+        "name": "原美術館ARC 跡地庭園エリア",
+        "price": 3000,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "shimbamba",
+    "name": "新馬場",
+    "x": 5.6,
+    "z": 11.2,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "kitashinagawa",
+      "aomono_yokocho"
+    ],
+    "props": [
+      {
+        "name": "品川神社 富士塚",
+        "price": 2800,
+        "rate": 0.36
+      },
+      {
+        "name": "問答河岸跡 記念碑",
+        "price": 2000,
+        "rate": 0.36
+      },
+      {
+        "name": "北品川本通り商店会",
+        "price": 2200,
+        "rate": 0.38
+      }
+    ]
+  },
+  {
+    "id": "aomono_yokocho",
+    "name": "青物横丁",
+    "x": 5.8,
+    "z": 12.2,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "shimbamba",
+      "samezu"
+    ],
+    "props": [
+      {
+        "name": "青物横丁商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "品川シーサイドフォレスト",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "海雲寺 千躰荒神堂",
+        "price": 2600,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "samezu",
+    "name": "鮫洲",
+    "x": 5.8,
+    "z": 13.0,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "aomono_yokocho",
+      "tachiaigawa"
+    ],
+    "props": [
+      {
+        "name": "鮫洲運転免許試験場 食堂",
+        "price": 3200,
+        "rate": 0.36
+      },
+      {
+        "name": "鮫洲八幡神社 参道",
+        "price": 2200,
+        "rate": 0.36
+      },
+      {
+        "name": "おとどけいきゅう 鮫洲店",
+        "price": 2600,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "tachiaigawa",
+    "name": "立会川",
+    "x": 5.8,
+    "z": 13.8,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "samezu",
+      "omori_kaigan"
+    ],
+    "props": [
+      {
+        "name": "坂本龍馬像 浜川砲台跡",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "立会川龍馬通り繁栄会",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "大井競馬場 トゥインクルレース",
+        "price": 6200,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "omori_kaigan",
+    "name": "大森海岸",
+    "x": 5.8,
+    "z": 14.6,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "tachiaigawa",
+      "heiwajima"
+    ],
+    "props": [
+      {
+        "name": "しながわ水族館",
+        "price": 5400,
+        "rate": 0.32
+      },
+      {
+        "name": "しながわ区民公園 イルカ広場",
+        "price": 3200,
+        "rate": 0.34
+      },
+      {
+        "name": "イトーヨーカドー 大森店",
+        "price": 4600,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "heiwajima",
+    "name": "平和島",
+    "x": 5.8,
+    "z": 15.4,
+    "rank": "A",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "omori_kaigan",
+      "omoromachi"
+    ],
+    "props": [
+      {
+        "name": "ボートレース平和島",
+        "price": 6200,
+        "rate": 0.32
+      },
+      {
+        "name": "天然温泉平和島",
+        "price": 3800,
+        "rate": 0.36
+      },
+      {
+        "name": "ビッグファン平和島",
+        "price": 5200,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "omoromachi",
+    "name": "大森町",
+    "x": 5.6,
+    "z": 16.0,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "heiwajima",
+      "umeyashiki"
+    ],
+    "props": [
+      {
+        "name": "大森町共栄会商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "大森ふるさとの浜辺公園",
+        "price": 3000,
+        "rate": 0.35
+      },
+      {
+        "name": "大森海苔のふるさと館",
+        "price": 2600,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "umeyashiki",
+    "name": "梅屋敷",
+    "x": 5.4,
+    "z": 16.5,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "omoromachi",
+      "keikyu_kamata"
+    ],
+    "props": [
+      {
+        "name": "ぷらもーる梅屋敷商店街",
+        "price": 2600,
+        "rate": 0.38
+      },
+      {
+        "name": "聖跡蒲田梅屋敷公園",
+        "price": 2400,
+        "rate": 0.34
+      },
+      {
+        "name": "東邦大学医療センター 大森病院前カフェ",
+        "price": 2200,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "keikyu_kamata",
+    "name": "京急蒲田",
+    "x": 5.2,
+    "z": 17.2,
+    "rank": "S",
+    "lines": [
+      "keikyu_main",
+      "keikyu_airport"
+    ],
+    "neighbors": [
+      "umeyashiki",
+      "zoshiki",
+      "kamata",
+      "kojiya"
+    ],
+    "props": [
+      {
+        "name": "ウィングキッチン京急蒲田",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "歓迎（ホアンヨン）本店 羽根つき餃子",
+        "price": 2600,
+        "rate": 0.42
+      },
+      {
+        "name": "あすとウィズ 京急蒲田",
+        "price": 4600,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "zoshiki",
+    "name": "雑色",
+    "x": 4.8,
+    "z": 18.4,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "keikyu_kamata",
+      "rokugodote"
+    ],
+    "props": [
+      {
+        "name": "雑色商店街アーケード 焼き鳥惣菜",
+        "price": 2600,
+        "rate": 0.4
+      },
+      {
+        "name": "オーケー 仲六郷店",
+        "price": 3600,
+        "rate": 0.32
+      },
+      {
+        "name": "タイヤ公園（西六郷公園）",
+        "price": 2400,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "rokugodote",
+    "name": "六郷土手",
+    "x": 4.4,
+    "z": 19.6,
+    "rank": "B",
+    "lines": [
+      "keikyu_main"
+    ],
+    "neighbors": [
+      "zoshiki"
+    ],
+    "props": [
+      {
+        "name": "多摩川六郷橋緑地 ゴルフ練習場",
+        "price": 3000,
+        "rate": 0.34
+      },
+      {
+        "name": "六郷神社 参道和菓子店",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "六郷の渡し跡 河川敷広場",
+        "price": 2000,
+        "rate": 0.36
+      }
+    ]
+  },
+  {
+    "id": "kojiya",
+    "name": "糀谷",
+    "x": 7.2,
+    "z": 17.6,
+    "rank": "B",
+    "lines": [
+      "keikyu_airport"
+    ],
+    "neighbors": [
+      "keikyu_kamata",
+      "otorii"
+    ],
+    "props": [
+      {
+        "name": "おいで通りこうじや商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "萩中公園 プール・がらくた公園",
+        "price": 2800,
+        "rate": 0.35
+      },
+      {
+        "name": "マルエツ 糀谷駅前店",
+        "price": 3400,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "otorii",
+    "name": "大鳥居",
+    "x": 9.2,
+    "z": 18.0,
+    "rank": "B",
+    "lines": [
+      "keikyu_airport"
+    ],
+    "neighbors": [
+      "kojiya",
+      "anamori_inari"
+    ],
+    "props": [
+      {
+        "name": "セガサミーグループ 本社ビル周辺",
+        "price": 5200,
+        "rate": 0.3
+      },
+      {
+        "name": "萩中商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "ホームズ 川崎大師・大鳥居エリア",
+        "price": 4000,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "anamori_inari",
+    "name": "穴守稲荷",
+    "x": 11.2,
+    "z": 18.4,
+    "rank": "A",
+    "lines": [
+      "keikyu_airport"
+    ],
+    "neighbors": [
+      "otorii",
+      "tenkubashi"
+    ],
+    "props": [
+      {
+        "name": "穴守稲荷神社 千本鳥居",
+        "price": 3400,
+        "rate": 0.36
+      },
+      {
+        "name": "穴守ふれあい通り 狐面もなか店",
+        "price": 2200,
+        "rate": 0.4
+      },
+      {
+        "name": "羽田旧一の大鳥居 弁天橋",
+        "price": 2800,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "tenkubashi",
+    "name": "天空橋",
+    "x": 13.2,
+    "z": 18.8,
+    "rank": "A",
+    "lines": [
+      "keikyu_airport"
+    ],
+    "neighbors": [
+      "anamori_inari",
+      "haneda_t3"
+    ],
+    "props": [
+      {
+        "name": "HANEDA INNOVATION CITY 足湯スカイデッキ",
+        "price": 6800,
+        "rate": 0.32
+      },
+      {
+        "name": "Zepp Haneda（TOKYO）",
+        "price": 5400,
+        "rate": 0.32
+      },
+      {
+        "name": "羽田みらい開発 テクノロジー拠点",
+        "price": 5800,
+        "rate": 0.3
+      }
+    ]
+  },
+  {
+    "id": "haneda_t3",
+    "name": "羽田空港第3ターミナル",
+    "x": 15.2,
+    "z": 19.4,
+    "rank": "S",
+    "lines": [
+      "keikyu_airport"
+    ],
+    "neighbors": [
+      "tenkubashi",
+      "haneda_t1_t2"
+    ],
+    "props": [
+      {
+        "name": "羽田エアポートガーデン",
+        "price": 7500,
+        "rate": 0.32
+      },
+      {
+        "name": "江戸小路 お土産処",
+        "price": 3800,
+        "rate": 0.38
+      },
+      {
+        "name": "泉天空の湯 羽田空港",
+        "price": 5600,
+        "rate": 0.34
+      }
+    ]
+  },
+  {
+    "id": "haneda_t1_t2",
+    "name": "羽田空港第1・第2ターミナル",
+    "x": 17.5,
+    "z": 20.0,
+    "rank": "S",
+    "lines": [
+      "keikyu_airport"
+    ],
+    "neighbors": [
+      "haneda_t3"
+    ],
+    "props": [
+      {
+        "name": "羽田空港 第1ターミナル マーケットプレイス",
+        "price": 9500,
+        "rate": 0.32
+      },
+      {
+        "name": "東京ばな奈 羽田空港限定ショップ",
+        "price": 3200,
+        "rate": 0.42
+      },
+      {
+        "name": "JAL/ANA 機体整備工場見学施設",
+        "price": 8000,
+        "rate": 0.3
+      }
+    ]
+  }
 ]
-
