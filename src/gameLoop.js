@@ -1084,4 +1084,4 @@ function finishGame() {
     list.appendChild(row);
   });
   document.getElementById('result-modal').classList.remove('hidden');
-}
+}　
