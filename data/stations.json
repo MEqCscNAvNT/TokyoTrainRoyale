@@ -2531,17 +2531,80 @@
     ]
   },
   {
+    "id": "nakanoshima",
+    "name": "中野島",
+    "x": -29.4,
+    "z": 7.6,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "noborito",
+      "inadazutsumi"
+    ],
+    "props": [
+      {
+        "name": "中野島商店会",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "多摩川河川敷 散策エリア",
+        "price": 2400,
+        "rate": 0.34
+      },
+      {
+        "name": "中野島駅前 飲食店街",
+        "price": 2000,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "inadazutsumi",
+    "name": "稲田堤",
+    "x": -32.0,
+    "z": 5.8,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "nakanoshima",
+      "yanokuchi",
+      "keio_inadazutsumi"
+    ],
+    "props": [
+      {
+        "name": "菅稲田堤 商店会",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "稲田公園",
+        "price": 2600,
+        "rate": 0.34
+      },
+      {
+        "name": "JR稲田堤駅前 ベーカリー＆カフェ",
+        "price": 2000,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
     "id": "yanokuchi",
     "name": "矢野口",
-    "x": -27.5,
-    "z": 8.5,
+    "x": -34.4,
+    "z": 5.0,
     "rank": "B",
     "lines": [
       "jr_nambu"
     ],
     "neighbors": [
       "inaginaganuma",
-      "keio_inadazutsumi"
+      "inadazutsumi"
     ],
     "props": [
       {
@@ -2564,8 +2627,8 @@
   {
     "id": "inaginaganuma",
     "name": "稲城長沼",
-    "x": -30.0,
-    "z": 6.5,
+    "x": -36.4,
+    "z": 4.2,
     "rank": "B",
     "lines": [
       "jr_nambu"
@@ -2595,8 +2658,8 @@
   {
     "id": "minamitama",
     "name": "南多摩",
-    "x": -32.5,
-    "z": 4.5,
+    "x": -38.4,
+    "z": 3.3,
     "rank": "B",
     "lines": [
       "jr_nambu"
@@ -2626,16 +2689,15 @@
   {
     "id": "fuchuhommachi",
     "name": "府中本町",
-    "x": -34.5,
-    "z": 2.5,
+    "x": -40.3,
+    "z": 2.0,
     "rank": "A",
     "lines": [
       "jr_nambu"
     ],
     "neighbors": [
       "minamitama",
-      "bubaigawara",
-      "fuchu"
+      "bubaigawara"
     ],
     "props": [
       {
@@ -2658,8 +2720,8 @@
   {
     "id": "bubaigawara",
     "name": "分倍河原",
-    "x": -36.5,
-    "z": 1.2,
+    "x": -41.5,
+    "z": 0.8,
     "rank": "A",
     "lines": [
       "jr_nambu",
@@ -2667,9 +2729,9 @@
     ],
     "neighbors": [
       "fuchuhommachi",
-      "nishi_kunitachi",
       "fuchu",
-      "nakagawara"
+      "nakagawara",
+      "nishifu"
     ],
     "props": [
       {
@@ -2690,17 +2752,110 @@
     ]
   },
   {
-    "id": "nishi_kunitachi",
-    "name": "西国立",
-    "x": -38.0,
-    "z": -1.0,
+    "id": "nishifu",
+    "name": "西府",
+    "x": -41.6,
+    "z": -0.3,
     "rank": "B",
     "lines": [
       "jr_nambu"
     ],
     "neighbors": [
       "bubaigawara",
-      "tachikawa"
+      "yaho"
+    ],
+    "props": [
+      {
+        "name": "武蔵府中熊野神社古墳",
+        "price": 2800,
+        "rate": 0.36
+      },
+      {
+        "name": "西府駅前 商店街・ベーカリー",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "西府駅前 スーパーマーケット",
+        "price": 3400,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "yaho",
+    "name": "谷保",
+    "x": -41.0,
+    "z": -1.3,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "nishifu",
+      "yagawa"
+    ],
+    "props": [
+      {
+        "name": "谷保天満宮",
+        "price": 3400,
+        "rate": 0.36
+      },
+      {
+        "name": "富士見台 駅前商店街",
+        "price": 2400,
+        "rate": 0.38
+      },
+      {
+        "name": "谷保駅前 スーパー",
+        "price": 3200,
+        "rate": 0.32
+      }
+    ]
+  },
+  {
+    "id": "yagawa",
+    "name": "矢川",
+    "x": -40.2,
+    "z": -1.9,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "yaho",
+      "nishi_kunitachi"
+    ],
+    "props": [
+      {
+        "name": "矢川緑地",
+        "price": 2600,
+        "rate": 0.35
+      },
+      {
+        "name": "矢川駅前 商店街",
+        "price": 2200,
+        "rate": 0.38
+      },
+      {
+        "name": "矢川駅前 ベーカリー＆カフェ",
+        "price": 2000,
+        "rate": 0.4
+      }
+    ]
+  },
+  {
+    "id": "nishi_kunitachi",
+    "name": "西国立",
+    "x": -39.3,
+    "z": -2.1,
+    "rank": "B",
+    "lines": [
+      "jr_nambu"
+    ],
+    "neighbors": [
+      "tachikawa",
+      "yagawa"
     ],
     "props": [
       {
@@ -2973,8 +3128,8 @@
   {
     "id": "katakura",
     "name": "片倉",
-    "x": -46.8,
-    "z": 3.5,
+    "x": -47.2,
+    "z": 5.1,
     "rank": "B",
     "lines": [
       "jr_yokohama"
@@ -3537,8 +3692,8 @@
   {
     "id": "nishi_chofu",
     "name": "西調布",
-    "x": -34.4,
-    "z": 1.6,
+    "x": -34.0,
+    "z": 1.4,
     "rank": "B",
     "lines": [
       "keio_main"
@@ -3568,8 +3723,8 @@
   {
     "id": "tobitakyu",
     "name": "飛田給",
-    "x": -36.0,
-    "z": 1.2,
+    "x": -35.2,
+    "z": 0.9,
     "rank": "A",
     "lines": [
       "keio_main"
@@ -3599,8 +3754,8 @@
   {
     "id": "musashinodai",
     "name": "武蔵野台",
-    "x": -37.6,
-    "z": 0.8,
+    "x": -36.4,
+    "z": 0.4,
     "rank": "B",
     "lines": [
       "keio_main"
@@ -3630,8 +3785,8 @@
   {
     "id": "tama_reien",
     "name": "多磨霊園",
-    "x": -39.2,
-    "z": 0.4,
+    "x": -37.6,
+    "z": 0.1,
     "rank": "B",
     "lines": [
       "keio_main"
@@ -3661,8 +3816,8 @@
   {
     "id": "higashi_fuchu",
     "name": "東府中",
-    "x": -40.8,
-    "z": 0.2,
+    "x": -38.8,
+    "z": 0.0,
     "rank": "A",
     "lines": [
       "keio_main",
@@ -3694,8 +3849,8 @@
   {
     "id": "fuchukeiba_seimonmae",
     "name": "府中競馬正門前",
-    "x": -40.8,
-    "z": 2.2,
+    "x": -38.8,
+    "z": 1.6,
     "rank": "A",
     "lines": [
       "keio_keibajo"
@@ -3724,16 +3879,15 @@
   {
     "id": "fuchu",
     "name": "府中",
-    "x": -42.4,
-    "z": 0.2,
+    "x": -40.1,
+    "z": 0.0,
     "rank": "A",
     "lines": [
       "keio_main"
     ],
     "neighbors": [
       "higashi_fuchu",
-      "bubaigawara",
-      "fuchuhommachi"
+      "bubaigawara"
     ],
     "props": [
       {
@@ -3756,8 +3910,8 @@
   {
     "id": "nakagawara",
     "name": "中河原",
-    "x": -38.8,
-    "z": 2.4,
+    "x": -42.7,
+    "z": 2.0,
     "rank": "B",
     "lines": [
       "keio_main"
@@ -3787,8 +3941,8 @@
   {
     "id": "seiseki_sakuragaoka",
     "name": "聖蹟桜ヶ丘",
-    "x": -41.0,
-    "z": 3.4,
+    "x": -43.8,
+    "z": 3.0,
     "rank": "A",
     "lines": [
       "keio_main"
@@ -3818,8 +3972,8 @@
   {
     "id": "mogusaen",
     "name": "百草園",
-    "x": -43.0,
-    "z": 3.8,
+    "x": -44.8,
+    "z": 3.6,
     "rank": "B",
     "lines": [
       "keio_main"
@@ -3849,8 +4003,8 @@
   {
     "id": "takahatafudo",
     "name": "高幡不動",
-    "x": -45.0,
-    "z": 3.8,
+    "x": -45.8,
+    "z": 3.9,
     "rank": "A",
     "lines": [
       "keio_main",
@@ -3882,7 +4036,7 @@
   {
     "id": "tama_dobutsukoen",
     "name": "多摩動物公園",
-    "x": -45.0,
+    "x": -45.8,
     "z": 5.8,
     "rank": "A",
     "lines": [
@@ -4223,7 +4377,7 @@
     "id": "keio_tamagawa",
     "name": "京王多摩川",
     "x": -32.8,
-    "z": 4.2,
+    "z": 4.0,
     "rank": "B",
     "lines": [
       "keio_sagamihara"
@@ -4253,8 +4407,8 @@
   {
     "id": "keio_inadazutsumi",
     "name": "京王稲田堤",
-    "x": -32.8,
-    "z": 6.4,
+    "x": -32.7,
+    "z": 6.7,
     "rank": "B",
     "lines": [
       "keio_sagamihara"
@@ -4262,7 +4416,7 @@
     "neighbors": [
       "keio_tamagawa",
       "keio_yomiuriland",
-      "yanokuchi"
+      "inadazutsumi"
     ],
     "props": [
       {
@@ -4286,7 +4440,7 @@
     "id": "keio_yomiuriland",
     "name": "京王よみうりランド",
     "x": -34.6,
-    "z": 7.8,
+    "z": 7.9,
     "rank": "A",
     "lines": [
       "keio_sagamihara"
@@ -5441,11 +5595,13 @@
     "z": 9.8,
     "rank": "A",
     "lines": [
-      "odakyu_odawara"
+      "odakyu_odawara",
+      "jr_nambu"
     ],
     "neighbors": [
       "izumi_tamagawa",
-      "mukogaoka_yuen"
+      "mukogaoka_yuen",
+      "nakanoshima"
     ],
     "props": [
       {
