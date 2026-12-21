@@ -579,4 +579,4 @@ export function updateLabelsAndCompass(force = false) {
     compassEl.classList.add('hidden');
     compassVisibleCache = false;
   }
-}
+}　
