@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>トーキョー・トレイン・ロワイヤル (v4.2 Sync, Responsive &amp; Eco)</title>
+  <title>トーキョー・トレイン・ロワイヤル (v5.0 Seasons, Economy &amp; Disasters)</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     input { user-select: text; -webkit-user-select: text; }
-    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #bae6fd; font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; color: #1e293b; }
+    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #bae6fd; font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif; color: #1e293b; transition: background 0.6s ease; }
     #canvas-container { position: absolute; inset: 0; touch-action: none; }
 
     /* 3D追従ラベルレイヤー（スマホ基準） */
@@ -56,7 +56,7 @@
 
     /* 個人イベント用・色分け自動バナー */
     #event-banner {
-      position: absolute; top: 138px; left: 50%; transform: translateX(-50%);
+      position: absolute; top: 162px; left: 50%; transform: translateX(-50%);
       width: calc(100% - 24px); max-width: 480px; z-index: 35;
       border-radius: 14px; padding: 12px 16px; color: #fff;
       box-shadow: 0 8px 24px rgba(0,0,0,0.32); border: 2px solid rgba(255,255,255,0.4);
@@ -66,6 +66,7 @@
     #event-banner.minus { background: linear-gradient(135deg, #dc2626, #b91c1c); }
     #event-banner.devil { background: linear-gradient(135deg, #7e22ce, #581c87); border-color: #e9d5ff; }
     #event-banner.gold  { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fef08a; }
+    #event-banner.news  { background: linear-gradient(135deg, #0f766e, #115e59); border-color: #99f6e4; }
     .eb-title { font-size: 16px; font-weight: 900; margin-bottom: 3px; }
     .eb-desc  { font-size: 13px; font-weight: bold; opacity: 0.95; }
 
@@ -81,8 +82,8 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     .cutin-sub { font-size: 13px; font-weight: 900; color: #fbbf24; letter-spacing: 2px; margin-bottom: 6px; }
-    .cutin-main { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(251, 191, 36, 0.5); line-height: 1.3; }
-    .cutin-desc { font-size: 15px; font-weight: bold; color: #e2e8f0; margin-top: 10px; line-height: 1.4; white-space: pre-line; }
+    .cutin-main { font-size: 25px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(251, 191, 36, 0.5); line-height: 1.3; }
+    .cutin-desc { font-size: 14px; font-weight: bold; color: #e2e8f0; margin-top: 10px; line-height: 1.45; white-space: pre-line; }
     .cutin-tap-hint {
       margin-top: 14px; font-size: 12px; font-weight: bold; color: #fde047;
       animation: blink 1.2s infinite;
@@ -91,28 +92,41 @@
 
     /* 統合HUD */
     #hud { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; z-index: 20; }
-    .hud-top-wrapper { width: 100%; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .hud-top-wrapper { width: 100%; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 5px; }
 
     .top-status-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(255, 255, 255, 0.95); padding: 7px 14px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.95); padding: 7px 12px; border-radius: 12px;
       border: 1px solid #cbd5e1; box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     }
-    #turn-display { font-weight: 900; font-size: 14px; }
+    #turn-display { font-weight: 900; font-size: 13px; white-space: nowrap; }
     .dest-pill {
       pointer-events: auto; cursor: pointer;
       background: #fef2f2; border: 1.5px solid #dc2626; color: #dc2626;
-      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 900;
-      display: flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; gap: 5px; white-space: nowrap;
     }
     #btn-sound {
       pointer-events: auto; cursor: pointer; background: #f1f5f9; border: 1.5px solid #94a3b8;
       color: #0f172a; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 900;
     }
 
+    /* ブーム・天災・ラスト3T バッジバー */
+    .world-status-bar {
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+    }
+    .ws-pill {
+      font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px;
+      color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); white-space: nowrap;
+    }
+    .ws-pill.fever    { background: linear-gradient(135deg, #ea580c, #dc2626); border: 1.5px solid #fef08a; }
+    .ws-pill.boom     { background: linear-gradient(135deg, #059669, #0d9488); border: 1.5px solid #a7f3d0; }
+    .ws-pill.disaster { background: linear-gradient(135deg, #7c2d12, #b91c1c); border: 1.5px solid #fecaca; }
+
     .players-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .p-card {
       position: relative;
+      pointer-events: auto; cursor: pointer;
       background: rgba(255, 255, 255, 0.94); padding: 6px 10px; border-radius: 10px;
       border-left: 5px solid #64748b;
       display: flex; justify-content: space-between; align-items: center;
@@ -162,6 +176,17 @@
     .btn-card { background: linear-gradient(135deg, #d97706, #b45309); flex: 1.1; }
     .btn-cam  { background: #475569; flex: 0.75; font-size: 12px; }
 
+    /* 1〜6指定カード ピッカー */
+    .pick-dice-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0;
+    }
+    .pick-dice-btn {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; border: 2px solid #93c5fd;
+      border-radius: 14px; font-size: 28px; font-weight: 900; padding: 16px 0;
+      cursor: pointer; box-shadow: 0 4px 0 rgba(15, 23, 42, 0.35);
+    }
+    .pick-dice-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.35); }
+
     /* モーダル共通 */
     .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; pointer-events: auto; }
     .modal-box { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; width: 100%; max-width: 460px; padding: 18px; display: flex; flex-direction: column; gap: 11px; max-height: 88vh; overflow-y: auto; color: #0f172a; box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
@@ -204,20 +229,21 @@
 
       #dest-compass { font-size: 14px; padding: 7px 14px; }
       #dice-result-badge { font-size: 24px; padding: 10px 28px; }
-      #event-banner { top: 156px; max-width: 560px; padding: 14px 20px; }
+      #event-banner { top: 186px; max-width: 560px; padding: 14px 20px; }
       .eb-title { font-size: 19px; }
       .eb-desc { font-size: 15px; }
 
       .cutin-sub { font-size: 15px; }
-      .cutin-main { font-size: 32px; }
-      .cutin-desc { font-size: 18px; }
+      .cutin-main { font-size: 31px; }
+      .cutin-desc { font-size: 17px; }
       .cutin-tap-hint { font-size: 14px; }
 
-      .hud-top-wrapper { max-width: 1280px; gap: 8px; }
+      .hud-top-wrapper { max-width: 1280px; gap: 7px; }
       .top-status-bar { padding: 9px 18px; }
-      #turn-display { font-size: 17px; }
+      #turn-display { font-size: 16px; }
       .dest-pill { font-size: 15px; padding: 5px 14px; }
       #btn-sound { font-size: 14px; padding: 5px 12px; }
+      .ws-pill { font-size: 13px; padding: 4px 12px; }
 
       .players-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
       .p-card { padding: 9px 13px; border-left-width: 6px; }
@@ -265,14 +291,14 @@
 
   <div id="event-banner" class="hidden plus">
     <div class="eb-title" id="eb-title">✨ 臨時収入！</div>
-    <div class="eb-desc" id="eb-desc">＋1,500万円 獲得！</div>
+    <div class="eb-desc" id="eb-desc">＋2,500万円 獲得！</div>
   </div>
 
   <div id="cutin-overlay" class="hidden">
     <div class="cutin-banner">
       <div class="cutin-sub" id="cutin-sub">ANNOUNCEMENT</div>
       <div class="cutin-main" id="cutin-main">新宿駅</div>
-      <div class="cutin-desc" id="cutin-desc">一番乗りでボーナス 8,000万円！</div>
+      <div class="cutin-desc" id="cutin-desc">一番乗りでボーナス 15,000万円！</div>
       <div class="cutin-tap-hint" id="cutin-tap-hint">▼ タップして次へ（あと 8 秒）</div>
     </div>
   </div>
@@ -282,7 +308,7 @@
     <div class="hud-top-wrapper">
       <div class="top-status-bar">
         <div style="display:flex; align-items:center; gap:8px;">
-          <span id="turn-display">1 / 10 ターン</span>
+          <span id="turn-display">1年目 4月 🌸春 / 1年</span>
           <span id="room-badge" class="hidden" style="background:#2563eb; color:#fff; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold;">ROOM: ----</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -290,6 +316,7 @@
           <button id="btn-sound" title="効果音 ON / OFF">🔊</button>
         </div>
       </div>
+      <div class="world-status-bar hidden" id="world-status-bar"></div>
       <div class="players-grid" id="players-grid"></div>
     </div>
 
@@ -304,7 +331,7 @@
       </div>
       <div class="action-row" id="turn-controls">
         <button class="btn btn-dice" id="btn-roll">🎲 サイコロ</button>
-        <button class="btn btn-card" id="btn-cards">🃏 カード (2)</button>
+        <button class="btn btn-card" id="btn-cards">🃏 カード (4)</button>
         <button class="btn btn-cam" id="btn-focus">📍自機</button>
         <button class="btn btn-cam" id="btn-focus-dest">🎯目的地</button>
       </div>
@@ -315,8 +342,9 @@
   <div class="modal-backdrop" id="lobby-modal">
     <div class="modal-box">
       <div class="modal-title">🚃 トーキョー・トレイン・ロワイヤル</div>
-      <div style="font-size:13px; color:#475569; text-align:center; line-height:1.4;">
-        全210駅収録！🎯<b>目的地</b>到着と🏢<b>駅独占</b>で総資産No.1を目指そう！
+      <div style="font-size:13px; color:#475569; text-align:center; line-height:1.45;">
+        全<b>212駅</b>収録！四季の<b>ブーム・天災</b>を乗り越え、<br>
+        🎯<b>目的地</b>と🏢<b>駅独占</b>で総資産No.1を目指そう！
       </div>
 
       <div class="mode-tabs">
@@ -326,11 +354,12 @@
 
       <div id="panel-offline" style="display:flex; flex-direction:column; gap:8px;">
         <div class="slot-row">
-          <span style="font-weight:bold; font-size:13px;">試合ターン数</span>
+          <span style="font-weight:bold; font-size:13px;">プレイ期間（12T＝1年）</span>
           <select id="opt-turns">
-            <option value="6">6ターン（お試し短時間）</option>
-            <option value="10" selected>10ターン（標準）</option>
-            <option value="15">15ターン（ガッツリ）</option>
+            <option value="6">半年（6ターン・お試し）</option>
+            <option value="12" selected>1年（12ターン・標準）</option>
+            <option value="24">2年（24ターン・じっくり）</option>
+            <option value="36">3年（36ターン・ガッツリ）</option>
           </select>
         </div>
         <div id="lobby-slots" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -372,11 +401,12 @@
           </div>
 
           <div class="slot-row" id="online-turns-row">
-            <span style="font-weight:bold; font-size:13px;">試合ターン数</span>
+            <span style="font-weight:bold; font-size:13px;">プレイ期間（12T＝1年）</span>
             <select id="online-turns">
-              <option value="6">6ターン</option>
-              <option value="10" selected>10ターン</option>
-              <option value="15">15ターン</option>
+              <option value="6">半年（6T）</option>
+              <option value="12" selected>1年（12T）</option>
+              <option value="24">2年（24T）</option>
+              <option value="36">3年（36T）</option>
             </select>
           </div>
 
@@ -397,7 +427,7 @@
   <div class="modal-backdrop hidden" id="station-modal">
     <div class="modal-box">
       <div class="modal-title" id="st-modal-title">新宿駅 に到着！</div>
-      <div style="font-size:13px; color:#475569; text-align:center;" id="st-modal-sub">所持金: 15,000万円</div>
+      <div style="font-size:13px; color:#475569; text-align:center;" id="st-modal-sub">所持金: 25,000万円</div>
       <div id="st-prop-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       <button class="btn btn-card" id="btn-station-gacha">🎰 駅イベントを引く（収入・ハプニング・カード）</button>
       <button class="btn btn-cam" id="btn-station-done" style="width:100%; padding:10px;">何もせずターン終了</button>
@@ -410,6 +440,25 @@
       <div class="modal-title">🃏 手札カードを使う</div>
       <div id="card-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       <button class="btn btn-cam" id="btn-card-close" style="width:100%; padding:10px;">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 1〜6指定カード ピッカーモーダル -->
+  <div class="modal-backdrop hidden" id="pick-dice-modal">
+    <div class="modal-box">
+      <div class="modal-title">🎯 1〜6指定カード</div>
+      <div style="font-size:13px; color:#475569; text-align:center;">
+        進むマス数を選んでください（雪の減速を受けません）
+      </div>
+      <div class="pick-dice-grid">
+        <button class="pick-dice-btn" data-val="1">1</button>
+        <button class="pick-dice-btn" data-val="2">2</button>
+        <button class="pick-dice-btn" data-val="3">3</button>
+        <button class="pick-dice-btn" data-val="4">4</button>
+        <button class="pick-dice-btn" data-val="5">5</button>
+        <button class="pick-dice-btn" data-val="6">6</button>
+      </div>
+      <button class="btn btn-cam" id="btn-pick-dice-cancel" style="width:100%; padding:10px;">やめる</button>
     </div>
   </div>
 
