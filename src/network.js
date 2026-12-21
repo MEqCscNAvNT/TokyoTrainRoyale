@@ -21,7 +21,7 @@ class TrainStarWebRTCManager {
       { slot: 2, type: 'off',   name: 'CPU(Lv.2)',   connected: false },
       { slot: 3, type: 'off',   name: 'CPU(Lv.1)',   connected: false }
     ];
-    this.maxTurns = 10;
+    this.maxTurns = 12;
 
     this.onLobbyUpdated = null;
     this.onStartMatch = null;
@@ -422,6 +422,8 @@ class TrainStarWebRTCManager {
       devilOwnerIdx: game.devilOwnerIdx,
       remainingSteps: game.remainingSteps,
       candidateStations: game.candidateStations || [],
+      activeBoom: game.activeBoom || null,
+      activeDisaster: game.activeDisaster || null,
       players: game.players.map(p => ({
         idx: p.idx,
         slotIndex: p.slotIndex,

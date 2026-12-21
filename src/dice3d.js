@@ -113,12 +113,19 @@ export function startDiceShuffle(count, onComplete, options = {}) {
   const isController = !!options.isController;
   const isCpuOnHost = !!options.isCpuOnHost;
   const actorName = options.actorName || game.players[game.currentPlayerIdx]?.name || '';
+  const forcedRolls = Array.isArray(options.forcedRolls) && options.forcedRolls.length > 0
+    ? options.forcedRolls
+    : null;
+  const maxDie = Math.max(1, Math.min(6, Number(options.maxDie) || 6));
+  const autoRollImmediate = !!options.autoRollImmediate;
 
   game.phase = 'DICE_SHUFFLE';
   const rolls = [];
   let total = 0;
   for (let i = 0; i < count; i++) {
-    const r = Math.floor(Math.random() * 6) + 1;
+    const r = forcedRolls
+      ? Math.max(1, Math.min(6, Number(forcedRolls[i]) || 1))
+      : (Math.floor(Math.random() * maxDie) + 1);
     rolls.push(r);
     total += r;
   }
@@ -139,14 +146,20 @@ export function startDiceShuffle(count, onComplete, options = {}) {
   const badge = document.getElementById('dice-result-badge');
   overlay.style.opacity = '1';
 
+  if (autoRollImmediate) {
+    stopAndRollDice();
+    return;
+  }
+
+  const snowNote = maxDie < 6 ? `【☃雪で最大${maxDie}】` : '';
   if (isController) {
     badge.textContent = count > 1
-      ? `👆 画面タップで転がす！（サイコロ×${count}）`
-      : '👆 画面タップでサイコロを転がす！';
+      ? `👆 タップで転がす！（サイコロ×${count}）${snowNote}`
+      : `👆 タップでサイコロを転がす！${snowNote}`;
   } else {
     badge.textContent = count > 1
-      ? `🎲 ${actorName} サイコロ×${count}回転中...`
-      : `🎲 ${actorName} サイコロ回転中...`;
+      ? `🎲 ${actorName} サイコロ×${count}回転中...${snowNote}`
+      : `🎲 ${actorName} サイコロ回転中...${snowNote}`;
     if (isCpuOnHost) {
       cpuTimer = setTimeout(() => {
         cpuTimer = null;

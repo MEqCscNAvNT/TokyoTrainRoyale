@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { STATIONS, STATION_IDS, PLAYER_COLORS, getShortestDistances } from './config.js';
+import { STATIONS, STATION_IDS, PLAYER_COLORS, getShortestDistances, formatCalendar, isLastThreeTurns, getGoalBonus } from './config.js';
 import { game, calcPlayerAssets } from './state.js';
 import { camera, camTarget, camZoom, stationLabels, panCameraToStation } from './scene3d.js';
 import { netManager } from './network.js';
@@ -38,7 +38,8 @@ export function setStatus(text, recordLog = true) {
   const el = document.getElementById('status-msg');
   if (el && el.textContent !== text) el.textContent = text;
   if (recordLog && text) {
-    actionLogs.unshift(`[${game.turn}T] ${text}`);
+    const cal = formatCalendar(game.turn, game.maxTurns);
+    actionLogs.unshift(`[${cal.year}年${cal.month}月] ${text}`);
     if (actionLogs.length > 12) actionLogs.pop();
   }
 }
@@ -100,19 +101,59 @@ export function updateActionGuide() {
   }
 }
 
+export function updateWorldStatusBar() {
+  const bar = document.getElementById('world-status-bar');
+  if (!bar) return;
+  const pills = [];
+  if (game.phase !== 'LOBBY' && isLastThreeTurns(game.turn, game.maxTurns)) {
+    const bonus = getGoalBonus(game.turn, game.maxTurns);
+    pills.push(`<span class="ws-pill fever">🔥 ラストスパート！ゴール ${bonus.toLocaleString()}万</span>`);
+  }
+  if (game.activeBoom) {
+    pills.push(`<span class="ws-pill boom">${game.activeBoom.title}（残${game.activeBoom.turnsLeft}T）</span>`);
+  }
+  if (game.activeDisaster) {
+    pills.push(`<span class="ws-pill disaster">${game.activeDisaster.title}（残${game.activeDisaster.turnsLeft}T）</span>`);
+  }
+  if (pills.length === 0) {
+    bar.classList.add('hidden');
+    bar.innerHTML = '';
+  } else {
+    bar.classList.remove('hidden');
+    bar.innerHTML = pills.join('');
+  }
+}
+
 export function updateHUD() {
-  document.getElementById('turn-display').textContent = `${game.turn} / ${game.maxTurns} ターン`;
+  const cal = formatCalendar(game.turn, game.maxTurns);
+  document.getElementById('turn-display').textContent = `${cal.shortText} / 全${cal.durationLabel} (${game.turn}/${game.maxTurns})`;
   const currP = game.players[game.currentPlayerIdx];
   const destDists = getCachedDestDists(game.destId);
   const distToDest = (currP && destDists) ? (destDists[currP.stationId] ?? '?') : '?';
   const destName = STATIONS[game.destId]?.name || '抽選中...';
   document.getElementById('dest-display').textContent = `🎯 目的地: ${destName}${destDists ? ` (残${distToDest}マス)` : ''}`;
 
+  updateWorldStatusBar();
+
   const grid = document.getElementById('players-grid');
   grid.innerHTML = '';
   game.players.forEach((p, idx) => {
     const isActive = idx === game.currentPlayerIdx && game.phase !== 'INTRO' && game.phase !== 'LOBBY';
     const hasDevil = idx === game.devilOwnerIdx;
+    const stName = STATIONS[p.stationId]?.name || '新宿';
+    const pDist = destDists ? (destDists[p.stationId] ?? null) : null;
+
+    let distText = '🎯 抽選中...';
+    let distStyle = '';
+    if (pDist === 0) {
+      distText = '🏁 ゴール到着！';
+      distStyle = 'color:#dc2626; font-weight:900;';
+    } else if (pDist !== null) {
+      distText = `🎯 あと ${pDist}マス`;
+      if (pDist <= 6) distStyle = 'color:#dc2626; font-weight:900;';
+      else if (pDist <= 12) distStyle = 'color:#d97706; font-weight:900;';
+    }
+
     const deltaObj = moneyDeltas[idx];
     const deltaHtml = deltaObj
       ? `<span class="delta-pill ${deltaObj.amount > 0 ? 'plus' : 'minus'}">${deltaObj.amount > 0 ? '+' : ''}${deltaObj.amount.toLocaleString()}万</span>`
@@ -121,11 +162,18 @@ export function updateHUD() {
     const card = document.createElement('div');
     card.className = `p-card ${isActive ? 'active' : ''}`;
     card.style.borderLeftColor = PLAYER_COLORS[idx].hex;
+    card.title = `現在: ${stName}（タップで移動）`;
+    card.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      panCameraToStation(p.stationId, true);
+    });
+    card.addEventListener('click', (e) => e.stopPropagation());
+
     const moneyColor = p.money < 0 ? '#dc2626' : '#0f172a';
     card.innerHTML = `
       <div>
         <div class="p-name">${idx + 1}番手: ${p.name} ${hasDevil ? '😈' : ''}</div>
-        <div class="p-sub">現在: ${STATIONS[p.stationId]?.name || '新宿'}</div>
+        <div class="p-sub" style="${distStyle}">${distText}</div>
       </div>
       <div style="text-align:right;">
         <div class="p-money" style="color:${moneyColor};">${p.money.toLocaleString()}万${deltaHtml}</div>
@@ -333,7 +381,7 @@ export function animateDestinationRoulette(chosenId, isFirst = false, syncId = n
         await showCutin(
           isFirst ? 'FIRST DESTINATION' : 'NEXT DESTINATION',
           `🎯 ${STATIONS[chosenId].name}駅 に決定！`,
-          '出目ピッタリで到着するとボーナス 8,000万円！',
+          `出目ピッタリで到着するとボーナス ${getGoalBonus(game.turn, game.maxTurns).toLocaleString()}万円！`,
           8,
           syncId,
           waitForAll
@@ -374,7 +422,7 @@ export function updateLabelsAndCompass(force = false) {
   const occupiedStr = game.players.map(p => p.stationId).join(',');
   const candStr = game.candidateStations.join(',');
 
-  // カメラ位置・ズーム・ゲーム状態が完全に同じなら210駅のDOM更新を丸ごとスキップ（発熱対策）
+  // カメラ位置・ズーム・ゲーム状態が完全に同じなら212駅のDOM更新を丸ごとスキップ（発熱対策）
   const stateKey = `${camTarget.x.toFixed(2)}|${camTarget.z.toFixed(2)}|${camZoom.toFixed(2)}|${w}x${h}|${game.destId}|${game.phase}|${occupiedStr}|${candStr}|${myTurn ? 1 : 0}`;
   if (!force && stateKey === lastLabelStateKey) return;
   lastLabelStateKey = stateKey;

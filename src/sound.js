@@ -166,6 +166,20 @@ class TrainSoundFX {
     this.playTone(420, 1560, 0.26, 'triangle', 0.20, 0.06);
   }
 
+
+  // ニュース速報・季節イベント・天災アラート
+  newsAlert() {
+    this.playTone(587.33, 587.33, 0.14, 'triangle', 0.24, 0);
+    this.playTone(440.00, 440.00, 0.14, 'triangle', 0.24, 0.12);
+    this.playTone(587.33, 587.33, 0.26, 'triangle', 0.26, 0.24);
+  }
+
+  // 防災・振替カード発動
+  shield() {
+    this.playTone(523.25, 783.99, 0.16, 'sine', 0.24, 0);
+    this.playTone(1046.5, 1318.51, 0.22, 'triangle', 0.24, 0.10);
+  }
+
   playByName(name) {
     if (name === 'click') this.click();
     else if (name === 'diceRoll') this.diceRoll();
@@ -177,6 +191,8 @@ class TrainSoundFX {
     else if (name === 'fanfare') this.fanfare();
     else if (name === 'devil') this.devil();
     else if (name === 'warp') this.warp();
+    else if (name === 'newsAlert') this.newsAlert();
+    else if (name === 'shield') this.shield();
   }
 }
 

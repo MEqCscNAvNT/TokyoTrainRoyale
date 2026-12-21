@@ -1,6 +1,11 @@
-import { STATIONS, STATION_IDS, PLAYER_COLORS, CARD_DEFS, getShortestDistances } from './config.js';
+import {
+  LINES, STATIONS, STATION_IDS, PLAYER_COLORS, CARD_DEFS,
+  getShortestDistances, getStationTotalPrice, formatCalendar, isLastThreeTurns, getGoalBonus
+} from './config.js';
 import { game, calcPlayerAssets } from './state.js';
-import { rebuildPropertyBuildings, panCameraToStation } from './scene3d.js';
+import {
+  rebuildPropertyBuildings, panCameraToStation, applySeasonTheme, updateSuspendedLineVisuals
+} from './scene3d.js';
 import { diceAnim, startDiceShuffle, forceHideDice } from './dice3d.js';
 import {
   setStatus, updateHUD, notifyMoneyChange, showAutoBanner, showCutin,
@@ -10,25 +15,42 @@ import { netManager } from './network.js';
 import { sfx } from './sound.js';
 
 const DEVIL_EVENTS = [
-  { text: '駅ナカ高級スイーツを爆買いした！', min: 800, max: 1400 },
-  { text: '終電を逃してタクシーで長距離移動した！', min: 1000, max: 1600 },
-  { text: 'ICカードのオートチャージを上限まで使い切った！', min: 800, max: 1200 },
-  { text: '満員電車の遅延で特急券を買い直した！', min: 900, max: 1500 }
+  { text: '駅ナカ高級スイーツを爆買いした！', min: 1500, max: 2600 },
+  { text: '終電を逃してタクシーで長距離移動した！', min: 1800, max: 2800 },
+  { text: 'ICカードのオートチャージを上限まで使い切った！', min: 1500, max: 2200 },
+  { text: '満員電車の遅延で特急券を買い直した！', min: 1600, max: 2500 }
 ];
 
 const PLUS_STATION_EVENTS = [
-  { title: '商店街の福引きで大当たり！', amount: 1500 },
-  { title: '駅前観光キャンペーンの臨時収入！', amount: 2500 },
-  { title: '落とし物を届けてお礼をもらった！', amount: 1000 },
-  { title: 'ご当地グルメ取材の謝礼を受け取った！', amount: 2000 }
+  { title: '商店街の福引きで大当たり！', amount: 2500 },
+  { title: '駅前観光キャンペーンの臨時収入！', amount: 4000 },
+  { title: '落とし物を届けてお礼をもらった！', amount: 2000 },
+  { title: 'ご当地グルメ取材の謝礼を受け取った！', amount: 3500 },
+  { title: 'SNSの駅前紹介投稿がバズった！', amount: 5000 }
 ];
 
 const MINUS_STATION_EVENTS = [
-  { title: '人混みでスリに遭ってしまった…', amount: 1200 },
-  { title: '急な通り雨で高級傘と着替えを買った…', amount: 800 },
-  { title: '駅前の高級居酒屋でついつい豪遊した…', amount: 1800 },
-  { title: '乗り過ごしで逆方向の特急に乗ってしまった…', amount: 1000 }
+  { title: '人混みでスリに遭ってしまった…', amount: 2000 },
+  { title: '急な通り雨で高級傘と着替えを買った…', amount: 1500 },
+  { title: '駅前の高級居酒屋でついつい豪遊した…', amount: 3000 },
+  { title: '乗り過ごしで逆方向の特急に乗ってしまった…', amount: 1800 }
 ];
+
+const EVENT_CARD_POOL = [
+  'express', 'express',
+  'limited',
+  'exact_move', 'exact_move',
+  'disaster_shield', 'disaster_shield',
+  'uturn',
+  'warp_yamanote', 'warp_chuo', 'warp_keio', 'warp_odakyu', 'warp_keikyu'
+];
+
+const SUSPEND_CANDIDATE_LINES = [
+  'jr_yamanote', 'jr_chuo', 'jr_keihintohoku', 'keio_main', 'odakyu_odawara', 'keikyu_main'
+];
+
+const RAIN_LINES = ['keikyu_airport', 'keikyu_main', 'jr_nambu'];
+const WEST_SNOW_X = -25;
 
 let syncSeq = 0;
 function nextSyncId(prefix) {
@@ -40,6 +62,24 @@ function emitSound(name) {
   if (netManager.isHost()) {
     netManager.broadcastEvent({ kind: 'SFX', name });
   }
+}
+
+export function syncWorldVisuals() {
+  const cal = formatCalendar(game.turn, game.maxTurns);
+  applySeasonTheme(cal.season.key);
+  const suspendedId = game.activeDisaster?.kind === 'SUSPEND_LINE'
+    ? (game.activeDisaster.lineIds?.[0] || null)
+    : null;
+  updateSuspendedLineVisuals(suspendedId);
+}
+
+function tryConsumeShield(player) {
+  const sIdx = player.cards.indexOf('disaster_shield');
+  if (sIdx !== -1) {
+    player.cards.splice(sIdx, 1);
+    return true;
+  }
+  return false;
 }
 
 export function syncBanner(theme, title, desc, durationMs = 2400, deltaMap = null) {
@@ -138,17 +178,211 @@ export async function runSyncedDestinationRoulette(isFirst = false) {
   netManager.broadcastGameState();
 }
 
-export function startTurn() {
+// 季節・ニュース速報（ブーム＆天災）・ラスト3ターン突入チェック（毎ターン開始時、1番手前のみ）
+async function runRoundNewsIfNeeded() {
+  if (game.currentPlayerIdx !== 0) return;
+
+  // 1. 既存ブーム・天災の残りターン減算（ターン1以外）
+  if (game.turn > 1) {
+    if (game.activeBoom) {
+      game.activeBoom.turnsLeft--;
+      if (game.activeBoom.turnsLeft <= 0) game.activeBoom = null;
+    }
+    if (game.activeDisaster) {
+      game.activeDisaster.turnsLeft--;
+      if (game.activeDisaster.turnsLeft <= 0) game.activeDisaster = null;
+    }
+  }
+  syncWorldVisuals();
+
+  const cal = formatCalendar(game.turn, game.maxTurns);
+  const isFeverStart = isLastThreeTurns(game.turn, game.maxTurns) && (game.maxTurns - game.turn + 1 === 3);
+
+  // 2. 季節連動ニュースの判定（初回ターンはテンポ優先でスキップ）
+  let news = null;
+  if (game.turn > 1) {
+    if (cal.month === 5) {
+      news = {
+        sub: '🌸 SPRING BOOM NEWS',
+        main: '🌸 新生活・お花見ブーム！',
+        desc: 'JR山手線・京王井の頭線の物件収益が\n次の決算まで 1.5倍 になります！（2ターン）',
+        boom: {
+          id: 'hanami', title: '🌸 山手・井の頭 1.5倍',
+          desc: '山手線・井の頭線の収益1.5倍', lineIds: ['jr_yamanote', 'keio_ino'],
+          mult: 1.5, turnsLeft: 2
+        }
+      };
+    } else if ((game.maxTurns === 6 && cal.month === 7) || (game.maxTurns !== 6 && cal.month === 8)) {
+      const r = Math.random();
+      if (r < 0.34) {
+        news = {
+          sub: '🌀 TYPHOON ALERT',
+          main: '🌀 巨大台風が東京に接近！',
+          desc: '1ターンの間、急行・特急・ワープカードが使えません。\n羽田空港駅に止まると修繕費 −3,000万円（※防災カードで回避可）',
+          disaster: {
+            id: 'typhoon', title: '🌀 台風（カード制限中）',
+            desc: '急行・特急・ワープ不可／羽田修繕費あり', kind: 'TYPHOON',
+            lineIds: [], turnsLeft: 1
+          }
+        };
+      } else if (r < 0.67) {
+        news = {
+          sub: '🌧 HEAVY RAIN ALERT',
+          main: '🌧 ゲリラ豪雨・河川増水！',
+          desc: '京急本線・空港線・JR南武線の収益が次の決算まで半減！\n該当路線に止まると足止め費 −2,000万円（※防災カードで回避可）',
+          disaster: {
+            id: 'rain', title: '🌧 豪雨（京急・南武注意）',
+            desc: '京急・南武の収益半減＆停車費', kind: 'RAIN',
+            lineIds: [...RAIN_LINES], turnsLeft: game.maxTurns === 6 ? 3 : 2
+          }
+        };
+      } else {
+        news = {
+          sub: '☀ HEATWAVE ALERT',
+          main: '☀ 猛暑・電力ひっ迫！',
+          desc: '次の決算で、都心SS・S駅（総額4.2億以上）の収益 −25%！\n代わりに郊外B駅（総額9,000万未満）の収益 ＋20%！',
+          disaster: {
+            id: 'heatwave', title: '☀ 猛暑（都心-25%／郊外+20%）',
+            desc: 'SS/S駅 -25%・郊外B駅 +20%', kind: 'HEATWAVE',
+            lineIds: [], turnsLeft: game.maxTurns === 6 ? 3 : 2
+          }
+        };
+      }
+    } else if (cal.month === 11) {
+      if (Math.random() < 0.5) {
+        news = {
+          sub: '🍁 AUTUMN BOOM NEWS',
+          main: '🍁 紅葉・行楽ブーム到来！',
+          desc: 'JR中央線・青梅線・京王高尾線・相模原線の物件収益が\n次の決算まで 1.5倍 になります！（2ターン）',
+          boom: {
+            id: 'autumn', title: '🍁 中央・高尾等 1.5倍',
+            desc: '中央・青梅・高尾・相模原 1.5倍',
+            lineIds: ['jr_chuo', 'jr_ome', 'keio_takao', 'keio_sagamihara'],
+            mult: 1.5, turnsLeft: 2
+          }
+        };
+      } else {
+        const lineId = SUSPEND_CANDIDATE_LINES[Math.floor(Math.random() * SUSPEND_CANDIDATE_LINES.length)];
+        const lineName = LINES[lineId]?.name || lineId;
+        news = {
+          sub: '⚡ SERVICE SUSPENDED',
+          main: `⚡ ${lineName} 運転見合わせ！`,
+          desc: `信号トラブルのため、1ターンだけ ${lineName} 単独区間は\n迂回が必要になります（赤い線路が目印／防災カードで通過可）。`,
+          disaster: {
+            id: 'suspend', title: `⚡ ${lineName} 見合わせ`,
+            desc: `${lineName} 単独区間は迂回`, kind: 'SUSPEND_LINE',
+            lineIds: [lineId], turnsLeft: 1
+          }
+        };
+      }
+    } else if (cal.month === 2) {
+      if (Math.random() < 0.55) {
+        news = {
+          sub: '☃ HEAVY SNOW ALERT',
+          main: '☃ 多摩・西東京で記録的大雪！',
+          desc: '2ターンの間、西東京・多摩エリアから出発すると\nサイコロの出目が最大3マスになります（※防災カードで無効）。',
+          disaster: {
+            id: 'snow', title: '☃ 西東京大雪（最大3マス）',
+            desc: '多摩エリア出発で最大3マス', kind: 'SNOW',
+            lineIds: [], areaWestX: WEST_SNOW_X, turnsLeft: 2
+          }
+        };
+      } else {
+        // 都市型地震・インフラ点検 → 復興ブーム 1.3倍
+        const deltaMap = {};
+        const lines = [];
+        let worstIdx = -1, worstLoss = 0;
+
+        game.players.forEach(p => {
+          let owned = 0;
+          STATION_IDS.forEach(sid => {
+            STATIONS[sid].properties.forEach(pr => {
+              if (pr.owner === p.idx) owned++;
+            });
+          });
+          if (owned === 0) {
+            lines.push(`${p.name}: 被害なし`);
+            return;
+          }
+          const rawFee = Math.min(6000, owned * 600);
+          if (tryConsumeShield(p)) {
+            lines.push(`${p.name}: 🛡️防災カードで回避！`);
+          } else {
+            p.money -= rawFee;
+            deltaMap[p.idx] = -rawFee;
+            lines.push(`${p.name}: 点検費 −${rawFee.toLocaleString()}万`);
+            if (rawFee > worstLoss) { worstLoss = rawFee; worstIdx = p.idx; }
+          }
+        });
+
+        // 最も負担が大きかったプレイヤーへ防災カードを1枚支給
+        let reliefNote = '';
+        if (worstIdx >= 0) {
+          game.players[worstIdx].cards.push('disaster_shield');
+          reliefNote = `\n（お見舞い：${game.players[worstIdx].name} に防災カード配布）`;
+        }
+
+        news = {
+          sub: '🏗 INFRASTRUCTURE CHECK & RECOVERY',
+          main: '🏗 都市型地震・インフラ点検！',
+          desc: `所有物件の点検費が発生（上限6,000万）。\n${lines.join(' ／ ')}${reliefNote}\n✨ 復興ブームで次の決算は全物件 1.3倍！`,
+          deltaMap,
+          boom: {
+            id: 'recovery', title: '✨ 復興ブーム 全物件1.3倍',
+            desc: '全物件の収益1.3倍', lineIds: ['ALL'], mult: 1.3, turnsLeft: 2
+          }
+        };
+      }
+    }
+  }
+
+  if (news || isFeverStart) {
+    game.phase = 'INTRO';
+    netManager.broadcastGameState();
+  }
+
+  if (news) {
+    if (news.boom) game.activeBoom = news.boom;
+    if (news.disaster) game.activeDisaster = news.disaster;
+    syncWorldVisuals();
+    updateHUD();
+    emitSound('newsAlert');
+    setStatus(`📰 ${news.main}`);
+    await syncCutinWaitAll(news.sub, news.main, news.desc, 8, news.deltaMap || null);
+  }
+
+  if (isFeverStart) {
+    emitSound('fanfare');
+    const bonus = getGoalBonus(game.turn, game.maxTurns);
+    setStatus(`🔥 ラスト3ターン突入！ゴールボーナス2倍（${bonus.toLocaleString()}万円）！`);
+    await syncCutinWaitAll(
+      'FINAL SPURT!!',
+      '🔥 ラスト3ターン突入！',
+      `ここから最終ターンまで\nゴール到着ボーナスが 2倍（${bonus.toLocaleString()}万円）になります！`,
+      7
+    );
+  }
+}
+
+export async function startTurn() {
   const p = game.players[game.currentPlayerIdx];
+  if (!p) return;
+
+  if (game.currentPlayerIdx === 0) {
+    await runRoundNewsIfNeeded();
+  }
+
   game.phase = 'IDLE';
   game.prevStationId = null;
   game.candidateStations = [];
+  syncWorldVisuals();
   panCameraToStation(p.stationId, true);
   updateHUD();
 
+  const cal = formatCalendar(game.turn, game.maxTurns);
   const distToDest = getShortestDistances(p.stationId)[game.destId];
   const devilNote = game.devilOwnerIdx === p.idx ? ' ※😈憑依中！' : '';
-  const statusText = `${p.name}の番（現在:${STATIONS[p.stationId].name} ／ 目的地 ${STATIONS[game.destId].name} まであと${distToDest}マス${devilNote}）`;
+  const statusText = `${cal.year}年${cal.month}月：${p.name}の番（目的地 ${STATIONS[game.destId]?.name || ''} まであと${distToDest}マス${devilNote}）`;
   setStatus(statusText);
 
   netManager.broadcastGameState();
@@ -173,35 +407,69 @@ export function resumeTurnAsCpu(cpu) {
   }
 }
 
-// サイコロ開始（全員の画面へ同じ3Dサイコロ・出目・効果音を同期）
-export function rollDice(count, cardIdx = -1, cardName = '') {
+// サイコロ開始（1〜6指定・雪減速・全画面同期対応）
+export function rollDice(count, cardIdx = -1, cardName = '', options = {}) {
   const p = game.players[game.currentPlayerIdx];
   if (!p) return;
   const isCpu = p.type !== 'HUMAN';
+  const forcedRolls = Array.isArray(options.forcedRolls) && options.forcedRolls.length > 0
+    ? options.forcedRolls
+    : null;
+  const autoRollImmediate = !!options.autoRollImmediate || !!forcedRolls;
+
+  // 記録的大雪による減速判定（1〜6指定カードは雪を無視！）
+  let maxDie = Number(options.maxDie) || 6;
+  if (!forcedRolls && maxDie === 6 && game.activeDisaster?.kind === 'SNOW') {
+    const st = STATIONS[p.stationId];
+    if (st && st.x <= (game.activeDisaster.areaWestX ?? WEST_SNOW_X)) {
+      if (!netManager.isGuest() && tryConsumeShield(p)) {
+        emitSound('shield');
+        const sMsg = `🛡️ ${p.name} は振替・防災カードで雪の減速を回避した！`;
+        setStatus(sMsg);
+        netManager.broadcastEvent({ kind: 'BANNER', theme: 'news', title: '🛡️ 防災カード発動！', desc: sMsg, durationMs: 1800 });
+        showAutoBanner('news', '🛡️ 防災カード発動！', sMsg, 1800);
+      } else if (!netManager.isGuest() || !p.cards.includes('disaster_shield')) {
+        maxDie = 3;
+      }
+    }
+  }
 
   game.phase = 'DICE_SHUFFLE';
   panCameraToStation(p.stationId, true);
 
   if (netManager.isGuest()) {
-    // ゲスト操作時：ホストへ開始通知（ホストが他の全プレイヤーへ DICE_SYNC SHUFFLING を中継）
-    netManager.sendPlayerAction({ type: 'BEGIN_DICE', count, cardIdx, cardName });
+    netManager.sendPlayerAction({
+      type: 'BEGIN_DICE',
+      count,
+      cardIdx,
+      cardName,
+      forcedRolls,
+      maxDie,
+      autoRollImmediate
+    });
   } else if (netManager.isHost()) {
-    const msg = cardName
-      ? `🃏 ${p.name} が「${cardName}」を使用！サイコロ×${count}を振ります！`
-      : `🎲 ${p.name} がサイコロを選択中...`;
+    const msg = forcedRolls
+      ? `🎯 ${p.name} が「${cardName}」で「${forcedRolls[0]}」を指定！`
+      : cardName
+        ? `🃏 ${p.name} が「${cardName}」を使用！サイコロ×${count}を振ります！`
+        : maxDie < 6
+          ? `☃ 大雪で減速！${p.name} がサイコロ（最大${maxDie}）を選択中...`
+          : `🎲 ${p.name} がサイコロを選択中...`;
     setStatus(msg);
     netManager.broadcastGameState();
     netManager.broadcastEvent({ kind: 'STATUS', text: msg, focusStation: p.stationId });
-    netManager.broadcastEvent({
-      kind: 'DICE_SYNC',
-      state: 'SHUFFLING',
-      count,
-      actorSlot: p.slotIndex,
-      actorName: p.name,
-      focusStation: p.stationId
-    });
+    if (!autoRollImmediate) {
+      netManager.broadcastEvent({
+        kind: 'DICE_SYNC',
+        state: 'SHUFFLING',
+        count,
+        actorSlot: p.slotIndex,
+        actorName: p.name,
+        focusStation: p.stationId
+      });
+    }
   } else if (cardName) {
-    setStatus(`🃏 ${p.name} が「${cardName}」を使用！サイコロ×${count}を振ります！`);
+    setStatus(forcedRolls ? `🎯 ${p.name} が「${cardName}」で「${forcedRolls[0]}」を指定！` : `🃏 ${p.name} が「${cardName}」を使用！`);
   }
 
   updateHUD();
@@ -218,6 +486,9 @@ export function rollDice(count, cardIdx = -1, cardName = '') {
       isController: !isCpu,
       isCpuOnHost: isCpu,
       actorName: p.name,
+      forcedRolls,
+      maxDie,
+      autoRollImmediate,
       onRollStarted: ({ count: c, rolls, total }) => {
         if (netManager.isGuest()) {
           netManager.sendPlayerAction({ type: 'DICE_ROLLING', count: c, rolls, total });
@@ -253,6 +524,29 @@ export function applyConfirmedDiceTotal(total) {
   stepMove();
 }
 
+function filterSuspendedCandidates(player, currSt, candidates) {
+  if (game.activeDisaster?.kind !== 'SUSPEND_LINE') return candidates;
+  const suspendedId = game.activeDisaster.lineIds?.[0];
+  if (!suspendedId) return candidates;
+  // 現在の駅が運転見合わせ路線のみなら脱出を許可（閉じ込め防止）
+  if (currSt.lines.length <= 1 && currSt.lines[0] === suspendedId) return candidates;
+
+  const open = candidates.filter(nid => {
+    const nextSt = STATIONS[nid];
+    if (!nextSt) return false;
+    const common = currSt.lines.filter(l => nextSt.lines.includes(l));
+    return !(common.length > 0 && common.every(l => l === suspendedId));
+  });
+
+  if (open.length === 0) return candidates; // 詰み防止フォールバック
+  if (open.length < candidates.length) {
+    if (player.cards.includes('disaster_shield')) {
+      return candidates; // 防災・振替カード所持中は全候補から選べる
+    }
+  }
+  return open;
+}
+
 function stepMove() {
   const p = game.players[game.currentPlayerIdx];
   if (game.remainingSteps <= 0) {
@@ -262,7 +556,8 @@ function stepMove() {
 
   const currSt = STATIONS[p.stationId];
   let nextCandidates = currSt.neighbors.filter(id => id !== game.prevStationId);
-  if (nextCandidates.length === 0) nextCandidates = currSt.neighbors;
+  if (nextCandidates.length === 0) nextCandidates = [...currSt.neighbors];
+  nextCandidates = filterSuspendedCandidates(p, currSt, nextCandidates);
 
   if (nextCandidates.length === 1) {
     advanceOneStep(nextCandidates[0]);
@@ -286,6 +581,25 @@ export function chooseBranch(stationId) {
   if (netManager.isGuest()) {
     netManager.sendPlayerAction({ type: 'CHOOSE_BRANCH', stationId });
     return;
+  }
+  // 運転見合わせ区間へ振替カードで強行突破した場合は1枚消費
+  const p = game.players[game.currentPlayerIdx];
+  if (p && game.activeDisaster?.kind === 'SUSPEND_LINE') {
+    const suspendedId = game.activeDisaster.lineIds?.[0];
+    const currSt = STATIONS[p.stationId];
+    const nextSt = STATIONS[stationId];
+    if (currSt && nextSt && suspendedId) {
+      const common = currSt.lines.filter(l => nextSt.lines.includes(l));
+      const isOnlySuspended = common.length > 0 && common.every(l => l === suspendedId);
+      const isEscapeOnly = currSt.lines.length <= 1 && currSt.lines[0] === suspendedId;
+      if (isOnlySuspended && !isEscapeOnly && tryConsumeShield(p)) {
+        emitSound('shield');
+        const msg = `🛡️ ${p.name} は振替・防災カードで見合わせ区間を通過！`;
+        setStatus(msg);
+        netManager.broadcastEvent({ kind: 'BANNER', theme: 'news', title: '🛡️ 振替輸送発動！', desc: msg, durationMs: 1800 });
+        showAutoBanner('news', '🛡️ 振替輸送発動！', msg, 1800);
+      }
+    }
   }
   emitSound('click');
   game.candidateStations = [];
@@ -340,8 +654,37 @@ async function onArriveStation() {
   setStatus(`🚉 ${p.name} が ${st.name}駅 に到着しました！`);
   netManager.broadcastEvent({ kind: 'PAN', stationId: p.stationId, force: true });
 
+  // 1. 豪雨・台風の停車ペナルティ（1ターン1回・防災カードで回避可）
+  if (game.activeDisaster?.kind === 'RAIN' && st.lines.some(l => RAIN_LINES.includes(l))) {
+    if (tryConsumeShield(p)) {
+      emitSound('shield');
+      await syncBanner('news', '🛡️ 防災カードで回避！', `${p.name} は豪雨の足止め費を無効化しました！`, 2000);
+    } else {
+      const fee = Math.min(Math.max(0, p.money), 2000);
+      if (fee > 0) {
+        p.money -= fee;
+        emitSound('minusEvent');
+        await syncBanner('minus', `🌧 豪雨足止め −${fee.toLocaleString()}万円`, `${p.name}：${st.name}駅周辺で増水による足止め費が発生`, 2200, { [p.idx]: -fee });
+      }
+    }
+  } else if (game.activeDisaster?.kind === 'TYPHOON' && st.id.startsWith('haneda_')) {
+    if (tryConsumeShield(p)) {
+      emitSound('shield');
+      await syncBanner('news', '🛡️ 防災カードで回避！', `${p.name} は羽田空港の台風修繕費を無効化しました！`, 2000);
+    } else {
+      const fee = Math.min(Math.max(0, p.money), 3000);
+      if (fee > 0) {
+        p.money -= fee;
+        emitSound('minusEvent');
+        await syncBanner('minus', `🌀 台風修繕費 −${fee.toLocaleString()}万円`, `${p.name}：羽田空港の設備点検費が発生`, 2200, { [p.idx]: -fee });
+      }
+    }
+  }
+
+  // 2. 目的地ゴール判定＆次の目的地抽選
   if (p.stationId === game.destId) {
-    const bonus = 8000;
+    const bonus = getGoalBonus(game.turn, game.maxTurns);
+    const feverTag = isLastThreeTurns(game.turn, game.maxTurns) ? '（🔥ラスト2倍！）' : '';
     p.money += bonus;
 
     const dists = getShortestDistances(game.destId);
@@ -354,11 +697,11 @@ async function onArriveStation() {
     updateHUD();
     emitSound('fanfare');
 
-    setStatus(`🎉 ${p.name} が目的地 ${st.name} に一番乗り！（＋8,000万円）😈は ${game.players[farthesIdx].name} へ！`);
+    setStatus(`🎉 ${p.name} が目的地 ${st.name} に一番乗り！（＋${bonus.toLocaleString()}万円）😈は ${game.players[farthesIdx].name} へ！`);
     await syncCutinWaitAll(
       'GOAL BONUS!!',
       `🎉 ${p.name} が目的地 ${st.name} に一番乗り！`,
-      `到着ボーナス ＋${bonus.toLocaleString()}万円！\n一番遠い ${game.players[farthesIdx].name} に😈が憑依！`,
+      `到着ボーナス ＋${bonus.toLocaleString()}万円${feverTag}！\n一番遠い ${game.players[farthesIdx].name} に😈が憑依！`,
       8,
       { [p.idx]: bonus },
       p.stationId
@@ -393,24 +736,23 @@ export async function triggerStationEvent(player) {
     emitSound('plusEvent');
     const msg = `✨ ${player.name}：${ev.title}（＋${ev.amount.toLocaleString()}万円）`;
     setStatus(msg);
-    await syncBanner('plus', `✨ 臨時収入 ＋${ev.amount.toLocaleString()}万円！`, `${player.name}：${ev.title}`, 2500, { [player.idx]: ev.amount });
-  } else if (r < 0.70) {
+    await syncBanner('plus', `✨ 臨時収入 ＋${ev.amount.toLocaleString()}万円！`, `${player.name}：${ev.title}`, 2400, { [player.idx]: ev.amount });
+  } else if (r < 0.65) {
     const ev = MINUS_STATION_EVENTS[Math.floor(Math.random() * MINUS_STATION_EVENTS.length)];
     player.money -= ev.amount;
     emitSound('minusEvent');
     const msg = `💀 ${player.name}：${ev.title}（−${ev.amount.toLocaleString()}万円）`;
     setStatus(msg);
-    await syncBanner('minus', `💀 ハプニング −${ev.amount.toLocaleString()}万円…`, `${player.name}：${ev.title}`, 2500, { [player.idx]: -ev.amount });
+    await syncBanner('minus', `💀 ハプニング −${ev.amount.toLocaleString()}万円…`, `${player.name}：${ev.title}`, 2400, { [player.idx]: -ev.amount });
   } else {
-    const cardKeys = Object.keys(CARD_DEFS);
-    const cardKey = cardKeys[Math.floor(Math.random() * cardKeys.length)];
+    const cardKey = EVENT_CARD_POOL[Math.floor(Math.random() * EVENT_CARD_POOL.length)];
     const cardDef = CARD_DEFS[cardKey];
     player.cards.push(cardKey);
     updateHUD();
     emitSound('plusEvent');
     const msg = `🃏 ${player.name}：「${cardDef.name}」を手に入れた！`;
     setStatus(msg);
-    await syncBanner('plus', `🃏 「${cardDef.name}」獲得！`, `${player.name}：${cardDef.desc}`, 2400);
+    await syncBanner('plus', `🃏 「${cardDef.name}」獲得！`, `${player.name}：${cardDef.desc}`, 2300);
   }
 }
 
@@ -421,7 +763,7 @@ async function checkStationMonopoly(st, ownerIdx) {
     emitSound('fanfare');
     const msg = `🎊 ${game.players[ownerIdx].name} が ${st.name}駅 を独占！（決算収益2倍）`;
     setStatus(msg);
-    await syncBanner('gold', `🎊 ${st.name}駅 独占達成！`, `${game.players[ownerIdx].name} が全物件を制覇！決算収益が2倍になります！`, 2600);
+    await syncBanner('gold', `🎊 ${st.name}駅 独占達成！`, `${game.players[ownerIdx].name} が全物件を制覇！決算収益が2倍になります！`, 2500);
   }
   return isMono;
 }
@@ -466,7 +808,7 @@ export function openStationModal(p, st) {
     item.innerHTML = `
       <div>
         <div class="prop-name">${prop.name}</div>
-        <div class="prop-meta">価格:${prop.price}万 / 収益率:${Math.round(prop.rate * 100)}% (${ownerText})</div>
+        <div class="prop-meta">価格:${prop.price.toLocaleString()}万 / 収益率:${Math.round(prop.rate * 100)}% (${ownerText})</div>
       </div>
       <button class="prop-buy-btn" ${canBuy ? '' : 'disabled'}>${prop.owner === null ? '購入' : '買収済'}</button>
     `;
@@ -485,7 +827,7 @@ export function openStationModal(p, st) {
             if (game.phase === 'STATION_ACTION' && netManager.isMyControllableTurn()) {
               openStationModal(p, st);
             }
-          }, 2650);
+          }, 2600);
         } else {
           openStationModal(p, st);
         }
@@ -502,7 +844,7 @@ export function openStationModal(p, st) {
   document.getElementById('station-modal').classList.remove('hidden');
 }
 
-export async function useCard(p, def, cardIdx = -1) {
+export async function useCard(p, def, cardIdx = -1, extra = {}) {
   if (def.type === 'DICE_2') {
     rollDice(2, cardIdx, def.name);
     return;
@@ -511,6 +853,12 @@ export async function useCard(p, def, cardIdx = -1) {
     rollDice(3, cardIdx, def.name);
     return;
   }
+  if (def.type === 'PICK_DICE') {
+    const val = Math.max(1, Math.min(6, Number(extra.pickedVal) || 1));
+    rollDice(1, cardIdx, def.name, { forcedRolls: [val], autoRollImmediate: true });
+    return;
+  }
+  if (def.type === 'PASSIVE_SHIELD') return;
 
   if (netManager.isGuest()) {
     netManager.sendPlayerAction({ type: 'USE_CARD', cardIdx });
@@ -543,7 +891,19 @@ export async function useCard(p, def, cardIdx = -1) {
 
 async function runCpuTurn(cpu) {
   const dist = getShortestDistances(cpu.stationId)[game.destId];
-  if (cpu.type !== 'CPU_1' && dist >= 8) {
+  const isTyphoon = game.activeDisaster?.kind === 'TYPHOON';
+
+  // 1〜6指定カード：ゴール圏内なら高確率でピッタリ到着を狙う
+  if (dist >= 1 && dist <= 6 && (cpu.type !== 'CPU_1' || Math.random() < 0.6)) {
+    const exactIdx = cpu.cards.indexOf('exact_move');
+    if (exactIdx !== -1) {
+      cpu.cards.splice(exactIdx, 1);
+      useCard(cpu, CARD_DEFS.exact_move, -1, { pickedVal: dist });
+      return;
+    }
+  }
+
+  if (!isTyphoon && cpu.type !== 'CPU_1' && dist >= 8) {
     const destLines = STATIONS[game.destId]?.lines || [];
     const warpIdx = cpu.cards.findIndex(c => {
       const def = CARD_DEFS[c];
@@ -602,7 +962,7 @@ export async function endTurn() {
     if (p.money <= 0) {
       const msg = `😈 満員電車デビルが空振り！（${p.name} は所持金0円）`;
       setStatus(msg);
-      await syncBanner('devil', '😈 デビル空振り！', `${p.name} はお金を持っていなかったため被害なし！`, 2400);
+      await syncBanner('devil', '😈 デビル空振り！', `${p.name} はお金を持っていなかったため被害なし！`, 2200);
     } else {
       const ev = DEVIL_EVENTS[Math.floor(Math.random() * DEVIL_EVENTS.length)];
       const rawPenalty = Math.round((ev.min + Math.random() * (ev.max - ev.min)) / 100) * 100;
@@ -610,48 +970,90 @@ export async function endTurn() {
       p.money -= penalty;
       const msg = `😈 デビル悪行（${p.name}）：${ev.text}（−${penalty.toLocaleString()}万円）`;
       setStatus(msg);
-      await syncBanner('devil', `😈 デビル悪行 −${penalty.toLocaleString()}万円！`, `${p.name}：${ev.text}`, 2600, { [p.idx]: -penalty });
+      await syncBanner('devil', `😈 デビル悪行 −${penalty.toLocaleString()}万円！`, `${p.name}：${ev.text}`, 2400, { [p.idx]: -penalty });
     }
   }
 
   game.currentPlayerIdx++;
   if (game.currentPlayerIdx >= game.players.length) {
     game.currentPlayerIdx = 0;
-    if (game.turn % 3 === 0) {
-      const gains = applyDividend();
+
+    // 決算は案①：6・9・12月は小配当(0.30倍)、3月は年度末本決算(1.0倍)
+    const cal = formatCalendar(game.turn, game.maxTurns);
+    const isFinalTurn = game.turn >= game.maxTurns;
+    const isAnnual = cal.month === 3;
+    const isQuarter = cal.month === 6 || cal.month === 9 || cal.month === 12;
+
+    if (isAnnual || isQuarter || isFinalTurn) {
+      const baseMult = isAnnual ? 1.0 : 0.30;
+      const gains = applyDividend(baseMult);
       const deltaMap = {};
       gains.forEach((g, idx) => { deltaMap[idx] = g; });
       updateHUD();
       emitSound('fanfare');
+
       const summary = game.players.map((pl, idx) => `${pl.name}:＋${gains[idx].toLocaleString()}万`).join(' ／ ');
-      setStatus(`💰 ${game.turn}ターン目 中間決算！（${summary}）`);
+      const title = isFinalTurn
+        ? (isAnnual ? `🏁 ${cal.year}年目 年度末・最終決算！` : `🏁 最終決算！（${cal.year}年${cal.month}月）`)
+        : isAnnual
+          ? `💰 ${cal.year}年目 本決算！（3月）`
+          : `💰 四半期配当！（${cal.year}年${cal.month}月）`;
+      const modNote = getDividendModNote();
+      const desc = `収益倍率：${isAnnual ? '100%（本決算）' : '30%（小配当）'} ／ 独占駅はさらに2倍！${modNote}\n${summary}`;
+
+      setStatus(`${title}（${summary}）`);
       await syncCutinWaitAll(
-        'SETTLEMENT BONUS!!',
-        `💰 ${game.turn}ターン目 中間決算！`,
-        `物件収益が振り込まれました！（独占駅は2倍）\n${summary}`,
+        isAnnual ? 'ANNUAL SETTLEMENT!!' : 'QUARTERLY DIVIDEND',
+        title,
+        desc,
         8,
         deltaMap
       );
     }
-    game.turn++;
-    if (game.turn > game.maxTurns) {
+
+    if (isFinalTurn) {
       finishGame();
       return;
     }
+    game.turn++;
   }
-  setTimeout(startTurn, 450);
+  setTimeout(startTurn, 400);
 }
 
-function applyDividend() {
+function getDividendModNote() {
+  const notes = [];
+  if (game.activeBoom) notes.push(`【${game.activeBoom.title}】`);
+  if (game.activeDisaster?.kind === 'RAIN') notes.push('【豪雨:京急/南武半減】');
+  if (game.activeDisaster?.kind === 'HEATWAVE') notes.push('【猛暑:都心-25%/郊外+20%】');
+  return notes.length > 0 ? `\n${notes.join(' ')}` : '';
+}
+
+function applyDividend(baseMult = 1.0) {
   const gains = game.players.map(() => 0);
+  const boom = game.activeBoom;
+  const dis = game.activeDisaster;
+
   STATION_IDS.forEach(id => {
     const st = STATIONS[id];
     const owners = st.properties.map(pr => pr.owner);
     const isMonopoly = owners[0] !== null && owners.every(o => o === owners[0]);
+    const stTotal = getStationTotalPrice(st);
+
+    let eventMult = 1.0;
+    if (boom && (boom.lineIds.includes('ALL') || st.lines.some(l => boom.lineIds.includes(l)))) {
+      eventMult *= boom.mult;
+    }
+    if (dis?.kind === 'RAIN' && st.lines.some(l => RAIN_LINES.includes(l))) {
+      eventMult *= 0.5;
+    } else if (dis?.kind === 'HEATWAVE') {
+      if (stTotal >= 42000) eventMult *= 0.75;
+      else if (stTotal < 9000) eventMult *= 1.20;
+    }
+
     st.properties.forEach(pr => {
       if (pr.owner !== null) {
-        const mult = isMonopoly ? 2 : 1;
-        const income = Math.round(pr.price * pr.rate * mult);
+        const monoMult = isMonopoly ? 2 : 1;
+        const income = Math.round(pr.price * pr.rate * monoMult * baseMult * eventMult);
         game.players[pr.owner].money += income;
         gains[pr.owner] += income;
       }
@@ -660,8 +1062,8 @@ function applyDividend() {
   return gains;
 }
 
+// 最終決算は endTurn() 側で1回のみ実施済み（二重決算防止）
 function finishGame() {
-  applyDividend();
   game.phase = 'GAME_OVER';
   emitSound('fanfare');
   netManager.broadcastGameState();

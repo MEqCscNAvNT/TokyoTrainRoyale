@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LINES, STATIONS, STATION_IDS, PLAYER_COLORS } from './config.js';
+import { LINES, STATIONS, STATION_IDS, PLAYER_COLORS, SEASON_THEMES } from './config.js';
 import { game } from './state.js';
 
 export const isMobileDevice =
@@ -45,7 +45,7 @@ if (!isMobileDevice) {
 }
 scene.add(dirLight);
 
-// 広域210駅対応ジオラマ大地（軽量 Lambert マテリアル）
+// 広域212駅対応ジオラマ大地（軽量 Lambert マテリアル）
 const ground = new THREE.Mesh(
   new THREE.BoxGeometry(150, 1, 110),
   new THREE.MeshLambertMaterial({ color: 0xa7f3d0 })
@@ -104,6 +104,10 @@ scene.add(takaoMountain);
 
 export const stationLabels = {};
 const buildingGroup = new THREE.Group();
+const railEdges = [];
+const suspendedRailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+let currentSeasonKey = 'spring';
+let currentSuspendedLineId = null;
 scene.add(buildingGroup);
 
 // 建物用共有ジオメトリ・マテリアル（再構築時のメモリリーク防止）
@@ -140,11 +144,15 @@ export function buildMapMeshes(onSelectBranch) {
       const dx = s2.x - s1.x;
       const dz = s2.z - s1.z;
       const len = Math.hypot(dx, dz);
-      const rail = new THREE.Mesh(railGeo, getRailMat(color));
+      const commonLines = s1.lines.filter(l => s2.lines.includes(l));
+      const origMat = getRailMat(color);
+      const rail = new THREE.Mesh(railGeo, origMat);
       rail.scale.z = len;
       rail.position.set((s1.x + s2.x) / 2, 0.08, (s1.z + s2.z) / 2);
       rail.rotation.y = Math.atan2(dx, dz);
+      rail.userData = { origMat, commonLines };
       scene.add(rail);
+      railEdges.push(rail);
     });
   });
 
@@ -221,7 +229,7 @@ export function rebuildPropertyBuildings() {
     s.properties.forEach((prop, idx) => {
       if (prop.owner === null) return;
       const mat = sharedBuildingMats[prop.owner] || sharedBuildingMats[0];
-      const h = 0.55 + (prop.price / 3000) * 0.45;
+      const h = Math.min(3.4, 0.42 + Math.sqrt(prop.price / 1000) * 0.40);
       const bMesh = new THREE.Mesh(sharedBuildingGeo, mat);
       bMesh.scale.y = h;
       const angle = (idx * Math.PI * 0.65) + 0.4;
@@ -298,4 +306,27 @@ export function setupCameraControls() {
     }
   }, { passive: true });
   container.addEventListener('touchend', () => { pinchDist = 0; });
+}
+
+export function applySeasonTheme(seasonKey) {
+  const theme = SEASON_THEMES[seasonKey] || SEASON_THEMES.spring;
+  if (currentSeasonKey === theme.key) return;
+  currentSeasonKey = theme.key;
+  scene.background.setHex(theme.sky);
+  ground.material.color.setHex(theme.ground);
+  cityPlate.material.color.setHex(theme.plate);
+  document.body.style.background = theme.bodyBg;
+}
+
+export function updateSuspendedLineVisuals(suspendedLineId) {
+  const nextId = suspendedLineId || null;
+  if (currentSuspendedLineId === nextId) return;
+  currentSuspendedLineId = nextId;
+  for (let i = 0; i < railEdges.length; i++) {
+    const rail = railEdges[i];
+    const cl = rail.userData.commonLines;
+    const isBlocked = !!nextId && cl.length > 0 && cl.every(l => l === nextId);
+    rail.material = isBlocked ? suspendedRailMat : rail.userData.origMat;
+    rail.position.y = isBlocked ? 0.13 : 0.08;
+  }
 }

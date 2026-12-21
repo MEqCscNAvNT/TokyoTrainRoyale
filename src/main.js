@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { STATIONS, PLAYER_COLORS, CARD_DEFS, loadMasterData } from './config.js';
+import { STATIONS, PLAYER_COLORS, CARD_DEFS, INITIAL_MONEY, loadMasterData } from './config.js';
 import { game, calcPlayerAssets } from './state.js';
 import {
   isMobileDevice, scene, camera, renderer, CAM_OFFSET_Y, CAM_OFFSET_Z, camTarget, camDesiredTarget, camZoom,
@@ -16,7 +16,7 @@ import {
 } from './ui.js';
 import {
   startTurn, rollDice, applyConfirmedDiceTotal, chooseBranch, useCard, endTurn,
-  triggerStationEvent, executeBuyProperty, openStationModal,
+  triggerStationEvent, executeBuyProperty, openStationModal, syncWorldVisuals,
   runSyncedTurnOrderRoulette, runSyncedDestinationRoulette, resumeTurnAsCpu
 } from './gameLoop.js';
 import { netManager } from './network.js';
@@ -118,9 +118,14 @@ document.getElementById('btn-start-game').addEventListener('click', async () => 
   sfx.init();
   sfx.click();
   game.maxTurns = parseInt(document.getElementById('opt-turns').value, 10);
+  game.turn = 1;
   game.players = [];
   game.destId = null;
+  game.devilOwnerIdx = -1;
+  game.activeBoom = null;
+  game.activeDisaster = null;
   game.phase = 'INTRO';
+  syncWorldVisuals();
   const initialWarps = ['warp_yamanote', 'warp_keio', 'warp_odakyu', 'warp_keikyu', 'warp_chuo'];
 
   for (let i = 0; i < 4; i++) {
@@ -136,8 +141,8 @@ document.getElementById('btn-start-game').addEventListener('click', async () => 
       name: rawName || fallbackName,
       type: val,
       stationId: 'shinjuku',
-      money: 15000,
-      cards: ['express', randomWarp, 'uturn']
+      money: INITIAL_MONEY,
+      cards: ['express', 'exact_move', randomWarp, 'uturn']
     });
   }
 
@@ -324,6 +329,9 @@ netManager.onLobbyUpdated = () => {
 netManager.onStartMatch = () => {
   game.phase = 'INTRO';
   game.destId = null;
+  game.activeBoom = null;
+  game.activeDisaster = null;
+  syncWorldVisuals();
   document.getElementById('lobby-modal').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   invalidateLabelCache();
@@ -350,7 +358,10 @@ netManager.onRemoteState = (st) => {
   game.devilOwnerIdx = st.devilOwnerIdx;
   game.remainingSteps = st.remainingSteps;
   game.candidateStations = st.candidateStations || [];
+  game.activeBoom = st.activeBoom || null;
+  game.activeDisaster = st.activeDisaster || null;
   game.players = st.players || [];
+  syncWorldVisuals();
 
   while (playerMeshes.length < game.players.length) {
     playerMeshes.push(createTrainMesh(PLAYER_COLORS[playerMeshes.length].num));
@@ -372,6 +383,7 @@ netManager.onRemoteState = (st) => {
   }
   if (game.phase !== 'IDLE') {
     document.getElementById('card-modal').classList.add('hidden');
+    document.getElementById('pick-dice-modal').classList.add('hidden');
   }
 
   updateHUD();
@@ -456,27 +468,48 @@ netManager.onGuestAction = async (act) => {
       currP.cards.splice(act.cardIdx, 1);
     }
     const count = Math.max(1, Math.min(3, act.count || 1));
-    game.phase = 'DICE_SHUFFLE';
+    const hasForced = Array.isArray(act.forcedRolls) && act.forcedRolls.length > 0;
+    const isImmediate = !!act.autoRollImmediate || hasForced;
+    if (!hasForced && game.activeDisaster?.kind === 'SNOW') {
+      const gst = STATIONS[currP.stationId];
+      if (gst && gst.x <= (game.activeDisaster.areaWestX ?? -25)) {
+        const shIdx = currP.cards.indexOf('disaster_shield');
+        if (shIdx !== -1) {
+          currP.cards.splice(shIdx, 1);
+          sfx.shield();
+          const sMsg = `🛡️ ${currP.name} は振替・防災カードで雪の減速を回避した！`;
+          setStatus(sMsg);
+          showAutoBanner('news', '🛡️ 防災カード発動！', sMsg, 1800);
+          netManager.broadcastEvent({ kind: 'SFX', name: 'shield' });
+          netManager.broadcastEvent({ kind: 'BANNER', theme: 'news', title: '🛡️ 防災カード発動！', desc: sMsg, durationMs: 1800 });
+        }
+      }
+    }
+    game.phase = isImmediate ? 'ROLLING' : 'DICE_SHUFFLE';
     panCameraToStation(currP.stationId, true);
 
-    const msg = act.cardName
-      ? `🃏 ${currP.name} が「${act.cardName}」を使用！サイコロ×${count}を選択中...`
-      : `🎲 ${currP.name} がサイコロを選択中...`;
+    const msg = hasForced
+      ? `🎯 ${currP.name} が「${act.cardName || '1〜6指定カード'}」で「${act.forcedRolls[0]}」を指定！`
+      : act.cardName
+        ? `🃏 ${currP.name} が「${act.cardName}」を使用！サイコロ×${count}を選択中...`
+        : `🎲 ${currP.name} がサイコロを選択中...`;
     setStatus(msg);
     updateHUD();
-    startSpectatorDiceShuffle(count, currP.name);
+    if (!isImmediate) {
+      startSpectatorDiceShuffle(count, currP.name);
+      netManager.broadcastEvent({
+        kind: 'DICE_SYNC',
+        state: 'SHUFFLING',
+        count,
+        actorSlot: currP.slotIndex,
+        actorName: currP.name,
+        focusStation: currP.stationId
+      }, act.senderSlot);
+    }
 
     netManager.broadcastGameState();
     netManager.broadcastEvent({ kind: 'STATUS', text: msg, focusStation: currP.stationId });
-    netManager.broadcastEvent({
-      kind: 'DICE_SYNC',
-      state: 'SHUFFLING',
-      count,
-      actorSlot: currP.slotIndex,
-      actorName: currP.name,
-      focusStation: currP.stationId
-    }, act.senderSlot);
-  } else if (act.type === 'DICE_ROLLING' && (game.phase === 'DICE_SHUFFLE' || game.phase === 'IDLE')) {
+  } else if (act.type === 'DICE_ROLLING' && (game.phase === 'DICE_SHUFFLE' || game.phase === 'IDLE' || game.phase === 'ROLLING')) {
     const count = Math.max(1, Math.min(3, act.count || 1));
     const rolls = Array.isArray(act.rolls) && act.rolls.length > 0 ? act.rolls : [1];
     const total = Number(act.total) || rolls.reduce((a, b) => a + b, 0);
@@ -527,9 +560,14 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
   sfx.init();
   sfx.click();
   game.maxTurns = netManager.maxTurns;
+  game.turn = 1;
   game.players = [];
   game.destId = null;
+  game.devilOwnerIdx = -1;
+  game.activeBoom = null;
+  game.activeDisaster = null;
   game.phase = 'INTRO';
+  syncWorldVisuals();
   const initialWarps = ['warp_yamanote', 'warp_keio', 'warp_odakyu', 'warp_keikyu', 'warp_chuo'];
 
   netManager.lobbySlots.forEach((slotObj) => {
@@ -541,8 +579,8 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
       name: slotObj.name,
       type: slotObj.type === 'human' ? 'HUMAN' : slotObj.type.toUpperCase(),
       stationId: 'shinjuku',
-      money: 15000,
-      cards: ['express', randomWarp, 'uturn']
+      money: INITIAL_MONEY,
+      cards: ['express', 'exact_move', randomWarp, 'uturn']
     });
   });
 
@@ -655,7 +693,8 @@ document.getElementById('btn-station-done').addEventListener('click', (e) => {
   endTurn();
 });
 
-// カードモーダル
+// カードモーダル＆1〜6指定ピッカー
+let pendingPickCardIdx = -1;
 const btnCards = document.getElementById('btn-cards');
 btnCards.addEventListener('pointerdown', (e) => e.stopPropagation());
 btnCards.addEventListener('click', (e) => {
@@ -664,6 +703,7 @@ btnCards.addEventListener('click', (e) => {
   sfx.init();
   sfx.click();
   const p = game.players[game.currentPlayerIdx];
+  const isTyphoon = game.activeDisaster?.kind === 'TYPHOON';
   const list = document.getElementById('card-list');
   list.innerHTML = '';
   if (p.cards.length === 0) {
@@ -671,6 +711,10 @@ btnCards.addEventListener('click', (e) => {
   } else {
     p.cards.forEach((cKey, idx) => {
       const def = CARD_DEFS[cKey];
+      if (!def) return;
+      const isPassive = def.type === 'PASSIVE_SHIELD';
+      const blockedByTyphoon = isTyphoon && (def.type === 'DICE_2' || def.type === 'DICE_3' || def.type === 'LINE_WARP');
+      const btnText = isPassive ? '自動防御' : blockedByTyphoon ? '台風停止' : '使用';
       const row = document.createElement('div');
       row.className = 'prop-item';
       row.innerHTML = `
@@ -678,20 +722,28 @@ btnCards.addEventListener('click', (e) => {
           <div class="prop-name">${def.name}</div>
           <div class="prop-meta">${def.desc}</div>
         </div>
-        <button class="prop-buy-btn">使用</button>
+        <button class="prop-buy-btn" ${(isPassive || blockedByTyphoon) ? 'disabled' : ''}>${btnText}</button>
       `;
       const useBtn = row.querySelector('button');
-      useBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
-      useBtn.addEventListener('click', async (ev) => {
-        ev.stopPropagation();
-        sfx.click();
-        const isDiceCard = def.type === 'DICE_2' || def.type === 'DICE_3';
-        if (!netManager.isGuest() || isDiceCard) {
-          p.cards.splice(idx, 1);
-        }
-        document.getElementById('card-modal').classList.add('hidden');
-        await useCard(p, def, idx);
-      });
+      if (!isPassive && !blockedByTyphoon) {
+        useBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+        useBtn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          sfx.click();
+          if (def.type === 'PICK_DICE') {
+            pendingPickCardIdx = idx;
+            document.getElementById('card-modal').classList.add('hidden');
+            document.getElementById('pick-dice-modal').classList.remove('hidden');
+            return;
+          }
+          const isDiceCard = def.type === 'DICE_2' || def.type === 'DICE_3';
+          if (!netManager.isGuest() || isDiceCard) {
+            p.cards.splice(idx, 1);
+          }
+          document.getElementById('card-modal').classList.add('hidden');
+          await useCard(p, def, idx);
+        });
+      }
       list.appendChild(row);
     });
   }
@@ -701,6 +753,29 @@ document.getElementById('btn-card-close').addEventListener('click', (e) => {
   e.stopPropagation();
   sfx.click();
   document.getElementById('card-modal').classList.add('hidden');
+});
+
+document.querySelectorAll('.pick-dice-btn').forEach(btn => {
+  btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+  btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (pendingPickCardIdx < 0 || game.phase !== 'IDLE' || !netManager.isMyControllableTurn()) return;
+    sfx.init();
+    sfx.click();
+    const val = parseInt(btn.dataset.val, 10);
+    const p = game.players[game.currentPlayerIdx];
+    const idx = pendingPickCardIdx;
+    pendingPickCardIdx = -1;
+    p.cards.splice(idx, 1);
+    document.getElementById('pick-dice-modal').classList.add('hidden');
+    await useCard(p, CARD_DEFS.exact_move, idx, { pickedVal: val });
+  });
+});
+document.getElementById('btn-pick-dice-cancel').addEventListener('click', (e) => {
+  e.stopPropagation();
+  sfx.click();
+  pendingPickCardIdx = -1;
+  document.getElementById('pick-dice-modal').classList.add('hidden');
 });
 
 // 描画ループ（スマホは30fps制限・バックグラウンド停止・Vector3使い回しで発熱低減）
