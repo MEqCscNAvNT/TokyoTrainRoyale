@@ -1,7 +1,7 @@
 import { STATIONS, STATION_IDS, PLAYER_COLORS, CARD_DEFS, getShortestDistances } from './config.js';
 import { game, calcPlayerAssets } from './state.js';
 import { rebuildPropertyBuildings, panCameraToStation } from './scene3d.js';
-import { startDiceShuffle } from './dice3d.js';
+import { diceAnim, startDiceShuffle, forceHideDice } from './dice3d.js';
 import {
   setStatus, updateHUD, notifyMoneyChange, showAutoBanner, showCutin,
   closeCutinBySyncId, pickNextDestinationId, animateTurnOrderRoulette, animateDestinationRoulette
@@ -42,7 +42,7 @@ function emitSound(name) {
   }
 }
 
-function syncBanner(theme, title, desc, durationMs = 2400, deltaMap = null) {
+export function syncBanner(theme, title, desc, durationMs = 2400, deltaMap = null) {
   if (deltaMap) {
     Object.entries(deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
   }
@@ -51,7 +51,6 @@ function syncBanner(theme, title, desc, durationMs = 2400, deltaMap = null) {
   return showAutoBanner(theme, title, desc, durationMs);
 }
 
-// 全体カットイン：全員がタップするかタイムアウトするまでホストが待ってから次へ進む
 export async function syncCutinWaitAll(sub, main, desc, timeoutSec = 8, deltaMap = null, focusStation = null) {
   if (deltaMap) {
     Object.entries(deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
@@ -80,7 +79,6 @@ export async function syncCutinWaitAll(sub, main, desc, timeoutSec = 8, deltaMap
   await localShow;
 }
 
-// 順番決めルーレット（ホストが抽選 → 全員同時にルーレット再生＆全員確認待ち）
 export async function runSyncedTurnOrderRoulette() {
   const shuffled = [...game.players];
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -107,7 +105,6 @@ export async function runSyncedTurnOrderRoulette() {
     return;
   }
 
-  // ルーレット演出(約1.2秒) + 確認待ち(8秒) の合計でタイムアウトを設定
   const barrier = netManager.beginCutinAckBarrier(syncId, 10);
   const localAnim = animateTurnOrderRoulette(orderedNames, syncId, true);
   await barrier;
@@ -115,7 +112,6 @@ export async function runSyncedTurnOrderRoulette() {
   await localAnim;
 }
 
-// 目的地ルーレット（ホストが抽選 → 全員同時にルーレット再生＆全員確認待ち）
 export async function runSyncedDestinationRoulette(isFirst = false) {
   const chosenId = pickNextDestinationId();
   const isMulti = netManager.isHost() && netManager.getConnectedHumanSlots().length > 1;
@@ -163,10 +159,11 @@ export function startTurn() {
   }
 }
 
-// 現在の手番プレイヤーが途中切断した際、CPU代打で安全に再開する
 export function resumeTurnAsCpu(cpu) {
   if (netManager.isGuest()) return;
-  if (game.phase === 'IDLE' || game.phase === 'DICE_SHUFFLE') {
+  if (game.phase === 'IDLE' || game.phase === 'DICE_SHUFFLE' || game.phase === 'ROLLING') {
+    forceHideDice();
+    netManager.broadcastEvent({ kind: 'DICE_SYNC', state: 'HIDDEN' });
     setTimeout(() => runCpuTurn(cpu), 600);
   } else if (game.phase === 'SELECT_BRANCH') {
     const chosen = chooseCpuBranch(cpu, game.candidateStations, game.remainingSteps);
@@ -176,30 +173,76 @@ export function resumeTurnAsCpu(cpu) {
   }
 }
 
-// サイコロ開始（cardIdx >= 0 の場合はカード消費もホスト側へ同時通知）
-export function rollDice(count, cardIdx = -1) {
+// サイコロ開始（全員の画面へ同じ3Dサイコロ・出目・効果音を同期）
+export function rollDice(count, cardIdx = -1, cardName = '') {
+  const p = game.players[game.currentPlayerIdx];
+  if (!p) return;
+  const isCpu = p.type !== 'HUMAN';
+
   game.phase = 'DICE_SHUFFLE';
+  panCameraToStation(p.stationId, true);
 
   if (netManager.isGuest()) {
-    // ホスト側も DICE_SHUFFLE に遷移させることで、古い IDLE 状態による上書きを防止
-    netManager.sendPlayerAction({ type: 'BEGIN_DICE', count, cardIdx });
+    // ゲスト操作時：ホストへ開始通知（ホストが他の全プレイヤーへ DICE_SYNC SHUFFLING を中継）
+    netManager.sendPlayerAction({ type: 'BEGIN_DICE', count, cardIdx, cardName });
   } else if (netManager.isHost()) {
+    const msg = cardName
+      ? `🃏 ${p.name} が「${cardName}」を使用！サイコロ×${count}を振ります！`
+      : `🎲 ${p.name} がサイコロを選択中...`;
+    setStatus(msg);
     netManager.broadcastGameState();
+    netManager.broadcastEvent({ kind: 'STATUS', text: msg, focusStation: p.stationId });
+    netManager.broadcastEvent({
+      kind: 'DICE_SYNC',
+      state: 'SHUFFLING',
+      count,
+      actorSlot: p.slotIndex,
+      actorName: p.name,
+      focusStation: p.stationId
+    });
+  } else if (cardName) {
+    setStatus(`🃏 ${p.name} が「${cardName}」を使用！サイコロ×${count}を振ります！`);
   }
 
   updateHUD();
-  startDiceShuffle(count, (total) => {
-    emitSound('diceRoll');
-    if (netManager.isGuest()) {
-      netManager.sendPlayerAction({ type: 'DICE_RESULT', total });
-      return;
+  startDiceShuffle(
+    count,
+    (total) => {
+      if (netManager.isGuest()) {
+        netManager.sendPlayerAction({ type: 'DICE_RESULT', total });
+        return;
+      }
+      applyConfirmedDiceTotal(total);
+    },
+    {
+      isController: !isCpu,
+      isCpuOnHost: isCpu,
+      actorName: p.name,
+      onRollStarted: ({ count: c, rolls, total }) => {
+        if (netManager.isGuest()) {
+          netManager.sendPlayerAction({ type: 'DICE_ROLLING', count: c, rolls, total });
+        } else if (netManager.isHost()) {
+          netManager.broadcastEvent({
+            kind: 'DICE_SYNC',
+            state: 'ROLLING',
+            count: c,
+            rolls,
+            total,
+            actorSlot: p.slotIndex,
+            actorName: p.name
+          });
+        }
+      }
     }
-    applyConfirmedDiceTotal(total);
-  });
+  );
 }
 
 export function applyConfirmedDiceTotal(total) {
   if (netManager.isGuest()) return;
+  if (diceAnim.state !== 'HIDDEN') {
+    forceHideDice();
+    netManager.broadcastEvent({ kind: 'DICE_SYNC', state: 'HIDDEN' });
+  }
   const p = game.players[game.currentPlayerIdx];
   const msg = `🎲 ${p.name} は「${total}」を出した！移動開始！`;
   setStatus(msg);
@@ -257,8 +300,10 @@ async function advanceOneStep(nextId) {
   game.remainingSteps--;
   emitSound('trainStep');
   panCameraToStation(nextId, false);
-  setStatus(`🚃 ${p.name} 移動中…（${STATIONS[nextId].name} ／ 残り ${game.remainingSteps} マス）`, false);
+  const moveMsg = `🚃 ${p.name} 移動中…（${STATIONS[nextId].name} ／ 残り ${game.remainingSteps} マス）`;
+  setStatus(moveMsg, false);
   netManager.broadcastGameState();
+  netManager.broadcastEvent({ kind: 'STATUS_NOLOG', text: moveMsg });
   netManager.broadcastEvent({ kind: 'PAN', stationId: nextId, force: false });
 
   if (game.devilOwnerIdx === p.idx) {
@@ -295,7 +340,6 @@ async function onArriveStation() {
   setStatus(`🚉 ${p.name} が ${st.name}駅 に到着しました！`);
   netManager.broadcastEvent({ kind: 'PAN', stationId: p.stationId, force: true });
 
-  // 1. ピタッとゴール判定＆次の目的地抽選（全員確認待ち）
   if (p.stationId === game.destId) {
     const bonus = 8000;
     p.money += bonus;
@@ -328,7 +372,6 @@ async function onArriveStation() {
   game.phase = 'STATION_ACTION';
   netManager.broadcastGameState();
 
-  // 2. 現在の駅の操作（物件購入 or 駅イベント）
   if (p.type === 'HUMAN') {
     if (netManager.isMyControllableTurn()) {
       openStationModal(p, st);
@@ -398,7 +441,7 @@ export async function executeBuyProperty(playerIdx, propIdx) {
   rebuildPropertyBuildings();
   updateHUD();
   netManager.broadcastGameState();
-  netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+  netManager.broadcastEvent({ kind: 'STATUS', text: msg, deltaMap: { [p.idx]: -prop.price } });
   return await checkStationMonopoly(st, p.idx);
 }
 
@@ -422,8 +465,8 @@ export function openStationModal(p, st) {
     const canBuy = prop.owner === null && p.money >= prop.price;
     item.innerHTML = `
       <div>
-        <div style="font-weight:bold; font-size:13px;">${prop.name}</div>
-        <div style="font-size:11px; color:#64748b;">価格:${prop.price}万 / 収益率:${Math.round(prop.rate * 100)}% (${ownerText})</div>
+        <div class="prop-name">${prop.name}</div>
+        <div class="prop-meta">価格:${prop.price}万 / 収益率:${Math.round(prop.rate * 100)}% (${ownerText})</div>
       </div>
       <button class="prop-buy-btn" ${canBuy ? '' : 'disabled'}>${prop.owner === null ? '購入' : '買収済'}</button>
     `;
@@ -438,7 +481,6 @@ export function openStationModal(p, st) {
         const becameMono = st.properties.every(pr => pr.owner === p.idx);
         if (becameMono) {
           document.getElementById('station-modal').classList.add('hidden');
-          // 独占後はそのままイベントを引くかターン終了できるよう再表示は少し遅らせるかモーダル更新
           setTimeout(() => {
             if (game.phase === 'STATION_ACTION' && netManager.isMyControllableTurn()) {
               openStationModal(p, st);
@@ -449,11 +491,10 @@ export function openStationModal(p, st) {
         }
         return;
       }
-      const becameMono = await executeBuyProperty(p.idx, propIdx);
+      await executeBuyProperty(p.idx, propIdx);
       if (game.phase === 'STATION_ACTION') {
         openStationModal(p, st);
       }
-      void becameMono;
     });
     list.appendChild(item);
   });
@@ -463,11 +504,11 @@ export function openStationModal(p, st) {
 
 export async function useCard(p, def, cardIdx = -1) {
   if (def.type === 'DICE_2') {
-    rollDice(2, cardIdx);
+    rollDice(2, cardIdx, def.name);
     return;
   }
   if (def.type === 'DICE_3') {
-    rollDice(3, cardIdx);
+    rollDice(3, cardIdx, def.name);
     return;
   }
 
@@ -482,8 +523,7 @@ export async function useCard(p, def, cardIdx = -1) {
     const msg = `🔄 ${p.name} はUターンカードを使用！直前の駅へ逆戻りできます`;
     setStatus(msg);
     updateHUD();
-    netManager.broadcastGameState();
-    netManager.broadcastEvent({ kind: 'STATUS', text: msg });
+    await syncBanner('plus', '🔄 Uターンカード発動！', msg, 1800);
   } else if (def.type === 'LINE_WARP') {
     const targets = STATION_IDS.filter(id =>
       id !== p.stationId && STATIONS[id].lines.some(l => l.startsWith(def.linePrefix))
@@ -519,7 +559,6 @@ async function runCpuTurn(cpu) {
     const expIdx = cpu.cards.findIndex(c => c === 'express' || c === 'limited');
     if (expIdx !== -1) {
       const cKey = cpu.cards.splice(expIdx, 1)[0];
-      setStatus(`🃏 ${cpu.name} が「${CARD_DEFS[cKey].name}」を使用！`);
       useCard(cpu, CARD_DEFS[cKey]);
       return;
     }

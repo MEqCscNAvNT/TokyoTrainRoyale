@@ -1,16 +1,42 @@
 import * as THREE from 'three';
 import { STATIONS, STATION_IDS, PLAYER_COLORS, getShortestDistances } from './config.js';
 import { game, calcPlayerAssets } from './state.js';
-import { camera, camZoom, stationLabels, panCameraToStation } from './scene3d.js';
+import { camera, camTarget, camZoom, stationLabels, panCameraToStation } from './scene3d.js';
 import { netManager } from './network.js';
 
 const actionLogs = [];
 const moneyDeltas = {};
 let activeBannerCloser = null;
-let activeCutinCtrl = null; // { syncId, forceClose }
+let activeCutinCtrl = null;
+
+// ラベル描画負荷削減用キャッシュ
+let cachedDestId = null;
+let cachedDestDists = null;
+let lastLabelStateKey = '';
+let lastSortKey = '';
+let sortedLabelItems = [];
+const labelCache = {};
+let compassVisibleCache = false;
+let compassTextCache = '';
+let compassPosCache = '';
+
+function getCachedDestDists(destId) {
+  if (!destId || !STATIONS[destId]) return null;
+  if (cachedDestId !== destId) {
+    cachedDestId = destId;
+    cachedDestDists = getShortestDistances(destId);
+  }
+  return cachedDestDists;
+}
+
+export function invalidateLabelCache() {
+  lastLabelStateKey = '';
+  lastSortKey = '';
+}
 
 export function setStatus(text, recordLog = true) {
-  document.getElementById('status-msg').textContent = text;
+  const el = document.getElementById('status-msg');
+  if (el && el.textContent !== text) el.textContent = text;
   if (recordLog && text) {
     actionLogs.unshift(`[${game.turn}T] ${text}`);
     if (actionLogs.length > 12) actionLogs.pop();
@@ -77,11 +103,10 @@ export function updateActionGuide() {
 export function updateHUD() {
   document.getElementById('turn-display').textContent = `${game.turn} / ${game.maxTurns} ターン`;
   const currP = game.players[game.currentPlayerIdx];
-  const distToDest = (currP && game.destId && STATIONS[game.destId])
-    ? (getShortestDistances(currP.stationId)[game.destId] ?? '?')
-    : '?';
+  const destDists = getCachedDestDists(game.destId);
+  const distToDest = (currP && destDists) ? (destDists[currP.stationId] ?? '?') : '?';
   const destName = STATIONS[game.destId]?.name || '抽選中...';
-  document.getElementById('dest-display').textContent = `🎯 目的地: ${destName}${STATIONS[game.destId] ? ` (残${distToDest}マス)` : ''}`;
+  document.getElementById('dest-display').textContent = `🎯 目的地: ${destName}${destDists ? ` (残${distToDest}マス)` : ''}`;
 
   const grid = document.getElementById('players-grid');
   grid.innerHTML = '';
@@ -99,22 +124,24 @@ export function updateHUD() {
     const moneyColor = p.money < 0 ? '#dc2626' : '#0f172a';
     card.innerHTML = `
       <div>
-        <div style="font-weight:900;">${idx + 1}番手: ${p.name} ${hasDevil ? '😈' : ''}</div>
-        <div style="color:#64748b; font-size:10px;">現在: ${STATIONS[p.stationId]?.name || '新宿'}</div>
+        <div class="p-name">${idx + 1}番手: ${p.name} ${hasDevil ? '😈' : ''}</div>
+        <div class="p-sub">現在: ${STATIONS[p.stationId]?.name || '新宿'}</div>
       </div>
       <div style="text-align:right;">
         <div class="p-money" style="color:${moneyColor};">${p.money.toLocaleString()}万${deltaHtml}</div>
-        <div style="font-size:10px; color:#b45309; font-weight:bold;">総:${calcPlayerAssets(idx).toLocaleString()}万</div>
+        <div class="p-total">総:${calcPlayerAssets(idx).toLocaleString()}万</div>
       </div>
     `;
     grid.appendChild(card);
   });
 
   const controls = document.getElementById('turn-controls');
-  if (netManager.isMyControllableTurn() && (game.phase === 'IDLE' || game.phase === 'DICE_SHUFFLE')) {
+  if (currP) {
+    document.getElementById('btn-cards').textContent = `🃏 カード (${currP.cards.length})`;
+  }
+  if (netManager.isMyControllableTurn() && game.phase === 'IDLE') {
     controls.style.opacity = '1';
     controls.style.pointerEvents = 'auto';
-    document.getElementById('btn-cards').textContent = `🃏 カード (${currP.cards.length})`;
   } else {
     controls.style.opacity = '0.45';
     controls.style.pointerEvents = 'none';
@@ -153,15 +180,12 @@ export function showAutoBanner(theme, title, desc, durationMs = 2500) {
   });
 }
 
-// 外部（ホストからの CUTIN_DONE 通知）でカットインを強制クローズする
 export function closeCutinBySyncId(syncId) {
   if (activeCutinCtrl && (!syncId || activeCutinCtrl.syncId === syncId)) {
     activeCutinCtrl.forceClose();
   }
 }
 
-// 全体イベント用カットイン
-// waitForAll=true（オンライン時）の場合は、自分がタップしてもホストから全員完了通知が来るか時間切れまで待機表示
 export function showCutin(sub, main, desc, timeoutSec = 8, syncId = null, waitForAll = false) {
   if (activeCutinCtrl) activeCutinCtrl.forceClose();
 
@@ -226,7 +250,6 @@ export function showCutin(sub, main, desc, timeoutSec = 8, syncId = null, waitFo
   });
 }
 
-// 順番決めルーレット演出（全員同時再生用：結果配列 orderedNames を受け取って再生）
 export function animateTurnOrderRoulette(orderedNames, syncId = null, waitForAll = false) {
   return new Promise(resolve => {
     const overlay = document.getElementById('cutin-overlay');
@@ -266,7 +289,6 @@ export function animateTurnOrderRoulette(orderedNames, syncId = null, waitForAll
   });
 }
 
-// 目的地抽選ロジック（ホスト・オフライン専用）
 export function pickNextDestinationId() {
   const refPlayer = game.players[Math.floor(Math.random() * game.players.length)];
   const dists = getShortestDistances(refPlayer ? refPlayer.stationId : 'shinjuku');
@@ -284,7 +306,6 @@ export function pickNextDestinationId() {
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-// 目的地ルーレット演出（全員同時再生用：確定済みの chosenId を受け取って再生）
 export function animateDestinationRoulette(chosenId, isFirst = false, syncId = null, waitForAll = false) {
   return new Promise(resolve => {
     const overlay = document.getElementById('cutin-overlay');
@@ -325,88 +346,117 @@ export function animateDestinationRoulette(chosenId, isFirst = false, syncId = n
 
 const tempVec = new THREE.Vector3();
 const compassEl = document.getElementById('dest-compass');
+const OFFSETS_MOBILE = [
+  { dx: 0,  dy: -8 },
+  { dx: 0,  dy: 26 },
+  { dx: 36, dy: 8 },
+  { dx: -36, dy: 8 }
+];
+const OFFSETS_DESKTOP = [
+  { dx: 0,  dy: -10 },
+  { dx: 0,  dy: 36 },
+  { dx: 52, dy: 10 },
+  { dx: -52, dy: 10 }
+];
 
-export function updateLabelsAndCompass() {
-  const w = window.innerWidth, h = window.innerHeight;
-  const occupiedStations = new Set(game.players.map(p => p.stationId));
+function hideLabel(id, label) {
+  const cache = labelCache[id];
+  if (!cache || cache.visible !== false) {
+    label.style.display = 'none';
+    labelCache[id] = { visible: false };
+  }
+}
+
+export function updateLabelsAndCompass(force = false) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
   const myTurn = netManager.isMyControllableTurn();
-  const destDists = (game.candidateStations.length > 0 && game.destId && STATIONS[game.destId])
-    ? getShortestDistances(game.destId)
-    : null;
+  const occupiedStr = game.players.map(p => p.stationId).join(',');
+  const candStr = game.candidateStations.join(',');
 
-  const items = STATION_IDS.map(id => {
-    const s = STATIONS[id];
-    const isDest = id === game.destId;
-    const isCand = game.candidateStations.includes(id);
-    const isOccupied = occupiedStations.has(id);
-    let priority = s.rank === 'S' ? 30 : s.rank === 'A' ? 20 : 10;
-    if (isOccupied) priority += 40;
-    if (isDest) priority += 80;
-    if (isCand) priority += 100;
-    return { id, s, isDest, isCand, isOccupied, priority };
-  }).sort((a, b) => b.priority - a.priority);
+  // カメラ位置・ズーム・ゲーム状態が完全に同じなら210駅のDOM更新を丸ごとスキップ（発熱対策）
+  const stateKey = `${camTarget.x.toFixed(2)}|${camTarget.z.toFixed(2)}|${camZoom.toFixed(2)}|${w}x${h}|${game.destId}|${game.phase}|${occupiedStr}|${candStr}|${myTurn ? 1 : 0}`;
+  if (!force && stateKey === lastLabelStateKey) return;
+  lastLabelStateKey = stateKey;
 
+  const isDesktop = w >= 768;
+  const charW = isDesktop ? 15 : 11;
+  const padW = isDesktop ? 22 : 14;
+  const estH = isDesktop ? 28 : 21;
+  const offsets = isDesktop ? OFFSETS_DESKTOP : OFFSETS_MOBILE;
+  const zoomHideNonS = isDesktop ? 2.35 : 2.0;
+  const zoomHideB = isDesktop ? 1.55 : 1.35;
+
+  const sortKey = `${game.destId}|${occupiedStr}|${candStr}`;
+  if (sortKey !== lastSortKey || sortedLabelItems.length === 0) {
+    lastSortKey = sortKey;
+    const occupiedSet = new Set(game.players.map(p => p.stationId));
+    const candSet = new Set(game.candidateStations);
+    sortedLabelItems = STATION_IDS.map(id => {
+      const s = STATIONS[id];
+      const isDest = id === game.destId;
+      const isCand = candSet.has(id);
+      const isOccupied = occupiedSet.has(id);
+      let priority = s.rank === 'S' ? 30 : s.rank === 'A' ? 20 : 10;
+      if (isOccupied) priority += 40;
+      if (isDest) priority += 80;
+      if (isCand) priority += 100;
+      return { id, s, isDest, isCand, isOccupied, priority };
+    }).sort((a, b) => b.priority - a.priority);
+  }
+
+  const destDists = game.candidateStations.length > 0 ? getCachedDestDists(game.destId) : null;
   const placedRects = [];
-  const OFFSETS = [
-    { dx: 0,  dy: -8 },
-    { dx: 0,  dy: 26 },
-    { dx: 34, dy: 8 },
-    { dx: -34, dy: 8 }
-  ];
 
-  for (const item of items) {
-    const { id, s, isDest, isCand, isOccupied } = item;
+  for (let i = 0; i < sortedLabelItems.length; i++) {
+    const { id, s, isDest, isCand, isOccupied } = sortedLabelItems[i];
     const label = stationLabels[id];
     if (!label) continue;
 
-    label.classList.toggle('dest', isDest);
-    label.classList.toggle('candidate', isCand && myTurn);
-    if (isCand && myTurn) {
-      const d = destDists ? (destDists[id] ?? '?') : '?';
-      label.textContent = `${s.name} (残${d})`;
-    } else {
-      label.textContent = isDest ? `🎯${s.name}` : s.name;
-    }
-
-    if (camZoom > 2.0 && s.rank !== 'S' && !isDest && !isCand && !isOccupied) {
-      label.style.opacity = '0';
-      label.style.pointerEvents = 'none';
+    if (camZoom > zoomHideNonS && s.rank !== 'S' && !isDest && !isCand && !isOccupied) {
+      hideLabel(id, label);
       continue;
     }
-    if (camZoom > 1.35 && s.rank === 'B' && !isDest && !isCand && !isOccupied) {
-      label.style.opacity = '0';
-      label.style.pointerEvents = 'none';
+    if (camZoom > zoomHideB && s.rank === 'B' && !isDest && !isCand && !isOccupied) {
+      hideLabel(id, label);
       continue;
     }
 
     tempVec.set(s.x, 0.35, s.z);
     tempVec.project(camera);
-    const baseX = (tempVec.x * 0.5 + 0.5) * w;
-    const baseY = (-tempVec.y * 0.5 + 0.5) * h;
+    const baseX = Math.round((tempVec.x * 0.5 + 0.5) * w);
+    const baseY = Math.round((-tempVec.y * 0.5 + 0.5) * h);
 
-    if (baseX < -80 || baseX > w + 80 || baseY < -50 || baseY > h + 50) {
-      label.style.opacity = '0';
+    if (baseX < -100 || baseX > w + 100 || baseY < -60 || baseY > h + 60) {
+      hideLabel(id, label);
       continue;
     }
 
-    const estW = label.textContent.length * 11 + 14;
-    const estH = 20;
+    const showCand = isCand && myTurn;
+    const text = showCand
+      ? `${s.name} (残${destDists ? (destDists[id] ?? '?') : '?'})`
+      : (isDest ? `🎯${s.name}` : s.name);
+
+    const estW = text.length * charW + padW;
     let chosenPos = null;
 
-    for (const off of OFFSETS) {
-      const cx = baseX + off.dx;
-      const cy = baseY + off.dy;
+    for (let k = 0; k < offsets.length; k++) {
+      const cx = baseX + offsets[k].dx;
+      const cy = baseY + offsets[k].dy;
       const rect = {
         left: cx - estW / 2,
         right: cx + estW / 2,
         top: cy - estH,
         bottom: cy
       };
-
-      const collides = placedRects.some(r =>
-        !(rect.right < r.left || rect.left > r.right || rect.bottom < r.top || rect.top > r.bottom)
-      );
-
+      let collides = false;
+      for (let r = 0; r < placedRects.length; r++) {
+        const pr = placedRects[r];
+        if (!(rect.right < pr.left || rect.left > pr.right || rect.bottom < pr.top || rect.top > pr.bottom)) {
+          collides = true;
+          break;
+        }
+      }
       if (!collides) {
         chosenPos = { cx, cy, rect };
         break;
@@ -415,19 +465,26 @@ export function updateLabelsAndCompass() {
 
     if (chosenPos || isDest || isCand) {
       const finalX = chosenPos ? chosenPos.cx : baseX;
-      const finalY = chosenPos ? chosenPos.cy : baseY - 8;
+      const finalY = chosenPos ? chosenPos.cy : baseY - (isDesktop ? 10 : 8);
       if (chosenPos) placedRects.push(chosenPos.rect);
 
-      label.style.opacity = '1';
-      label.style.pointerEvents = (isCand && myTurn) ? 'auto' : 'none';
-      label.style.left = `${finalX}px`;
-      label.style.top = `${finalY}px`;
+      const prev = labelCache[id];
+      const pe = showCand ? 'auto' : 'none';
+      if (!prev || !prev.visible) label.style.display = 'block';
+      if (!prev || prev.dest !== isDest) label.classList.toggle('dest', isDest);
+      if (!prev || prev.cand !== showCand) label.classList.toggle('candidate', showCand);
+      if (!prev || prev.text !== text) label.textContent = text;
+      if (!prev || prev.pe !== pe) label.style.pointerEvents = pe;
+      if (!prev || prev.x !== finalX || prev.y !== finalY) {
+        label.style.transform = `translate3d(${finalX}px, ${finalY}px, 0) translate(-50%, -100%)`;
+      }
+      labelCache[id] = { visible: true, dest: isDest, cand: showCand, text, pe, x: finalX, y: finalY };
     } else {
-      label.style.opacity = '0';
-      label.style.pointerEvents = 'none';
+      hideLabel(id, label);
     }
   }
 
+  // 画面外目的地コンパス
   const destSt = STATIONS[game.destId];
   if (destSt && game.phase !== 'LOBBY') {
     tempVec.set(destSt.x, 1.0, destSt.z);
@@ -435,27 +492,41 @@ export function updateLabelsAndCompass() {
     const sx = (tempVec.x * 0.5 + 0.5) * w;
     const sy = (-tempVec.y * 0.5 + 0.5) * h;
 
-    const marginX = 75, marginYTop = 140, marginYBot = 130;
+    const marginX = isDesktop ? 95 : 75;
+    const marginYTop = isDesktop ? 155 : 140;
+    const marginYBot = isDesktop ? 150 : 130;
     const isOffscreen = sx < marginX || sx > w - marginX || sy < marginYTop || sy > h - marginYBot;
 
     if (isOffscreen) {
-      compassEl.classList.remove('hidden');
       const angle = Math.atan2(sy - h / 2, sx - w / 2);
-      const clampedX = Math.max(marginX, Math.min(w - marginX, sx));
-      const clampedY = Math.max(marginYTop, Math.min(h - marginYBot, sy));
+      const clampedX = Math.round(Math.max(marginX, Math.min(w - marginX, sx)));
+      const clampedY = Math.round(Math.max(marginYTop, Math.min(h - marginYBot, sy)));
 
       let arrow = '➡';
       if (angle >= -Math.PI * 0.75 && angle < -Math.PI * 0.25) arrow = '⬆';
       else if (angle >= Math.PI * 0.25 && angle < Math.PI * 0.75) arrow = '⬇';
       else if (Math.abs(angle) >= Math.PI * 0.75) arrow = '⬅';
 
-      compassEl.style.left = `${clampedX}px`;
-      compassEl.style.top = `${clampedY}px`;
-      compassEl.textContent = `${arrow} 🎯${destSt.name}`;
-    } else {
+      const cText = `${arrow} 🎯${destSt.name}`;
+      const cPos = `${clampedX},${clampedY}`;
+      if (!compassVisibleCache) {
+        compassEl.classList.remove('hidden');
+        compassVisibleCache = true;
+      }
+      if (compassPosCache !== cPos) {
+        compassEl.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, -50%)`;
+        compassPosCache = cPos;
+      }
+      if (compassTextCache !== cText) {
+        compassEl.textContent = cText;
+        compassTextCache = cText;
+      }
+    } else if (compassVisibleCache) {
       compassEl.classList.add('hidden');
+      compassVisibleCache = false;
     }
-  } else {
+  } else if (compassVisibleCache) {
     compassEl.classList.add('hidden');
+    compassVisibleCache = false;
   }
 }

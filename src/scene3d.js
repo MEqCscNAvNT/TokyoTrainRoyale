@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { LINES, STATIONS, STATION_IDS, PLAYER_COLORS } from './config.js';
 import { game } from './state.js';
 
+export const isMobileDevice =
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.matchMedia('(hover: none)').matches);
+
 export const container = document.getElementById('canvas-container');
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbae6fd);
@@ -16,77 +20,84 @@ export let camZoom = 1.0;
 camera.position.set(camTarget.x, CAM_OFFSET_Y * camZoom, camTarget.z + CAM_OFFSET_Z * camZoom);
 camera.lookAt(camTarget);
 
-export const renderer = new THREE.WebGLRenderer({ antialias: true });
+export const renderer = new THREE.WebGLRenderer({
+  antialias: !isMobileDevice,
+  powerPreference: isMobileDevice ? 'low-power' : 'default'
+});
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.25 : 2));
+renderer.shadowMap.enabled = !isMobileDevice;
 container.appendChild(renderer.domElement);
 
 scene.add(new THREE.AmbientLight(0xffffff, 0.95));
 const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
 dirLight.position.set(18, 42, 22);
-dirLight.castShadow = true;
+dirLight.castShadow = !isMobileDevice;
+if (!isMobileDevice) {
+  dirLight.shadow.mapSize.set(1024, 1024);
+  dirLight.shadow.camera.near = 5;
+  dirLight.shadow.camera.far = 140;
+  const d = 65;
+  dirLight.shadow.camera.left = -d;
+  dirLight.shadow.camera.right = d;
+  dirLight.shadow.camera.top = d;
+  dirLight.shadow.camera.bottom = -d;
+}
 scene.add(dirLight);
 
-// 広域210駅（1.35倍スケール）対応ジオラマ大地（千葉・埼玉・神奈川まで含む関東平野ベース）
+// 広域210駅対応ジオラマ大地（軽量 Lambert マテリアル）
 const ground = new THREE.Mesh(
   new THREE.BoxGeometry(150, 1, 110),
-  new THREE.MeshStandardMaterial({ color: 0xa7f3d0, roughness: 0.85 })
+  new THREE.MeshLambertMaterial({ color: 0xa7f3d0 })
 );
 ground.position.set(-20, -0.55, 2);
-ground.receiveShadow = true;
+ground.receiveShadow = !isMobileDevice;
 scene.add(ground);
 
 // 山手線内・都心エリアプレート
 const cityPlate = new THREE.Mesh(
-  new THREE.CylinderGeometry(14.5, 15.0, 0.12, 36),
-  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 })
+  new THREE.CylinderGeometry(14.5, 15.0, 0.12, isMobileDevice ? 24 : 36),
+  new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })
 );
 cityPlate.position.set(3.5, 0.01, -1.5);
-cityPlate.receiveShadow = true;
+cityPlate.receiveShadow = !isMobileDevice;
 scene.add(cityPlate);
 
-// 東京湾（千葉・総武線側を陸地として残し、東京駅〜品川〜羽田の南東側だけを海にする）
+// 東京湾・荒川・多摩川
 const bayGroup = new THREE.Group();
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25 });
+const waterMat = new THREE.MeshLambertMaterial({ color: 0x38bdf8 });
 
-// 1. 東京湾奥部（新橋・品川・羽田の東側〜千葉の西岸の間）
 const innerBay = new THREE.Mesh(new THREE.BoxGeometry(22, 0.16, 36), waterMat);
 innerBay.position.set(22, -0.02, 18);
-innerBay.rotation.y = 0.28; // 東京湾の海岸線に合わせて少し傾ける
+innerBay.rotation.y = 0.28;
 bayGroup.add(innerBay);
 
-// 2. 東京湾南部（羽田空港のさらに南東側へ広がる海）
 const southBay = new THREE.Mesh(new THREE.BoxGeometry(55, 0.16, 34), waterMat);
 southBay.position.set(26, -0.02, 42);
 bayGroup.add(southBay);
-
 scene.add(bayGroup);
 
-// 荒川（北千住〜平井・新小岩付近を流れる川）
 const arakawa = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 34), waterMat);
 arakawa.position.set(24.5, 0.0, -8);
 arakawa.rotation.y = -0.22;
 scene.add(arakawa);
 
-// 多摩川（羽田〜六郷土手〜登戸〜立川付近の都県境を流れる川）
 const tamagawa = new THREE.Mesh(new THREE.BoxGeometry(68, 0.14, 1.0), waterMat);
 tamagawa.position.set(-24, 0.0, 15.5);
 tamagawa.rotation.y = -0.36;
 scene.add(tamagawa);
 
-// 皇居緑地
+// 皇居緑地・高尾山
 const parkMesh = new THREE.Mesh(
-  new THREE.CylinderGeometry(2.6, 2.8, 0.22, 20),
-  new THREE.MeshStandardMaterial({ color: 0x22c55e })
+  new THREE.CylinderGeometry(2.6, 2.8, 0.22, 16),
+  new THREE.MeshLambertMaterial({ color: 0x22c55e })
 );
 parkMesh.position.set(6.5, 0.04, 0.5);
 scene.add(parkMesh);
 
-// 高尾山
 const takaoMountain = new THREE.Mesh(
-  new THREE.ConeGeometry(4.2, 3.4, 12),
-  new THREE.MeshStandardMaterial({ color: 0x16a34a })
+  new THREE.ConeGeometry(4.2, 3.4, 10),
+  new THREE.MeshLambertMaterial({ color: 0x16a34a })
 );
 takaoMountain.position.set(-76, 1.6, 2.0);
 scene.add(takaoMountain);
@@ -95,9 +106,23 @@ export const stationLabels = {};
 const buildingGroup = new THREE.Group();
 scene.add(buildingGroup);
 
+// 建物用共有ジオメトリ・マテリアル（再構築時のメモリリーク防止）
+const sharedBuildingGeo = new THREE.BoxGeometry(0.26, 1, 0.26);
+const sharedBuildingMats = PLAYER_COLORS.map(c => new THREE.MeshLambertMaterial({ color: c.num }));
+
 export function buildMapMeshes(onSelectBranch) {
   const labelsLayer = document.getElementById('labels-layer');
   const drawnEdges = new Set();
+
+  // 線路用共有ジオメトリ＆色別マテリアル
+  const railGeo = new THREE.BoxGeometry(0.20, 0.11, 1);
+  const railMats = {};
+  const getRailMat = (colorHex) => {
+    if (!railMats[colorHex]) {
+      railMats[colorHex] = new THREE.MeshLambertMaterial({ color: colorHex });
+    }
+    return railMats[colorHex];
+  };
 
   STATION_IDS.forEach(id => {
     const s1 = STATIONS[id];
@@ -115,33 +140,43 @@ export function buildMapMeshes(onSelectBranch) {
       const dx = s2.x - s1.x;
       const dz = s2.z - s1.z;
       const len = Math.hypot(dx, dz);
-      const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(0.20, 0.11, len),
-        new THREE.MeshStandardMaterial({ color })
-      );
+      const rail = new THREE.Mesh(railGeo, getRailMat(color));
+      rail.scale.z = len;
       rail.position.set((s1.x + s2.x) / 2, 0.08, (s1.z + s2.z) / 2);
       rail.rotation.y = Math.atan2(dx, dz);
       scene.add(rail);
     });
   });
 
+  // 駅ノード用共有ジオメトリ・マテリアル
+  const seg = isMobileDevice ? 12 : 18;
+  const stationGeos = {
+    S: new THREE.CylinderGeometry(0.48, 0.528, 0.22, seg),
+    A: new THREE.CylinderGeometry(0.36, 0.396, 0.22, seg),
+    B: new THREE.CylinderGeometry(0.25, 0.275, 0.22, seg)
+  };
+  const rimGeos = {
+    S: new THREE.TorusGeometry(0.48, 0.035, 6, seg),
+    A: new THREE.TorusGeometry(0.36, 0.035, 6, seg),
+    B: new THREE.TorusGeometry(0.25, 0.035, 6, seg)
+  };
+  const stMatMajor = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const stMatMinor = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+  const rimMatMajor = new THREE.MeshBasicMaterial({ color: 0xd97706 });
+  const rimMatMinor = new THREE.MeshBasicMaterial({ color: 0x64748b });
+
   STATION_IDS.forEach(id => {
     const s = STATIONS[id];
     const isMajor = s.rank === 'S' || s.rank === 'A';
-    const radius = s.rank === 'S' ? 0.48 : s.rank === 'A' ? 0.36 : 0.25;
-    const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius, radius * 1.1, 0.22, 20),
-      new THREE.MeshStandardMaterial({ color: isMajor ? 0xffffff : 0xf1f5f9 })
-    );
+    const rKey = s.rank === 'S' ? 'S' : s.rank === 'A' ? 'A' : 'B';
+
+    const mesh = new THREE.Mesh(stationGeos[rKey], isMajor ? stMatMajor : stMatMinor);
     mesh.position.set(s.x, 0.13, s.z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    mesh.castShadow = !isMobileDevice;
+    mesh.receiveShadow = !isMobileDevice;
     scene.add(mesh);
 
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(radius, 0.035, 8, 20),
-      new THREE.MeshBasicMaterial({ color: isMajor ? 0xd97706 : 0x64748b })
-    );
+    const rim = new THREE.Mesh(rimGeos[rKey], isMajor ? rimMatMajor : rimMatMinor);
     rim.rotation.x = Math.PI / 2;
     rim.position.set(s.x, 0.24, s.z);
     scene.add(rim);
@@ -149,6 +184,7 @@ export function buildMapMeshes(onSelectBranch) {
     const label = document.createElement('div');
     label.className = `station-label ${isMajor ? 'major' : ''}`;
     label.textContent = s.name;
+    label.style.display = 'none';
     label.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       if (game.phase === 'SELECT_BRANCH' && game.candidateStations.includes(id)) {
@@ -162,15 +198,16 @@ export function buildMapMeshes(onSelectBranch) {
 
 // 目的地マーカー
 export const destGroup = new THREE.Group();
+destGroup.visible = false;
 export const destMarker = new THREE.Mesh(
   new THREE.OctahedronGeometry(0.65, 0),
-  new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xef4444, emissiveIntensity: 0.5 })
+  new THREE.MeshLambertMaterial({ color: 0xdc2626, emissive: 0xef4444, emissiveIntensity: 0.45 })
 );
 destMarker.position.y = 1.5;
 destGroup.add(destMarker);
 
 const destBeam = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.16, 0.48, 3.6, 16),
+  new THREE.CylinderGeometry(0.16, 0.48, 3.6, 12),
   new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.38 })
 );
 destBeam.position.y = 1.8;
@@ -183,15 +220,13 @@ export function rebuildPropertyBuildings() {
     const s = STATIONS[id];
     s.properties.forEach((prop, idx) => {
       if (prop.owner === null) return;
-      const color = PLAYER_COLORS[prop.owner].num;
+      const mat = sharedBuildingMats[prop.owner] || sharedBuildingMats[0];
       const h = 0.55 + (prop.price / 3000) * 0.45;
-      const bMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.26, h, 0.26),
-        new THREE.MeshStandardMaterial({ color })
-      );
+      const bMesh = new THREE.Mesh(sharedBuildingGeo, mat);
+      bMesh.scale.y = h;
       const angle = (idx * Math.PI * 0.65) + 0.4;
       bMesh.position.set(s.x + Math.cos(angle) * 0.62, h / 2 + 0.05, s.z + Math.sin(angle) * 0.62);
-      bMesh.castShadow = true;
+      bMesh.castShadow = !isMobileDevice;
       buildingGroup.add(bMesh);
     });
   });
@@ -200,19 +235,20 @@ export function rebuildPropertyBuildings() {
 export const playerMeshes = [];
 export const devilMesh = new THREE.Mesh(
   new THREE.ConeGeometry(0.35, 0.8, 8),
-  new THREE.MeshStandardMaterial({ color: 0x7e22ce, emissive: 0x6b21a8 })
+  new THREE.MeshLambertMaterial({ color: 0x7e22ce, emissive: 0x6b21a8 })
 );
 devilMesh.visible = false;
 scene.add(devilMesh);
 
+const sharedTrainGeo = new THREE.BoxGeometry(0.46, 0.42, 0.80);
 export function createTrainMesh(colorHex) {
   const g = new THREE.Group();
   const body = new THREE.Mesh(
-    new THREE.BoxGeometry(0.46, 0.42, 0.80),
-    new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3 })
+    sharedTrainGeo,
+    new THREE.MeshLambertMaterial({ color: colorHex })
   );
   body.position.y = 0.35;
-  body.castShadow = true;
+  body.castShadow = !isMobileDevice;
   g.add(body);
   scene.add(g);
   return g;

@@ -2,14 +2,17 @@ import * as THREE from 'three';
 import { STATIONS, PLAYER_COLORS, CARD_DEFS, loadMasterData } from './config.js';
 import { game, calcPlayerAssets } from './state.js';
 import {
-  scene, camera, renderer, CAM_OFFSET_Y, CAM_OFFSET_Z, camTarget, camDesiredTarget, camZoom,
+  isMobileDevice, scene, camera, renderer, CAM_OFFSET_Y, CAM_OFFSET_Z, camTarget, camDesiredTarget, camZoom,
   buildMapMeshes, destGroup, destMarker, playerMeshes, devilMesh, createTrainMesh,
   rebuildPropertyBuildings, panCameraToStation, setCamZoom, setupCameraControls
 } from './scene3d.js';
-import { diceAnim, stopAndRollDice, updateDiceAnimation } from './dice3d.js';
+import {
+  diceAnim, startSpectatorDiceShuffle, playSpectatorDiceRoll, stopAndRollDice, forceHideDice, updateDiceAnimation
+} from './dice3d.js';
 import {
   setStatus, updateHUD, openLogModal, notifyMoneyChange, showAutoBanner, showCutin,
-  closeCutinBySyncId, animateTurnOrderRoulette, animateDestinationRoulette, updateLabelsAndCompass
+  closeCutinBySyncId, animateTurnOrderRoulette, animateDestinationRoulette,
+  invalidateLabelCache, updateLabelsAndCompass
 } from './ui.js';
 import {
   startTurn, rollDice, applyConfirmedDiceTotal, chooseBranch, useCard, endTurn,
@@ -19,7 +22,7 @@ import {
 import { netManager } from './network.js';
 import { sfx } from './sound.js';
 
-// モード切替タブ（オフライン / オンライン）
+// モード切替タブ
 const tabOffline = document.getElementById('tab-offline');
 const tabOnline = document.getElementById('tab-online');
 const panelOffline = document.getElementById('panel-offline');
@@ -51,7 +54,7 @@ tabOnline.addEventListener('click', () => {
   switchModeTab('ONLINE');
 });
 
-// 4桁ルーム番号生成＆招待URL (?room=1234) 自動検出
+// 4桁ルーム番号生成＆招待URL検出
 const inputRoomCode = document.getElementById('input-room-code');
 function generateRandomRoomCode() {
   return String(Math.floor(1000 + Math.random() * 9000));
@@ -151,7 +154,7 @@ document.getElementById('btn-start-game').addEventListener('click', async () => 
   startTurn();
 });
 
-// ================= PeerJS スター型WebRTC オンライン対戦ロビー =================
+// ================= PeerJS オンライン対戦ロビー =================
 const entryStatusBox = document.getElementById('entry-status-box');
 const entryStatusText = document.getElementById('entry-status-text');
 const btnOnlineEntry = document.getElementById('btn-online-entry');
@@ -181,7 +184,7 @@ function renderOnlineLobbyMembers() {
           <span class="slot-dot" style="background:${PLAYER_COLORS[idx].hex};"></span>
           <span style="font-weight:900; font-size:13px;">${idx + 1}P: ${slotObj.name} ${isMe ? '(あなた)' : ''}</span>
         </div>
-        <span style="font-size:11px; font-weight:bold; color:${idx === 0 ? '#d97706' : '#059669'};">
+        <span style="font-size:12px; font-weight:bold; color:${idx === 0 ? '#d97706' : '#059669'};">
           ${idx === 0 ? '👑 ホスト' : '✅ 参加中'}
         </span>
       `;
@@ -189,7 +192,7 @@ function renderOnlineLobbyMembers() {
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="slot-dot" style="background:${PLAYER_COLORS[idx].hex}; opacity:0.5;"></span>
-          <span style="font-size:12px; color:#64748b; font-weight:bold;">${idx + 1}P 空き枠</span>
+          <span style="font-size:13px; color:#64748b; font-weight:bold;">${idx + 1}P 空き枠</span>
         </div>
         <select data-slot="${idx}">
           <option value="off" ${slotObj.type === 'off' ? 'selected' : ''}>なし (募集中)</option>
@@ -209,7 +212,7 @@ function renderOnlineLobbyMembers() {
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="slot-dot" style="background:${PLAYER_COLORS[idx].hex}; opacity:0.4;"></span>
-          <span style="font-size:12px; color:#64748b;">${idx + 1}P: ${slotObj.type === 'off' ? '募集中...' : slotObj.name}</span>
+          <span style="font-size:13px; color:#64748b;">${idx + 1}P: ${slotObj.type === 'off' ? '募集中...' : slotObj.name}</span>
         </div>
       `;
     }
@@ -323,15 +326,19 @@ netManager.onStartMatch = () => {
   game.destId = null;
   document.getElementById('lobby-modal').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
+  invalidateLabelCache();
 };
 
 netManager.onRemoteState = (st) => {
   const prevPhase = game.phase;
-  const isLocalDiceActive = diceAnim.state === 'SHUFFLING' || diceAnim.state === 'ROLLING';
+  const isLocalDiceController = diceAnim.isController && (diceAnim.state === 'SHUFFLING' || diceAnim.state === 'ROLLING');
 
-  // ゲスト自身がサイコロをシャッフル／回転中の間は、古い IDLE 状態で phase を巻き戻さない
-  if (isLocalDiceActive && st.phase === 'IDLE') {
-    game.phase = 'DICE_SHUFFLE';
+  if (st.phase === 'MOVING' && diceAnim.state !== 'HIDDEN') {
+    forceHideDice();
+  }
+
+  if (isLocalDiceController && (st.phase === 'IDLE' || st.phase === 'DICE_SHUFFLE' || st.phase === 'ROLLING')) {
+    game.phase = diceAnim.state === 'SHUFFLING' ? 'DICE_SHUFFLE' : 'ROLLING';
   } else {
     game.phase = st.phase;
   }
@@ -360,7 +367,6 @@ netManager.onRemoteState = (st) => {
     rebuildPropertyBuildings();
   }
 
-  // フェーズが変わったら不要なモーダルを安全に閉じる
   if (game.phase !== 'STATION_ACTION') {
     document.getElementById('station-modal').classList.add('hidden');
   }
@@ -404,6 +410,20 @@ netManager.onRemoteEvent = async (ev) => {
     closeCutinBySyncId(ev.syncId);
     return;
   }
+  if (ev.kind === 'DICE_SYNC') {
+    if (ev.focusStation) panCameraToStation(ev.focusStation, true);
+    if (ev.state === 'HIDDEN') {
+      forceHideDice();
+      return;
+    }
+    if (ev.actorSlot === netManager.localSlot) return;
+    if (ev.state === 'SHUFFLING') {
+      startSpectatorDiceShuffle(ev.count || 1, ev.actorName || '');
+    } else if (ev.state === 'ROLLING') {
+      playSpectatorDiceRoll(ev.count || 1, ev.rolls || [1], ev.total || 1, ev.actorName || '');
+    }
+    return;
+  }
   if (ev.deltaMap) {
     Object.entries(ev.deltaMap).forEach(([idx, val]) => notifyMoneyChange(Number(idx), val));
   }
@@ -411,11 +431,14 @@ netManager.onRemoteEvent = async (ev) => {
     panCameraToStation(ev.focusStation, true);
   }
   if (ev.kind === 'STATUS') {
-    setStatus(ev.text);
+    setStatus(ev.text, true);
+  } else if (ev.kind === 'STATUS_NOLOG') {
+    setStatus(ev.text, false);
   } else if (ev.kind === 'BANNER') {
     setStatus(ev.desc);
     await showAutoBanner(ev.theme, ev.title, ev.desc, ev.durationMs || 2400);
   } else if (ev.kind === 'CUTIN_SYNC') {
+    setStatus(ev.main);
     await showCutin(ev.sub, ev.main, ev.desc, ev.timeoutSec || 8, ev.syncId, !!ev.waitForAll);
   } else if (ev.kind === 'ROULETTE_ORDER') {
     await animateTurnOrderRoulette(ev.orderedNames || [], ev.syncId, !!ev.waitForAll);
@@ -432,13 +455,44 @@ netManager.onGuestAction = async (act) => {
     if (typeof act.cardIdx === 'number' && act.cardIdx >= 0 && act.cardIdx < currP.cards.length) {
       currP.cards.splice(act.cardIdx, 1);
     }
+    const count = Math.max(1, Math.min(3, act.count || 1));
     game.phase = 'DICE_SHUFFLE';
-    const msg = `🎲 ${currP.name} がサイコロ（×${act.count || 1}）を振っています...`;
+    panCameraToStation(currP.stationId, true);
+
+    const msg = act.cardName
+      ? `🃏 ${currP.name} が「${act.cardName}」を使用！サイコロ×${count}を選択中...`
+      : `🎲 ${currP.name} がサイコロを選択中...`;
     setStatus(msg);
     updateHUD();
+    startSpectatorDiceShuffle(count, currP.name);
+
     netManager.broadcastGameState();
-    netManager.broadcastEvent({ kind: 'STATUS', text: msg });
-  } else if (act.type === 'DICE_RESULT' && (game.phase === 'DICE_SHUFFLE' || game.phase === 'IDLE')) {
+    netManager.broadcastEvent({ kind: 'STATUS', text: msg, focusStation: currP.stationId });
+    netManager.broadcastEvent({
+      kind: 'DICE_SYNC',
+      state: 'SHUFFLING',
+      count,
+      actorSlot: currP.slotIndex,
+      actorName: currP.name,
+      focusStation: currP.stationId
+    }, act.senderSlot);
+  } else if (act.type === 'DICE_ROLLING' && (game.phase === 'DICE_SHUFFLE' || game.phase === 'IDLE')) {
+    const count = Math.max(1, Math.min(3, act.count || 1));
+    const rolls = Array.isArray(act.rolls) && act.rolls.length > 0 ? act.rolls : [1];
+    const total = Number(act.total) || rolls.reduce((a, b) => a + b, 0);
+    game.phase = 'ROLLING';
+    playSpectatorDiceRoll(count, rolls, total, currP.name);
+    netManager.broadcastGameState();
+    netManager.broadcastEvent({
+      kind: 'DICE_SYNC',
+      state: 'ROLLING',
+      count,
+      rolls,
+      total,
+      actorSlot: currP.slotIndex,
+      actorName: currP.name
+    }, act.senderSlot);
+  } else if (act.type === 'DICE_RESULT' && (game.phase === 'DICE_SHUFFLE' || game.phase === 'ROLLING' || game.phase === 'IDLE')) {
     if (typeof act.total === 'number') {
       applyConfirmedDiceTotal(act.total);
     }
@@ -494,20 +548,17 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
 
   document.getElementById('lobby-modal').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
+  invalidateLabelCache();
 
   netManager.broadcastStartMatch();
   netManager.broadcastGameState();
 
-  // 1. 順番決めルーレット（全クライアント同時再生＆全員確認待ち）
   await runSyncedTurnOrderRoulette();
   while (playerMeshes.length < game.players.length) {
     playerMeshes.push(createTrainMesh(PLAYER_COLORS[playerMeshes.length].num));
   }
 
-  // 2. 最初の目的地ルーレット（全クライアント同時再生＆全員確認待ち）
   await runSyncedDestinationRoulette(true);
-
-  // 3. 全員の確認が終わってから1番手のターン開始
   startTurn();
 });
 
@@ -523,11 +574,11 @@ btnRoll.addEventListener('click', (e) => {
   }
 });
 
-// サイコロシャッフル中の画面タップ（ボタン以外のどこをタップしても転がる）
+// サイコロシャッフル中の画面タップ（操作者本人のみ反応）
 window.addEventListener('pointerdown', (e) => {
   sfx.init();
   if (e.target && e.target.closest && e.target.closest('button')) return;
-  if (netManager.isMyControllableTurn() && diceAnim.state === 'SHUFFLING') {
+  if (netManager.isMyControllableTurn() && diceAnim.isController && diceAnim.state === 'SHUFFLING') {
     stopAndRollDice(updateHUD);
   }
 });
@@ -624,8 +675,8 @@ btnCards.addEventListener('click', (e) => {
       row.className = 'prop-item';
       row.innerHTML = `
         <div>
-          <div style="font-weight:bold; font-size:13px;">${def.name}</div>
-          <div style="font-size:11px; color:#64748b;">${def.desc}</div>
+          <div class="prop-name">${def.name}</div>
+          <div class="prop-meta">${def.desc}</div>
         </div>
         <button class="prop-buy-btn">使用</button>
       `;
@@ -652,12 +703,26 @@ document.getElementById('btn-card-close').addEventListener('click', (e) => {
   document.getElementById('card-modal').classList.add('hidden');
 });
 
-// 描画ループ
+// 描画ループ（スマホは30fps制限・バックグラウンド停止・Vector3使い回しで発熱低減）
+const MIN_FRAME_MS = isMobileDevice ? 33 : 0;
+const tempTrainPos = new THREE.Vector3();
+let lastRenderTime = 0;
+
 function animate(time) {
   requestAnimationFrame(animate);
-  const t = time * 0.001;
+  if (document.hidden) return;
+  if (MIN_FRAME_MS > 0 && time - lastRenderTime < MIN_FRAME_MS) return;
+  lastRenderTime = time;
 
-  camTarget.lerp(camDesiredTarget, 0.14);
+  const t = time * 0.001;
+  const camLerp = isMobileDevice ? 0.24 : 0.14;
+  const trainLerp = isMobileDevice ? 0.45 : 0.28;
+
+  if (camTarget.distanceToSquared(camDesiredTarget) > 0.0001) {
+    camTarget.lerp(camDesiredTarget, camLerp);
+  } else {
+    camTarget.copy(camDesiredTarget);
+  }
   camera.position.set(camTarget.x, CAM_OFFSET_Y * camZoom, camTarget.z + CAM_OFFSET_Z * camZoom);
   camera.lookAt(camTarget);
 
@@ -673,14 +738,20 @@ function animate(time) {
     destGroup.visible = false;
   }
 
-  game.players.forEach((p, idx) => {
+  for (let idx = 0; idx < game.players.length; idx++) {
+    const p = game.players[idx];
     const mesh = playerMeshes[idx];
     const st = STATIONS[p.stationId];
     if (mesh && st) {
       const offset = (idx - 1.5) * 0.22;
-      mesh.position.lerp(new THREE.Vector3(st.x + offset, 0.12, st.z + offset * 0.5), 0.28);
+      tempTrainPos.set(st.x + offset, 0.12, st.z + offset * 0.5);
+      if (mesh.position.distanceToSquared(tempTrainPos) > 0.0001) {
+        mesh.position.lerp(tempTrainPos, trainLerp);
+      } else {
+        mesh.position.copy(tempTrainPos);
+      }
     }
-  });
+  }
 
   if (game.devilOwnerIdx >= 0 && playerMeshes[game.devilOwnerIdx]) {
     devilMesh.visible = true;
@@ -699,6 +770,8 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  invalidateLabelCache();
+  updateLabelsAndCompass(true);
 });
 
 // 初期化実行

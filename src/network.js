@@ -4,20 +4,17 @@ import { game } from './state.js';
 class TrainStarWebRTCManager {
   constructor() {
     this.peer = null;
-    this.role = null;       // 'host' | 'guest' | null
-    this.localSlot = 0;     // 不変のスロット番号 (ホストは常に0、ゲストは1..3)
+    this.role = null;
+    this.localSlot = 0;
     this.roomCode = '';
     this.active = false;
     this.isMatchLocked = false;
 
-    this.hostConns = new Map(); // slotIndex (1..3) -> DataConnection
+    this.hostConns = new Map();
     this.guestConn = null;
     this.lobbyHeartbeatTimer = null;
+    this.pendingAck = null;
 
-    // 全体カットインの「全員タップ待ち」管理（ホストのみ使用）
-    this.pendingAck = null; // { syncId, ackedSlots: Set, resolve, timer }
-
-    // 4スロットのロビー状態
     this.lobbySlots = [
       { slot: 0, type: 'human', name: 'プレイヤー1', connected: true },
       { slot: 1, type: 'off',   name: 'CPU(Lv.1)',   connected: false },
@@ -26,7 +23,6 @@ class TrainStarWebRTCManager {
     ];
     this.maxTurns = 10;
 
-    // コールバック
     this.onLobbyUpdated = null;
     this.onStartMatch = null;
     this.onRemoteState = null;
@@ -48,7 +44,6 @@ class TrainStarWebRTCManager {
     return this.active && this.role === 'guest';
   }
 
-  // 現在の手番が自分の操作対象か（順番シャッフル後も slotIndex で一貫判定）
   isMyControllableTurn() {
     const currP = game.players[game.currentPlayerIdx];
     if (!currP) return false;
@@ -58,7 +53,6 @@ class TrainStarWebRTCManager {
     return currP.type === 'HUMAN' && currP.slotIndex === this.localSlot;
   }
 
-  // 現在オンライン接続中の人間スロット一覧（ホスト自身含む）
   getConnectedHumanSlots() {
     if (!this.isOnline()) return [0];
     const slots = [0];
@@ -225,10 +219,8 @@ class TrainStarWebRTCManager {
         this.broadcastLobbyState();
         if (this.onLobbyUpdated) this.onLobbyUpdated();
       } else {
-        // カットイン確認待ち中なら、切断者を除外して完了チェック
         this._checkPendingAckComplete();
 
-        // 対戦中に切断した場合は slotIndex で検索し CPU Lv.2 へ自動引き継ぎ
         const p = game.players.find(pl => pl.slotIndex === assignedSlot);
         if (p && p.type === 'HUMAN') {
           p.type = 'CPU_2';
@@ -321,9 +313,10 @@ class TrainStarWebRTCManager {
     conn.on('error', handleHostLost);
   }
 
-  broadcast(payload) {
+  broadcast(payload, excludeSlot = -1) {
     if (!this.isHost()) return;
-    for (const conn of this.hostConns.values()) {
+    for (const [slotIdx, conn] of this.hostConns.entries()) {
+      if (slotIdx === excludeSlot) continue;
       if (conn && conn.open) {
         conn.send(payload);
       }
@@ -357,7 +350,6 @@ class TrainStarWebRTCManager {
     }
   }
 
-  // カットインの確認タップ通知（ホストは自身を記録、ゲストはホストへ送信）
   sendCutinAck(syncId) {
     if (!syncId) return;
     if (this.isGuest() && this.guestConn && this.guestConn.open) {
@@ -367,7 +359,6 @@ class TrainStarWebRTCManager {
     }
   }
 
-  // ホスト側：全員のタップ完了またはタイムアウトまで待機するバリアPromiseを作成
   beginCutinAckBarrier(syncId, timeoutSec = 8) {
     if (this.pendingAck) {
       clearTimeout(this.pendingAck.timer);
@@ -445,9 +436,9 @@ class TrainStarWebRTCManager {
     this.broadcast({ t: 'st', state });
   }
 
-  broadcastEvent(event) {
+  broadcastEvent(event, excludeSlot = -1) {
     if (!this.isHost()) return;
-    this.broadcast({ t: 'ev', event });
+    this.broadcast({ t: 'ev', event }, excludeSlot);
   }
 
   cleanup() {
