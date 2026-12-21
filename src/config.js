@@ -123,6 +123,15 @@ export async function loadMasterData() {
   LINES = await linesRes.json();
   const rawStations = await stationsRes.json();
 
+  // 全駅の neighbors を自動で双方向（相互通行）に揃える
+  STATION_IDS.forEach(id => {
+    STATIONS[id].neighbors.forEach(nid => {
+      if (STATIONS[nid] && !STATIONS[nid].neighbors.includes(id)) {
+        STATIONS[nid].neighbors.push(id);
+      }
+    });
+  });
+
   rawStations.forEach(s => {
     const h = hashStationId(s.id);
     const fallbackProps = [
