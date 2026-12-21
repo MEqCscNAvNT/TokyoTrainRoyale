@@ -1,21 +1,97 @@
 {
-  "jr_yamanote":      { "name": "JR山手線",       "company": "JR",     "color": "#65a30d" },
-  "jr_chuo":          { "name": "JR中央線",       "company": "JR",     "color": "#ea580c" },
-  "jr_keihintohoku":  { "name": "JR京浜東北線",   "company": "JR",     "color": "#0284c7" },
-  "jr_sobu":          { "name": "JR総武線",       "company": "JR",     "color": "#eab308" },
-  "jr_saikyo":        { "name": "JR埼京線",       "company": "JR",     "color": "#059669" },
-  "jr_nambu":         { "name": "JR南武線",       "company": "JR",     "color": "#ca8a04" },
-  "jr_yokohama":      { "name": "JR横浜線",       "company": "JR",     "color": "#84cc16" },
-  "jr_ome":           { "name": "JR青梅線",       "company": "JR",     "color": "#f97316" },
-  "jr_joban":         { "name": "JR常磐線",       "company": "JR",     "color": "#10b981" },
-  "keio_main":        { "name": "京王線",         "company": "KEIO",   "color": "#db2777" },
-  "keio_sagamihara":  { "name": "京王相模原線",   "company": "KEIO",   "color": "#ec4899" },
-  "keio_takao":       { "name": "京王高尾線",     "company": "KEIO",   "color": "#be185d" },
-  "keio_ino":         { "name": "京王井の頭線",   "company": "KEIO",   "color": "#0ea5e9" },
-  "keio_keibajo":     { "name": "京王競馬場線",   "company": "KEIO",   "color": "#f43f5e" },
-  "keio_dobutsuen":   { "name": "京王動物園線",   "company": "KEIO",   "color": "#fb7185" },
-  "odakyu_odawara":   { "name": "小田急小田原線", "company": "ODAKYU", "color": "#2563eb" },
-  "odakyu_tama":      { "name": "小田急多摩線",   "company": "ODAKYU", "color": "#3b82f6" },
-  "keikyu_main":      { "name": "京急本線",       "company": "KEIKYU", "color": "#dc2626" },
-  "keikyu_airport":   { "name": "京急空港線",     "company": "KEIKYU", "color": "0xe11d48" }
+  "jr_yamanote": {
+    "name": "JR山手線",
+    "company": "JR",
+    "color": "#65a30d"
+  },
+  "jr_chuo": {
+    "name": "JR中央線",
+    "company": "JR",
+    "color": "#ea580c"
+  },
+  "jr_keihintohoku": {
+    "name": "JR京浜東北線",
+    "company": "JR",
+    "color": "#0284c7"
+  },
+  "jr_sobu": {
+    "name": "JR総武線",
+    "company": "JR",
+    "color": "#eab308"
+  },
+  "jr_saikyo": {
+    "name": "JR埼京線",
+    "company": "JR",
+    "color": "#059669"
+  },
+  "jr_nambu": {
+    "name": "JR南武線",
+    "company": "JR",
+    "color": "#ca8a04"
+  },
+  "jr_yokohama": {
+    "name": "JR横浜線",
+    "company": "JR",
+    "color": "#84cc16"
+  },
+  "jr_ome": {
+    "name": "JR青梅線",
+    "company": "JR",
+    "color": "#f97316"
+  },
+  "jr_joban": {
+    "name": "JR常磐線",
+    "company": "JR",
+    "color": "#10b981"
+  },
+  "keio_main": {
+    "name": "京王線",
+    "company": "KEIO",
+    "color": "#db2777"
+  },
+  "keio_sagamihara": {
+    "name": "京王相模原線",
+    "company": "KEIO",
+    "color": "#ec4899"
+  },
+  "keio_takao": {
+    "name": "京王高尾線",
+    "company": "KEIO",
+    "color": "#be185d"
+  },
+  "keio_ino": {
+    "name": "京王井の頭線",
+    "company": "KEIO",
+    "color": "#0ea5e9"
+  },
+  "keio_keibajo": {
+    "name": "京王競馬場線",
+    "company": "KEIO",
+    "color": "#f43f5e"
+  },
+  "keio_dobutsuen": {
+    "name": "京王動物園線",
+    "company": "KEIO",
+    "color": "#fb7185"
+  },
+  "odakyu_odawara": {
+    "name": "小田急小田原線",
+    "company": "ODAKYU",
+    "color": "#2563eb"
+  },
+  "odakyu_tama": {
+    "name": "小田急多摩線",
+    "company": "ODAKYU",
+    "color": "#3b82f6"
+  },
+  "keikyu_main": {
+    "name": "京急本線",
+    "company": "KEIKYU",
+    "color": "#dc2626"
+  },
+  "keikyu_airport": {
+    "name": "京急空港線",
+    "company": "KEIKYU",
+    "color": "#e11d48"
+  }
 }
