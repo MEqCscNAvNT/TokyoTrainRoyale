@@ -23,6 +23,7 @@
       background: #dc2626; border: 2px solid #fef08a; color: #fff; font-size: 13px; z-index: 10;
       animation: pulseDest 1s infinite;
     }
+    .station-label.dimmed { opacity: 0.42 !important; }
     .station-label.candidate {
       background: #10b981; border: 2px solid #fff; color: #fff; font-size: 13px; z-index: 12;
       pointer-events: auto; cursor: pointer; box-shadow: 0 0 14px rgba(16, 185, 129, 0.9);
@@ -125,18 +126,18 @@
 
     .players-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .p-card {
-      position: relative;
+      position: relative; min-width: 0;
       pointer-events: auto; cursor: pointer;
-      background: rgba(255, 255, 255, 0.94); padding: 6px 10px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.94); padding: 6px 9px; border-radius: 10px;
       border-left: 5px solid #64748b;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     }
     .p-card.active { background: #fffbeb; box-shadow: 0 0 0 2px #f59e0b; }
-    .p-name { font-weight: 900; font-size: 11px; }
-    .p-sub { color: #64748b; font-size: 10px; margin-top: 1px; }
-    .p-money { font-weight: 900; font-size: 13px; font-variant-numeric: tabular-nums; }
-    .p-total { font-size: 10px; color: #b45309; font-weight: bold; margin-top: 1px; }
+    .p-name { font-weight: 900; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-sub { color: #64748b; font-size: 10px; margin-top: 1px; white-space: nowrap; }
+    .p-money { font-weight: 900; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .p-total { font-size: 10px; color: #b45309; font-weight: bold; margin-top: 1px; white-space: nowrap; }
     .delta-pill {
       display: inline-block; font-size: 10px; font-weight: 900; padding: 1px 5px;
       border-radius: 4px; color: #fff; margin-left: 4px;
@@ -246,11 +247,11 @@
       .ws-pill { font-size: 13px; padding: 4px 12px; }
 
       .players-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-      .p-card { padding: 9px 13px; border-left-width: 6px; }
-      .p-name { font-size: 13px; }
-      .p-sub { font-size: 12px; }
-      .p-money { font-size: 16px; }
-      .p-total { font-size: 12px; }
+      .p-card { padding: 8px 11px; border-left-width: 6px; }
+      .p-name { font-size: 12px; }
+      .p-sub { font-size: 11px; }
+      .p-money { font-size: 15px; }
+      .p-total { font-size: 11px; }
       .delta-pill { font-size: 12px; padding: 2px 6px; }
 
       .bottom-dock { max-width: 680px; gap: 8px; }
@@ -308,7 +309,7 @@
     <div class="hud-top-wrapper">
       <div class="top-status-bar">
         <div style="display:flex; align-items:center; gap:8px;">
-          <span id="turn-display">1年目 4月 🌸春 / 1年</span>
+          <span id="turn-display">1年4月 🌸 (1/12)</span>
           <span id="room-badge" class="hidden" style="background:#2563eb; color:#fff; font-size:11px; padding:2px 7px; border-radius:6px; font-weight:bold;">ROOM: ----</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
